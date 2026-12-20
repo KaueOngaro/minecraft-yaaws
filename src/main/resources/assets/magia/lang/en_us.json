@@ -188,5 +188,8 @@
 	"mensagem.magia.sem_alvo": "No target in sight",
 	"tela.magia.grimorio.mana_por_segundo": "Mana: %s per second",
 	"entity.magia.projetil_magico": "Magic Projectile",
-	"tooltip.magia.grimorio.preparado": "Prepared: %s"
+	"tooltip.magia.grimorio.preparado": "Prepared: %s",
+	"item.magia.grimorio_do_mestre": "Grimoire of the Master of Mages",
+	"tooltip.magia.grimorio_do_mestre.debug": "Debug item: already knows every spell",
+	"tooltip.magia.grimorio_do_mestre.piada": "Shows up out of nowhere, speaks in riddles and vanishes right when you need it."
 }

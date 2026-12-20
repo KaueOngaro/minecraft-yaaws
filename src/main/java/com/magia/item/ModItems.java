@@ -9,6 +9,7 @@ import com.magia.varinha.Madeira;
 import com.magia.varinha.VarinhaData;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
+import net.minecraft.util.Rarity;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
@@ -35,6 +36,12 @@ public class ModItems {
 			.maxCount(1)
 			.component(ModComponents.GRIMORIO, GrimorioData.VAZIO)));
 
+	/** Item de debug: todos os feitiços. Sem receita, só pelo criativo. */
+	public static final Item GRIMORIO_DO_MESTRE = registrar("grimorio_do_mestre", new GrimorioDoMestreItem(new Item.Settings()
+			.maxCount(1)
+			.rarity(Rarity.EPIC)
+			.component(ModComponents.GRIMORIO, GrimorioData.VAZIO)));
+
 	/** A aba do mod no modo criativo. */
 	public static final ItemGroup ABA = Registry.register(Registries.ITEM_GROUP, Magia.id("magia"),
 			FabricItemGroup.builder()
@@ -44,6 +51,7 @@ public class ModItems {
 						itens.add(ModBlocks.BANCADA);
 						itens.add(ModBlocks.ALTAR);
 						itens.add(GRIMORIO);
+						itens.add(GRIMORIO_DO_MESTRE);
 						// Bastões de todas as madeiras
 						for (Madeira madeira : Madeira.values()) {
 							itens.add(BastaoItem.criar(madeira, 1));

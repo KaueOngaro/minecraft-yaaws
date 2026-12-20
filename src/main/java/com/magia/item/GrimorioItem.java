@@ -22,7 +22,8 @@ public class GrimorioItem extends Item {
 	}
 
 	public static GrimorioData dados(ItemStack stack) {
-		return stack.getOrDefault(ModComponents.GRIMORIO, GrimorioData.VAZIO);
+		GrimorioData salvo = stack.getOrDefault(ModComponents.GRIMORIO, GrimorioData.VAZIO);
+		return stack.getItem() instanceof GrimorioDoMestreItem ? GrimorioDoMestreItem.completar(salvo) : salvo;
 	}
 
 	/** Procura o grimório que o jogador carrega (mão secundária primeiro, depois o inventário). */

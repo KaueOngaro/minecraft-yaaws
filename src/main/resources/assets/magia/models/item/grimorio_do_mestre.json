@@ -1,0 +1,8 @@
+{
+	"parent": "magia:item/grimorio",
+	"textures": {
+		"particle": "magia:item/grimorio_mestre_capa",
+		"capa": "magia:item/grimorio_mestre_capa",
+		"lombada": "magia:item/grimorio_mestre_lombada"
+	}
+}
