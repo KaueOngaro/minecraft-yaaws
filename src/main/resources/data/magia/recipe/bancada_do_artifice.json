@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"FSF",
+		"PCP",
+		"PPP"
+	],
+	"key": {
+		"F": { "item": "minecraft:flint" },
+		"S": { "item": "minecraft:smooth_stone" },
+		"C": { "item": "minecraft:crafting_table" },
+		"P": { "tag": "minecraft:planks" }
+	},
+	"result": {
+		"id": "magia:bancada_do_artifice",
+		"count": 1
+	}
+}

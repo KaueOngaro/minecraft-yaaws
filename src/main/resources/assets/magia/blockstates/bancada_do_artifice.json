@@ -1,0 +1,8 @@
+{
+	"variants": {
+		"facing=north": { "model": "magia:block/bancada_do_artifice" },
+		"facing=east": { "model": "magia:block/bancada_do_artifice", "y": 90 },
+		"facing=south": { "model": "magia:block/bancada_do_artifice", "y": 180 },
+		"facing=west": { "model": "magia:block/bancada_do_artifice", "y": 270 }
+	}
+}

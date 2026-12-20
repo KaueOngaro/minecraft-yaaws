@@ -1,0 +1,27 @@
+package com.magia.bloco;
+
+import com.magia.Magia;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+
+/**
+ * Lista de todos os blocos do mod.
+ */
+public class ModBlocks {
+	public static final Block BANCADA = registrar("bancada_do_artifice",
+			new BancadaBlock(AbstractBlock.Settings.copy(Blocks.CRAFTING_TABLE).nonOpaque()));
+
+	private static Block registrar(String nome, Block bloco) {
+		Registry.register(Registries.ITEM, Magia.id(nome), new BlockItem(bloco, new Item.Settings()));
+		return Registry.register(Registries.BLOCK, Magia.id(nome), bloco);
+	}
+
+	public static void registrar() {
+		// Só carregar esta classe já registra os blocos acima
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "magia:item/essencia_liquido",
+		"layer1": "magia:item/essencia_vidro"
+	}
+}

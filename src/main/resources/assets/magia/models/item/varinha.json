@@ -1,0 +1,9 @@
+{
+	"parent": "minecraft:item/handheld",
+	"textures": {
+		"layer0": "magia:item/varinha_cabo",
+		"layer1": "magia:item/varinha_ponta",
+		"layer2": "magia:item/varinha_anel",
+		"layer3": "magia:item/varinha_gema"
+	}
+}

@@ -1,0 +1,20 @@
+{
+	"schemaVersion": 1,
+	"id": "magia",
+	"version": "${version}",
+	"name": "Magia",
+	"description": "Crie magias no altar combinando Elementos e Manifestações.",
+	"authors": [],
+	"license": "All-Rights-Reserved",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.magia.Magia"],
+		"client": ["com.magia.client.MagiaClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

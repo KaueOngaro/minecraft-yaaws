@@ -1,0 +1,42 @@
+package com.magia;
+
+import com.magia.bloco.ModBlocks;
+import com.magia.entity.ModEntities;
+import com.magia.essencia.Essencias;
+import com.magia.tela.ModTelas;
+import com.magia.item.ModComponents;
+import com.magia.item.ModItems;
+import com.magia.receita.ModReceitas;
+import com.magia.mana.Mana;
+import com.magia.mana.ManaComando;
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.util.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Ponto de entrada do mod. O Minecraft chama onInitialize() quando o jogo carrega.
+ */
+public class Magia implements ModInitializer {
+	public static final String MOD_ID = "magia";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+	/** Cria um identificador do tipo "magia:nome". */
+	public static Identifier id(String nome) {
+		return Identifier.of(MOD_ID, nome);
+	}
+
+	@Override
+	public void onInitialize() {
+		ModComponents.registrar();
+		ModItems.registrar();
+		ModBlocks.registrar();
+		ModTelas.registrar();
+		ModReceitas.registrar();
+		ModEntities.registrar();
+		Mana.registrar();
+		Essencias.registrar();
+		ManaComando.registrar();
+		LOGGER.info("Magia carregada!");
+	}
+}
