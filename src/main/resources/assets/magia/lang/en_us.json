@@ -124,7 +124,7 @@
 	"feitico.magia.necromancia.marca": "Curse",
 	"tooltip.magia.grimorio.paginas": "%s/%s spells written",
 	"tooltip.magia.nao_desvendado": " (not yet unveiled)",
-	"tooltip.magia.grimorio.dica": "Carry it in your inventory · R cycles spells",
+	"tooltip.magia.grimorio.dica": "Carry it in your inventory · hold R or use it to pick a spell",
 	"mensagem.magia.sem_grimorio": "You need to carry a Grimoire",
 	"mensagem.magia.grimorio_vazio": "Your grimoire is empty: write a spell at an Arcane Altar",
 	"mensagem.magia.feitico_ativo": "Spell: %s",
@@ -154,6 +154,10 @@
 	"altar.magia.tinta": "Ink: %s× lapis lazuli per spell",
 	"hud.magia.sem_grimorio": "no grimoire",
 	"hud.magia.grimorio_vazio": "empty grimoire",
-	"key.magia.trocar_feitico": "Cycle spell",
-	"category.magia": "You are a wizard Steve"
+	"category.magia": "You are a wizard Steve",
+	"key.magia.roda_de_feiticos": "Spell wheel",
+	"tela.magia.grimorio": "Grimoire",
+	"tela.magia.grimorio.dica_tecla": "Point with the mouse and release R",
+	"tela.magia.grimorio.dica_clique": "Point and click a spell",
+	"tela.magia.grimorio.nao_desvendado": "(not yet unveiled)"
 }

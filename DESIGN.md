@@ -16,7 +16,7 @@ Princípio: *fácil de começar, difícil de dominar*.
 2. No altar coloca o grimório, os **reagentes** do elemento + da manifestação e **3 lápis-lazúli** (tinta)
 3. Clica em **Escrever**: os materiais são gastos, rola o ritual (partículas e som) e o feitiço vai para o grimório
 4. Carrega o grimório no inventário: ele aparece **pendurado na cintura** (sem depender de outros mods)
-5. Tecla **R** troca o feitiço ativo; a **varinha** conjura o feitiço ativo (gasta mana)
+5. Segurando **R** (ou clicando com o grimório) abre a **roda de feitiços**: aponta com o mouse e escolhe; a **varinha** conjura o feitiço ativo (gasta mana)
 
 ### Regras do altar
 
@@ -163,7 +163,7 @@ Evocador invocações duram o dobro + vexes; Ender Dragon áreas deixam nuvem pe
 3. ✅ **Varinhas**: bastões de madeira, gemas, atributos e aparência em camadas
 4. ✅ **Bancada do Artífice**: montar, entalhar, trocar peças, desmontar + espaço de núcleo
 5. ✅ **Essências**: vidrinhos coloridos que caem dos mobs
-6. ✅ **Altar e Grimório**: altar de bloco único, feitiços escritos no grimório com reagentes, tecla R, livro na cintura
+6. ✅ **Altar e Grimório**: altar de bloco único, feitiços escritos no grimório com reagentes, roda de feitiços (R), livro na cintura
 7. **Primeira leva**: 3–4 elementos × 4 manifestações (sugestão: Fogo, Água, Ar, Necromancia)
 8. **Expansão**: resto da matriz, Invocação e Pessoal
 9. **Progressão**: estruturas, afinidade, níveis de feitiço

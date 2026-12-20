@@ -12,15 +12,15 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
 /**
- * Lado do servidor dos feitiços: trocar o feitiço ativo do grimório.
+ * Lado do servidor dos feitiços: escolher o feitiço ativo do grimório.
  */
 public class Feiticos {
 	public static void registrar() {
-		PayloadTypeRegistry.playC2S().register(TrocarFeiticoPayload.ID, TrocarFeiticoPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(TrocarFeiticoPayload.ID, (mensagem, contexto) -> trocar(contexto.player()));
+		PayloadTypeRegistry.playC2S().register(SelecionarFeiticoPayload.ID, SelecionarFeiticoPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(SelecionarFeiticoPayload.ID, (mensagem, contexto) -> selecionar(contexto.player(), mensagem.indice()));
 	}
 
-	private static void trocar(ServerPlayerEntity jogador) {
+	private static void selecionar(ServerPlayerEntity jogador, int indice) {
 		ItemStack grimorio = GrimorioItem.encontrar(jogador);
 		if (grimorio.isEmpty()) {
 			jogador.sendMessage(Text.translatable("mensagem.magia.sem_grimorio").formatted(Formatting.GRAY), true);
@@ -31,7 +31,8 @@ public class Feiticos {
 			jogador.sendMessage(Text.translatable("mensagem.magia.grimorio_vazio").formatted(Formatting.GRAY), true);
 			return;
 		}
-		GrimorioData novo = dados.proximo();
+		if (indice < 0 || indice >= dados.feiticos().size()) return;
+		GrimorioData novo = dados.selecionar(indice);
 		grimorio.set(ModComponents.GRIMORIO, novo);
 		novo.atual().ifPresent(f ->
 				jogador.sendMessage(Text.translatable("mensagem.magia.feitico_ativo", f.nome()), true));

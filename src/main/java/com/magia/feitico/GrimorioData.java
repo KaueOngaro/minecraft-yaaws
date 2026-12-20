@@ -56,8 +56,8 @@ public record GrimorioData(List<Feitico> feiticos, int selecionado) {
 		return new GrimorioData(nova, nova.size() - 1);
 	}
 
-	/** Passa para o próximo feitiço. */
-	public GrimorioData proximo() {
-		return feiticos.isEmpty() ? this : new GrimorioData(feiticos, (indiceAtual() + 1) % feiticos.size());
+	/** Deixa o feitiço número "indice" selecionado. */
+	public GrimorioData selecionar(int indice) {
+		return new GrimorioData(feiticos, indice);
 	}
 }
