@@ -37,7 +37,7 @@ public class VarinhaItem extends Item {
 	private static final int RECARGA = 15;            // ticks (20 = 1 segundo)
 	private static final int RECARGA_FALHA = 10;
 	private static final float VELOCIDADE = 1.6f;
-	private static final float CUSTO_MANA = 15f;
+	public static final float CUSTO_MANA = 15f;
 	private static final float DANO = 6f;             // 3 corações
 	private static final float SEGUNDOS_QUEIMANDO = 5f;
 

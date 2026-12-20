@@ -16,7 +16,9 @@ Princípio: *fácil de começar, difícil de dominar*.
 2. No altar coloca o grimório, os **reagentes** do elemento + da manifestação e **3 lápis-lazúli** (tinta)
 3. Clica em **Escrever**: os materiais são gastos, rola o ritual (partículas e som) e o feitiço vai para o grimório
 4. Carrega o grimório no inventário: ele aparece **pendurado na cintura** (sem depender de outros mods)
-5. **R** (ou clique direito com o grimório) abre o **grimório**, uma tela de livro com a lista de feitiços: clica para escolher; a **varinha** conjura o feitiço ativo (gasta mana)
+5. **R** (ou clique direito com o grimório) abre o **grimório**: livro de duas páginas com **marcadores por elemento** na lateral, lista com ícones à esquerda e detalhes à direita, botão **Preparar**; a **varinha** conjura o feitiço ativo (gasta mana)
+
+Ícones de feitiço são montados na hora: fundo na cor do elemento + símbolo da manifestação (16 arquivos cobrem as 60 combinações).
 
 ### Regras do altar
 

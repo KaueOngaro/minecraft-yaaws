@@ -1,38 +1,59 @@
 package com.magia.client;
 
+import com.magia.Elemento;
 import com.magia.feitico.Feitico;
 import com.magia.feitico.GrimorioData;
 import com.magia.feitico.SelecionarFeiticoPayload;
 import com.magia.item.GrimorioItem;
+import com.magia.item.VarinhaItem;
+import com.magia.Magia;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.PageTurnWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.item.ItemStack;
-import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * O grimório aberto: uma página de livro (igual à do Minecraft) com a lista de feitiços.
- * Clicar num feitiço deixa ele ativo.
+ * O grimório aberto: livro de duas páginas com marcadores por elemento na lateral.
+ * Página esquerda: feitiços do elemento marcado. Página direita: detalhes do feitiço escolhido.
+ *
+ * O ícone de cada feitiço é montado na hora (cor do elemento + símbolo da manifestação),
+ * então não precisa de um arquivo por combinação.
  */
 public class GrimorioScreen extends Screen {
-	private static final Identifier LIVRO = Identifier.ofVanilla("textures/gui/book.png");
-	private static final int LARGURA_LIVRO = 192;
-	private static final int POR_PAGINA = 6;
-	private static final int ALTURA_ITEM = 19;
-	private static final int TINTA = 0xFF2A1A0A, TINTA_CLARA = 0xFF6E5A40, DOURADO = 0xFFA8781F;
+	private static final Identifier LIVRO = Magia.id("textures/gui/grimorio.png");
+	private static final int L = 256, A = 200, LINHA = 24;
+	private static final int TINTA = 0xFF2A1A0A, TINTA_CLARA = 0xFF6E5A40, DOURADO = 0xFF9A6A10, OURO = 0xFFF2C14E;
+
+	/** Cor de cada elemento nos marcadores e no fundo dos ícones. */
+	private static final Map<Elemento, Integer> CORES = new EnumMap<>(Elemento.class);
+	static {
+		CORES.put(Elemento.FOGO, 0xB8401C);
+		CORES.put(Elemento.AGUA, 0x2A5FA8);
+		CORES.put(Elemento.AR, 0x8A9AA4);
+		CORES.put(Elemento.TERRA, 0x7A5A30);
+		CORES.put(Elemento.TROVAO, 0xC8A818);
+		CORES.put(Elemento.GELO, 0x5AB4D0);
+		CORES.put(Elemento.NATUREZA, 0x3A8A30);
+		CORES.put(Elemento.LUZ, 0xD8C880);
+		CORES.put(Elemento.NECROMANCIA, 0x5A2A6A);
+		CORES.put(Elemento.VAZIO, 0x2A1040);
+	}
 
 	private final KeyBinding tecla;
-	private int pagina = 0;
-	private PageTurnWidget anterior, proxima;
+	private Elemento elemento = Elemento.FOGO;
+	private int escolhido = -1;   // índice no grimório do feitiço mostrado na página direita
+	private int bx, by;
 
 	public GrimorioScreen(KeyBinding tecla) {
 		super(Text.translatable("tela.magia.grimorio"));
@@ -44,24 +65,26 @@ public class GrimorioScreen extends Screen {
 		return grimorio.isEmpty() ? null : GrimorioItem.dados(grimorio);
 	}
 
-	private int paginas(GrimorioData d) {
-		return Math.max(1, (d.feiticos().size() + POR_PAGINA - 1) / POR_PAGINA);
+	/** Índices (no grimório) dos feitiços do elemento marcado. */
+	private List<Integer> doElemento(GrimorioData d, Elemento e) {
+		List<Integer> lista = new ArrayList<>();
+		for (int i = 0; i < d.feiticos().size(); i++) {
+			if (d.feiticos().get(i).elemento() == e) lista.add(i);
+		}
+		return lista;
 	}
 
 	@Override
 	protected void init() {
+		bx = (width - L - 14) / 2;
+		by = (height - A) / 2;
 		GrimorioData d = dados();
-		if (d != null) pagina = d.indiceAtual() / POR_PAGINA;   // abre na página do feitiço ativo
-		int esquerda = (width - LARGURA_LIVRO) / 2;
-		addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, b -> close())
-				.dimensions(width / 2 - 100, 196, 200, 20).build());
-		proxima = addDrawableChild(new PageTurnWidget(esquerda + 116, 159, true, b -> virar(1), true));
-		anterior = addDrawableChild(new PageTurnWidget(esquerda + 43, 159, false, b -> virar(-1), true));
-	}
-
-	private void virar(int lado) {
-		GrimorioData d = dados();
-		if (d != null) pagina = Math.max(0, Math.min(paginas(d) - 1, pagina + lado));
+		if (d != null && escolhido < 0) {
+			d.atual().ifPresent(f -> {
+				elemento = f.elemento();
+				escolhido = d.indiceAtual();
+			});
+		}
 	}
 
 	@Override
@@ -69,11 +92,7 @@ public class GrimorioScreen extends Screen {
 		return false;
 	}
 
-	@Override
-	public void renderBackground(DrawContext ctx, int mouseX, int mouseY, float delta) {
-		super.renderBackground(ctx, mouseX, mouseY, delta);
-		ctx.drawTexture(LIVRO, (width - LARGURA_LIVRO) / 2, 2, 0, 0, LARGURA_LIVRO, LARGURA_LIVRO);
-	}
+	// ---------- Desenho ----------
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -82,76 +101,228 @@ public class GrimorioScreen extends Screen {
 			close();
 			return;
 		}
-		pagina = Math.min(pagina, paginas(d) - 1);
-		anterior.visible = pagina > 0;
-		proxima.visible = pagina < paginas(d) - 1;
 		super.render(ctx, mouseX, mouseY, delta);
 
-		int esquerda = (width - LARGURA_LIVRO) / 2;
-		int tx = esquerda + 36, largura = 114;
+		Elemento tabApontada = marcadores(ctx, d, mouseX, mouseY);
+		ctx.drawTexture(LIVRO, bx, by, 0, 0, L, A);
+		paginaEsquerda(ctx, d, mouseX, mouseY);
+		paginaDireita(ctx, d, mouseX, mouseY);
 
-		// Cabeçalho
-		Text numero = Text.translatable("book.pageIndicator", pagina + 1, paginas(d));
-		ctx.drawText(textRenderer, numero, tx + largura - textRenderer.getWidth(numero), 18, TINTA_CLARA, false);
-		Text titulo = Text.translatable("tela.magia.grimorio.titulo");
-		ctx.drawText(textRenderer, titulo, tx, 18, TINTA, false);
+		if (tabApontada != null) {
+			int n = doElemento(d, tabApontada).size();
+			ctx.drawTooltip(textRenderer, List.of(tabApontada.nome(),
+					Text.translatable("tela.magia.grimorio.quantos", n).formatted(net.minecraft.util.Formatting.GRAY)), mouseX, mouseY);
+		}
+	}
 
-		List<Feitico> feiticos = d.feiticos();
-		if (feiticos.isEmpty()) {
-			for (var linha : textRenderer.wrapLines(Text.translatable("tela.magia.grimorio.vazio"), largura)) {
-				ctx.drawText(textRenderer, linha, tx, 40, TINTA_CLARA, false);
+	/** Marcadores coloridos saindo da lateral direita do livro. Devolve o que está sob o mouse. */
+	private Elemento marcadores(DrawContext ctx, GrimorioData d, int mouseX, int mouseY) {
+		Elemento apontado = null;
+		for (Elemento e : Elemento.values()) {
+			int[] r = retanguloMarcador(e);
+			boolean sob = dentro(mouseX, mouseY, r);
+			if (sob) apontado = e;
+			boolean temFeitico = !doElemento(d, e).isEmpty();
+			int cor = CORES.get(e);
+			if (!temFeitico) cor = misturar(cor, 0x3A2A1A, 0.6f);
+			if (sob && e != elemento) cor = misturar(cor, 0xFFFFFF, 0.15f);
+			ctx.fill(r[0], r[1], r[2], r[3], 0xFF1A0A04);
+			ctx.fill(r[0], r[1] + 1, r[2] - 1, r[3] - 1, 0xFF000000 | cor);
+			ctx.fill(r[0], r[1] + 1, r[2] - 1, r[1] + 2, 0x40FFFFFF);
+			if (!temFeitico) ctx.setShaderColor(0.5f, 0.5f, 0.5f, 1f);
+			icone(ctx, Magia.id("textures/gui/elemento/" + e.id + ".png"), r[2] - 15, r[1] + 2, 12);
+			ctx.setShaderColor(1f, 1f, 1f, 1f);
+		}
+		return apontado;
+	}
+
+	private int[] retanguloMarcador(Elemento e) {
+		int largura = e == elemento ? 24 : 19;
+		int x0 = bx + L - 8, y0 = by + 12 + e.ordinal() * 18;
+		return new int[]{x0, y0, x0 + largura, y0 + 16};
+	}
+
+	private void paginaEsquerda(DrawContext ctx, GrimorioData d, int mouseX, int mouseY) {
+		int x = bx + 18, largura = 99;
+		icone(ctx, Magia.id("textures/gui/elemento/" + elemento.id + ".png"), x, by + 16, 16);
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(x + 21, by + 19, 0);
+		ctx.getMatrices().scale(1.25f, 1.25f, 1f);
+		ctx.drawText(textRenderer, Text.literal(elemento.nome().getString()), 0, 0, TINTA, false);
+		ctx.getMatrices().pop();
+		ornamento(ctx, x, by + 36, largura);
+
+		List<Integer> lista = doElemento(d, elemento);
+		if (lista.isEmpty()) {
+			int y = by + 46;
+			for (OrderedText linha : textRenderer.wrapLines(
+					Text.translatable("tela.magia.grimorio.elemento_vazio", elemento.nome().getString()), largura)) {
+				ctx.drawText(textRenderer, linha, x, y, TINTA_CLARA, false);
+				y += 10;
+			}
+		}
+		for (int k = 0; k < lista.size(); k++) {
+			int i = lista.get(k);
+			Feitico f = d.feiticos().get(i);
+			int y = by + 42 + k * LINHA;
+			if (i == escolhido) ctx.fill(x - 3, y - 2, x + largura + 1, y + 22, 0x35805020);
+			else if (dentro(mouseX, mouseY, linhaDaLista(k))) ctx.fill(x - 3, y - 2, x + largura + 1, y + 22, 0x18805020);
+			iconeFeitico(ctx, f, x, y, 20);
+			String nome = textRenderer.trimToWidth(f.nome().getString(), largura - 26);
+			ctx.drawText(textRenderer, nome, x + 25, y + 2, i == d.indiceAtual() ? DOURADO : TINTA, false);
+			Text sub = Text.literal(f.manifestacao().nome().getString());
+			pequeno(ctx, sub, x + 25, y + 12, TINTA_CLARA);
+			if (i == d.indiceAtual()) {
+				ctx.fill(x + largura - 4, y + 6, x + largura, y + 10, 0xFF000000 | OURO);   // marca de preparado
+			}
+		}
+
+		Text total = Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size(), GrimorioData.CAPACIDADE);
+		pequeno(ctx, total, x, by + A - 22, TINTA_CLARA);
+	}
+
+	private int[] linhaDaLista(int k) {
+		int x = bx + 18, y = by + 42 + k * LINHA;
+		return new int[]{x - 3, y - 2, x + 100, y + 22};
+	}
+
+	private void paginaDireita(DrawContext ctx, GrimorioData d, int mouseX, int mouseY) {
+		int x = bx + 139, largura = 99;
+		if (escolhido < 0 || escolhido >= d.feiticos().size()) {
+			ctx.drawText(textRenderer, Text.translatable("tela.magia.grimorio"), x, by + 20, TINTA, false);
+			ornamento(ctx, x, by + 36, largura);
+			int y = by + 46;
+			for (OrderedText linha : textRenderer.wrapLines(Text.translatable(
+					d.feiticos().isEmpty() ? "tela.magia.grimorio.vazio" : "tela.magia.grimorio.dica"), largura)) {
+				ctx.drawText(textRenderer, linha, x, y, TINTA_CLARA, false);
+				y += 10;
 			}
 			return;
 		}
 
-		int apontado = apontado(mouseX, mouseY, feiticos.size());
-		for (int i = pagina * POR_PAGINA; i < Math.min(feiticos.size(), (pagina + 1) * POR_PAGINA); i++) {
-			Feitico f = feiticos.get(i);
-			int y = 32 + (i - pagina * POR_PAGINA) * ALTURA_ITEM;
-			boolean ativo = i == d.indiceAtual();
-			if (i == apontado) ctx.fill(tx - 2, y - 2, tx + largura, y + ALTURA_ITEM - 3, 0x30805020);
-			if (ativo) ctx.fill(tx - 2, y - 2, tx - 1, y + ALTURA_ITEM - 3, DOURADO);
+		Feitico f = d.feiticos().get(escolhido);
+		iconeFeitico(ctx, f, x, by + 16, 28);
+		int y = by + 18;
+		for (OrderedText linha : textRenderer.wrapLines(Text.literal(f.nome().getString()), largura - 33)) {
+			ctx.drawText(textRenderer, linha, x + 33, y, TINTA, false);
+			y += 10;
+		}
+		ornamento(ctx, x, by + 50, largura);
 
-			// Bolinha na cor do elemento
-			Integer cor = f.elemento().cor.getColorValue();
-			ctx.fill(tx + 1, y + 1, tx + 7, y + 7, 0xFF000000 | 0x2A1A0A);
-			ctx.fill(tx + 2, y + 2, tx + 6, y + 6, 0xFF000000 | (cor == null ? 0xFFFFFF : cor));
+		y = by + 56;
+		for (OrderedText linha : textRenderer.wrapLines(Text.translatable(
+				"feitico.magia." + f.elemento().id + "." + f.manifestacao().id + ".desc"), largura)) {
+			ctx.drawText(textRenderer, linha, x, y, TINTA, false);
+			y += 10;
+		}
+		y += 6;
+		pequeno(ctx, Text.translatable("tela.magia.grimorio.elemento", f.elemento().nome().getString()), x, y, TINTA_CLARA);
+		pequeno(ctx, Text.translatable("tela.magia.grimorio.manifestacao", f.manifestacao().nome().getString()), x, y + 9, TINTA_CLARA);
+		if (f.desvendado()) {
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.mana", (int) VarinhaItem.CUSTO_MANA), x, y + 18, TINTA_CLARA);
+		} else {
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.nao_desvendado"), x, y + 18, 0xFF8A3A20);
+		}
 
-			Text nome = Text.literal(f.nome().getString());   // sem cor: tinta escura no pergaminho
-			ctx.drawText(textRenderer, nome, tx + 10, y, ativo ? DOURADO : TINTA, false);
-			Text detalhe = f.desvendado()
-					? Text.literal(f.combinacao().getString())
-					: Text.translatable("tela.magia.grimorio.nao_desvendado");
-			ctx.getMatrices().push();
-			ctx.getMatrices().translate(tx + 10, y + 9, 0);
-			ctx.getMatrices().scale(0.75f, 0.75f, 1f);
-			ctx.drawText(textRenderer, detalhe, 0, 0, TINTA_CLARA, false);
-			ctx.getMatrices().pop();
+		// Botão "Preparar"
+		int[] b = botaoPreparar();
+		if (escolhido == d.indiceAtual()) {
+			Text t = Text.translatable("tela.magia.grimorio.preparado");
+			ctx.drawText(textRenderer, t, x + (largura - textRenderer.getWidth(t)) / 2, b[1] + 4, DOURADO, false);
+		} else {
+			boolean sob = dentro(mouseX, mouseY, b);
+			ctx.fill(b[0], b[1], b[2], b[3], 0xFF2A1208);
+			ctx.fill(b[0] + 1, b[1] + 1, b[2] - 1, b[3] - 1, sob ? 0xFF7A4420 : 0xFF5A2E14);
+			ctx.fill(b[0] + 1, b[1] + 1, b[2] - 1, b[1] + 2, 0x30FFFFFF);
+			Text t = Text.translatable("tela.magia.grimorio.preparar");
+			ctx.drawText(textRenderer, t, x + (largura - textRenderer.getWidth(t)) / 2, b[1] + 4, 0xFFECDCB0, false);
 		}
 	}
 
-	/** Qual feitiço da página está sob o mouse (-1 se nenhum). */
-	private int apontado(double mouseX, double mouseY, int total) {
-		int tx = (width - LARGURA_LIVRO) / 2 + 36;
-		if (mouseX < tx - 2 || mouseX > tx + 114) return -1;
-		int linha = (int) Math.floor((mouseY - 30) / ALTURA_ITEM);
-		if (mouseY < 30 || linha >= POR_PAGINA) return -1;
-		int indice = pagina * POR_PAGINA + linha;
-		return indice < total ? indice : -1;
+	private int[] botaoPreparar() {
+		int x = bx + 139;
+		return new int[]{x + 10, by + A - 32, x + 89, by + A - 16};
 	}
+
+	/** Ícone do feitiço: moldura escura, fundo na cor do elemento e o símbolo da manifestação por cima. */
+	private void iconeFeitico(DrawContext ctx, Feitico f, int x, int y, int tamanho) {
+		int cor = CORES.get(f.elemento());
+		ctx.fill(x, y, x + tamanho, y + tamanho, 0xFF1A0A04);
+		ctx.fillGradient(x + 1, y + 1, x + tamanho - 1, y + tamanho - 1,
+				0xFF000000 | misturar(cor, 0xFFFFFF, 0.15f), 0xFF000000 | misturar(cor, 0x000000, 0.45f));
+		int clara = misturar(cor, 0xFFFFFF, 0.7f);
+		ctx.setShaderColor(((clara >> 16) & 255) / 255f, ((clara >> 8) & 255) / 255f, (clara & 255) / 255f, 1f);
+		int margem = tamanho / 8;
+		icone(ctx, Magia.id("textures/gui/manifestacao/" + f.manifestacao().id + ".png"), x + margem, y + margem, tamanho - 2 * margem);
+		ctx.setShaderColor(1f, 1f, 1f, 1f);
+	}
+
+	private void icone(DrawContext ctx, Identifier textura, int x, int y, int tamanho) {
+		ctx.drawTexture(textura, x, y, tamanho, tamanho, 0, 0, 16, 16, 16, 16);
+	}
+
+	private void ornamento(DrawContext ctx, int x, int y, int largura) {
+		ctx.fill(x, y, x + largura, y + 1, 0x808A6A38);
+		int meio = x + largura / 2;
+		ctx.fill(meio - 2, y - 1, meio + 2, y + 2, 0xFF8A6A38);
+	}
+
+	private void pequeno(DrawContext ctx, Text texto, int x, int y, int cor) {
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(x, y, 0);
+		ctx.getMatrices().scale(0.8f, 0.8f, 1f);
+		ctx.drawText(textRenderer, texto, 0, 0, cor, false);
+		ctx.getMatrices().pop();
+	}
+
+	private static boolean dentro(double mx, double my, int[] r) {
+		return mx >= r[0] && mx < r[2] && my >= r[1] && my < r[3];
+	}
+
+	private static int misturar(int a, int b, float t) {
+		int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+		int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+		int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+		return (r << 16) | (g << 8) | bl;
+	}
+
+	// ---------- Cliques e teclas ----------
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int botao) {
 		GrimorioData d = dados();
-		if (d != null) {
-			int i = apontado(mouseX, mouseY, d.feiticos().size());
-			if (i >= 0) {
-				if (i != d.indiceAtual()) ClientPlayNetworking.send(new SelecionarFeiticoPayload(i));
-				client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.4f));
+		if (d == null) return super.mouseClicked(mouseX, mouseY, botao);
+
+		for (Elemento e : Elemento.values()) {
+			if (dentro(mouseX, mouseY, retanguloMarcador(e))) {
+				if (e != elemento) {
+					elemento = e;
+					List<Integer> lista = doElemento(d, e);
+					escolhido = lista.contains(d.indiceAtual()) ? d.indiceAtual() : (lista.isEmpty() ? -1 : lista.get(0));
+					som(1.0f);
+				}
 				return true;
 			}
 		}
+		List<Integer> lista = doElemento(d, elemento);
+		for (int k = 0; k < lista.size(); k++) {
+			if (dentro(mouseX, mouseY, linhaDaLista(k))) {
+				escolhido = lista.get(k);
+				som(1.4f);
+				return true;
+			}
+		}
+		if (escolhido >= 0 && escolhido < d.feiticos().size() && escolhido != d.indiceAtual()
+				&& dentro(mouseX, mouseY, botaoPreparar())) {
+			ClientPlayNetworking.send(new SelecionarFeiticoPayload(escolhido));
+			client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, 1.6f, 0.5f));
+			return true;
+		}
 		return super.mouseClicked(mouseX, mouseY, botao);
+	}
+
+	private void som(float tom) {
+		client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, tom));
 	}
 
 	@Override
@@ -160,8 +331,6 @@ public class GrimorioScreen extends Screen {
 			close();
 			return true;
 		}
-		if (keyCode == 266) { virar(-1); return true; }   // Page Up
-		if (keyCode == 267) { virar(1); return true; }    // Page Down
 		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
 }
