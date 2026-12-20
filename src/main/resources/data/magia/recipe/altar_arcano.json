@@ -1,0 +1,30 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"ABA",
+		"OGO",
+		"DDD"
+	],
+	"key": {
+		"A": {
+			"item": "minecraft:amethyst_shard"
+		},
+		"B": {
+			"item": "minecraft:book"
+		},
+		"O": {
+			"item": "minecraft:obsidian"
+		},
+		"G": {
+			"item": "minecraft:gold_ingot"
+		},
+		"D": {
+			"item": "minecraft:deepslate_bricks"
+		}
+	},
+	"result": {
+		"id": "magia:altar_arcano",
+		"count": 1
+	}
+}

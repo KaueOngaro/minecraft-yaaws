@@ -3,6 +3,7 @@ package com.magia.item;
 import com.magia.Magia;
 import com.magia.bloco.ModBlocks;
 import com.magia.essencia.Essencias;
+import com.magia.feitico.GrimorioData;
 import com.magia.varinha.Gema;
 import com.magia.varinha.Madeira;
 import com.magia.varinha.VarinhaData;
@@ -30,6 +31,10 @@ public class ModItems {
 
 	public static final Item ESSENCIA = registrar("essencia", new EssenciaItem(new Item.Settings()));
 
+	public static final Item GRIMORIO = registrar("grimorio", new GrimorioItem(new Item.Settings()
+			.maxCount(1)
+			.component(ModComponents.GRIMORIO, GrimorioData.VAZIO)));
+
 	/** A aba do mod no modo criativo. */
 	public static final ItemGroup ABA = Registry.register(Registries.ITEM_GROUP, Magia.id("magia"),
 			FabricItemGroup.builder()
@@ -37,6 +42,8 @@ public class ModItems {
 					.displayName(Text.translatable("itemGroup.magia"))
 					.entries((contexto, itens) -> {
 						itens.add(ModBlocks.BANCADA);
+						itens.add(ModBlocks.ALTAR);
+						itens.add(GRIMORIO);
 						// Bastões de todas as madeiras
 						for (Madeira madeira : Madeira.values()) {
 							itens.add(BastaoItem.criar(madeira, 1));

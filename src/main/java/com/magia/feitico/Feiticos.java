@@ -1,0 +1,40 @@
+package com.magia.feitico;
+
+import com.magia.item.GrimorioItem;
+import com.magia.item.ModComponents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.item.ItemStack;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
+/**
+ * Lado do servidor dos feitiços: trocar o feitiço ativo do grimório.
+ */
+public class Feiticos {
+	public static void registrar() {
+		PayloadTypeRegistry.playC2S().register(TrocarFeiticoPayload.ID, TrocarFeiticoPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(TrocarFeiticoPayload.ID, (mensagem, contexto) -> trocar(contexto.player()));
+	}
+
+	private static void trocar(ServerPlayerEntity jogador) {
+		ItemStack grimorio = GrimorioItem.encontrar(jogador);
+		if (grimorio.isEmpty()) {
+			jogador.sendMessage(Text.translatable("mensagem.magia.sem_grimorio").formatted(Formatting.GRAY), true);
+			return;
+		}
+		GrimorioData dados = GrimorioItem.dados(grimorio);
+		if (dados.feiticos().isEmpty()) {
+			jogador.sendMessage(Text.translatable("mensagem.magia.grimorio_vazio").formatted(Formatting.GRAY), true);
+			return;
+		}
+		GrimorioData novo = dados.proximo();
+		grimorio.set(ModComponents.GRIMORIO, novo);
+		novo.atual().ifPresent(f ->
+				jogador.sendMessage(Text.translatable("mensagem.magia.feitico_ativo", f.nome()), true));
+		jogador.playSoundToPlayer(SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 1.2f);
+	}
+}

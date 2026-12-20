@@ -1,6 +1,11 @@
 package com.magia.client;
 
+import com.magia.feitico.Feitico;
+import com.magia.item.GrimorioItem;
 import com.magia.item.ModItems;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -18,6 +23,8 @@ public class ManaHud {
 	private static final int COR_FUNDO = 0xFF2A2350;
 	private static final int COR_MANA = 0xFF3A7BFF;
 	private static final int COR_MANA_CLARA = 0xFF8FC0FF;
+
+	private static final ItemStack ICONE_GRIMORIO = new ItemStack(ModItems.GRIMORIO);
 
 	private static float manaSuave = 100f;  // para a barra deslizar em vez de pular
 
@@ -62,6 +69,18 @@ public class ManaHud {
 		if (cliente.player.isHolding(ModItems.VARINHA)) {
 			String texto = String.valueOf((int) ManaCliente.mana);
 			ctx.drawTextWithShadow(cliente.textRenderer, texto, x + LARGURA + 2, y + ALTURA - 9, COR_MANA_CLARA);
+
+			// Feitiço ativo do grimório, logo acima do número, com o livro como ícone
+			ItemStack grimorio = GrimorioItem.encontrar(cliente.player);
+			Text feitico = grimorio.isEmpty() ? Text.translatable("hud.magia.sem_grimorio").formatted(Formatting.DARK_GRAY)
+					: GrimorioItem.dados(grimorio).atual().<Text>map(Feitico::nome)
+					.orElse(Text.translatable("hud.magia.grimorio_vazio").formatted(Formatting.DARK_GRAY));
+			ctx.getMatrices().push();
+			ctx.getMatrices().translate(x + LARGURA + 2, y - 2, 0);
+			ctx.getMatrices().scale(0.75f, 0.75f, 1f);
+			ctx.drawItem(grimorio.isEmpty() ? ICONE_GRIMORIO : grimorio, 0, -6);
+			ctx.getMatrices().pop();
+			ctx.drawTextWithShadow(cliente.textRenderer, feitico, x + LARGURA + 16, y + 1, 0xFFFFFFFF);
 		}
 	}
 

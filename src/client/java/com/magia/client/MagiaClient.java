@@ -20,8 +20,11 @@ public class MagiaClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.NUVEM_DO_DRAGAO, EmptyEntityRenderer::new);
 
 		HandledScreens.register(ModTelas.BANCADA, BancadaScreen::new);
+		HandledScreens.register(ModTelas.ALTAR, AltarScreen::new);
 		CoresDosItens.registrar();
 		ManaCliente.registrar();
 		ManaHud.registrar();
+		TeclaDeFeitico.registrar();
+		GrimorioNaCintura.registrar();
 	}
 }

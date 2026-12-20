@@ -1,6 +1,7 @@
 package com.magia.item;
 
 import com.magia.Magia;
+import com.magia.feitico.GrimorioData;
 import com.magia.varinha.Madeira;
 import com.magia.varinha.VarinhaData;
 import net.minecraft.component.ComponentType;
@@ -26,6 +27,11 @@ public class ModComponents {
 	public static final ComponentType<Identifier> ESSENCIA = Registry.register(
 			Registries.DATA_COMPONENT_TYPE, Magia.id("essencia"),
 			ComponentType.<Identifier>builder().codec(Identifier.CODEC).packetCodec(Identifier.PACKET_CODEC).build());
+
+	/** Os feitiços escritos num grimório. */
+	public static final ComponentType<GrimorioData> GRIMORIO = Registry.register(
+			Registries.DATA_COMPONENT_TYPE, Magia.id("grimorio"),
+			ComponentType.<GrimorioData>builder().codec(GrimorioData.CODEC).packetCodec(GrimorioData.PACKET_CODEC).build());
 
 	public static void registrar() {
 		// Só carregar esta classe já registra os componentes acima

@@ -3,6 +3,7 @@ package com.magia;
 import com.magia.bloco.ModBlocks;
 import com.magia.entity.ModEntities;
 import com.magia.essencia.Essencias;
+import com.magia.feitico.Feiticos;
 import com.magia.tela.ModTelas;
 import com.magia.item.ModComponents;
 import com.magia.item.ModItems;
@@ -36,6 +37,7 @@ public class Magia implements ModInitializer {
 		ModEntities.registrar();
 		Mana.registrar();
 		Essencias.registrar();
+		Feiticos.registrar();
 		ManaComando.registrar();
 		LOGGER.info("Magia carregada!");
 	}

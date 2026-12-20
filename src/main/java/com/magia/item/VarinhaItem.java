@@ -4,6 +4,7 @@ import com.magia.Elemento;
 import com.magia.entity.BolaDeFogoEntity;
 import com.magia.essencia.Efeito;
 import com.magia.essencia.Essencias;
+import com.magia.feitico.Feitico;
 import com.magia.mana.Mana;
 import com.magia.varinha.Atributos;
 import com.magia.varinha.Gema;
@@ -29,8 +30,7 @@ import java.util.Optional;
 
 /**
  * A varinha. Cada uma é feita de cabo + ponta + gema, que definem os atributos.
- * Por enquanto ela só conjura Fogo × Projétil (bola de fogo).
- * Mais tarde ela vai usar o feitiço criado no altar.
+ * Ela lança o feitiço selecionado no grimório que o jogador carrega.
  */
 public class VarinhaItem extends Item {
 	// Valores base da bola de fogo (antes dos bônus da varinha)
@@ -72,6 +72,20 @@ public class VarinhaItem extends Item {
 
 		// Quem decide se o feitiço sai é o servidor (é ele que sabe a mana de verdade)
 		if (jogador instanceof ServerPlayerEntity servidorJogador) {
+			// A varinha lança o feitiço selecionado no grimório que o jogador carrega
+			ItemStack grimorio = GrimorioItem.encontrar(jogador);
+			if (grimorio.isEmpty()) {
+				return avisar(servidorJogador, varinha, Text.translatable("mensagem.magia.sem_grimorio"));
+			}
+			Optional<Feitico> feitico = GrimorioItem.dados(grimorio).atual();
+			if (feitico.isEmpty()) {
+				return avisar(servidorJogador, varinha, Text.translatable("mensagem.magia.grimorio_vazio"));
+			}
+			if (!feitico.get().desvendado()) {
+				return avisar(servidorJogador, varinha,
+						Text.translatable("mensagem.magia.nao_desvendado", feitico.get().nome()));
+			}
+
 			VarinhaData d = dados(varinha);
 			Atributos a = d.atributos();
 			Efeito efeito = d.essencia().map(Essencias.Essencia::efeito).filter(e -> e.desperto).orElse(null);
@@ -90,6 +104,7 @@ public class VarinhaItem extends Item {
 						SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 1.5f);
 			}
 
+			// Fogo × Projétil: Bola de Fogo (os outros feitiços chegam na próxima etapa)
 			float dano = DANO * a.poder * Math.max(0.1f, 1 + a.dano) * a.multiplicador(Elemento.FOGO);
 			float queimando = SEGUNDOS_QUEIMANDO * (1 + a.duracao);
 			float explosao = 1.0f + 0.2f * a.poder;
@@ -106,6 +121,13 @@ public class VarinhaItem extends Item {
 		}
 
 		return TypedActionResult.consume(varinha);
+	}
+
+	/** Não dá para conjurar: aviso na tela e uma recarga curta. */
+	private TypedActionResult<ItemStack> avisar(ServerPlayerEntity jogador, ItemStack varinha, Text mensagem) {
+		jogador.sendMessage(mensagem.copy().formatted(Formatting.GRAY), true);
+		jogador.getItemCooldownManager().set(this, RECARGA_FALHA);
+		return TypedActionResult.fail(varinha);
 	}
 
 	/** Sem mana: som de fumaça apagando e aviso na tela. */

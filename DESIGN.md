@@ -4,7 +4,7 @@
 
 **Plataforma:** Minecraft Java 1.21.1 · Fabric
 **Premissa:** a magia é criada num **altar** combinando um **Elemento** com uma **Manifestação**.
-O resultado é um item de feitiço que vai na **varinha**.
+O feitiço é escrito no **grimório**, que o mago carrega consigo, e conjurado com a **varinha**.
 
 Princípio: *fácil de começar, difícil de dominar*.
 
@@ -12,11 +12,27 @@ Princípio: *fácil de começar, difícil de dominar*.
 
 ## Fluxo do jogador
 
-1. Constrói o altar (bloco central + pedestais)
-2. Coloca um **cristal de elemento** e uma **runa de manifestação**
-3. Ativa e rola uma animação com partículas e som
-4. Recebe um **pergaminho/gema de feitiço**
-5. Encaixa o feitiço na **varinha** e conjura (gasta mana)
+1. Fabrica um **Grimório** (livro + couro + barra de ouro + fragmento de ametista) e o **Altar Arcano**
+2. No altar coloca o grimório, os **reagentes** do elemento + da manifestação e **3 lápis-lazúli** (tinta)
+3. Clica em **Escrever**: os materiais são gastos, rola o ritual (partículas e som) e o feitiço vai para o grimório
+4. Carrega o grimório no inventário: ele aparece **pendurado na cintura** (sem depender de outros mods)
+5. Tecla **R** troca o feitiço ativo; a **varinha** conjura o feitiço ativo (gasta mana)
+
+### Regras do altar
+
+- Altar de **bloco único**; grimório com até **8 feitiços**
+- **Reagentes são sempre materiais primários**: drops de mob, minérios, barras derretidas, blocos coletados.
+  Nada fabricado, para parecer um ritual com reagentes e não um "ralo de itens"
+- O altar mostra uma prévia do feitiço, o custo e o que falta; sem nada colocado, mostra a tabela de reagentes
+
+| Elemento | Reagentes | Manifestação | Reagentes |
+|---|---|---|---|
+| Fogo | 2 varas de blaze | Projétil | 6 pederneiras |
+| Água | 4 cristais de prismarinho | Raio | 4 barras de cobre |
+| Ar | 8 penas + 1 vara de breeze | Área | 6 pólvoras |
+| Necromancia | 8 ossos + 4 areias das almas | Marca | 3 olhos de aranha |
+
+Tinta: 3 lápis-lazúli por feitiço. Só materiais, sem custo de XP.
 
 ---
 
@@ -135,6 +151,7 @@ Evocador invocações duram o dobro + vexes; Ender Dragon áreas deixam nuvem pe
 - **Altar com evolução**: começa simples e é melhorado para combinações complexas
 - **Feitiços instáveis**: combinar opostos pode explodir ou gerar algo raro
 - **Afinidade**: usar um elemento o deixa mais forte
+- **Níveis de feitiço**: reescrever o mesmo feitiço no altar sobe de nível (I → II → III)
 - **Níveis de núcleo**: Essência → Essência Concentrada (8 iguais) → Cabeça do mob (troféu de fim de jogo, bloco 3D)
 
 ---
@@ -146,8 +163,8 @@ Evocador invocações duram o dobro + vexes; Ender Dragon áreas deixam nuvem pe
 3. ✅ **Varinhas**: bastões de madeira, gemas, atributos e aparência em camadas
 4. ✅ **Bancada do Artífice**: montar, entalhar, trocar peças, desmontar + espaço de núcleo
 5. ✅ **Essências**: vidrinhos coloridos que caem dos mobs
-6. **Altar**: blocos, pedestais, receita Elemento + Manifestação → item de feitiço
+6. ✅ **Altar e Grimório**: altar de bloco único, feitiços escritos no grimório com reagentes, tecla R, livro na cintura
 7. **Primeira leva**: 3–4 elementos × 4 manifestações (sugestão: Fogo, Água, Ar, Necromancia)
 8. **Expansão**: resto da matriz, Invocação e Pessoal
-9. **Progressão**: onde achar cristais/runas, estruturas, afinidade
+9. **Progressão**: estruturas, afinidade, níveis de feitiço
 10. **Polimento**: partículas, sons, balanceamento

@@ -1,13 +1,18 @@
 package com.magia;
 
+import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.StringIdentifiable;
 
 /**
  * Os 10 elementos da matriz.
  */
-public enum Elemento {
+public enum Elemento implements StringIdentifiable {
 	FOGO("fogo", Formatting.RED),
 	AGUA("agua", Formatting.BLUE),
 	AR("ar", Formatting.GRAY),
@@ -19,6 +24,10 @@ public enum Elemento {
 	NECROMANCIA("necromancia", Formatting.DARK_PURPLE),
 	VAZIO("vazio", Formatting.LIGHT_PURPLE);
 
+	public static final Codec<Elemento> CODEC = StringIdentifiable.createCodec(Elemento::values);
+	public static final PacketCodec<ByteBuf, Elemento> PACKET_CODEC =
+			PacketCodecs.VAR_INT.xmap(i -> values()[i], Elemento::ordinal);
+
 	public final String id;
 	public final Formatting cor;
 
@@ -29,5 +38,10 @@ public enum Elemento {
 
 	public MutableText nome() {
 		return Text.translatable("elemento.magia." + id).formatted(cor);
+	}
+
+	@Override
+	public String asString() {
+		return id;
 	}
 }

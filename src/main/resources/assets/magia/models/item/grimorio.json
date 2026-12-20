@@ -1,0 +1,360 @@
+{
+	"textures": {
+		"particle": "magia:item/grimorio_capa",
+		"capa": "magia:item/grimorio_capa",
+		"paginas": "magia:item/grimorio_paginas",
+		"lombada": "magia:item/grimorio_lombada",
+		"ouro": "magia:block/bancada_ouro"
+	},
+	"display": {
+		"gui": {
+			"rotation": [
+				20,
+				-35,
+				0
+			],
+			"translation": [
+				0,
+				0,
+				0
+			],
+			"scale": [
+				0.95,
+				0.95,
+				0.95
+			]
+		},
+		"ground": {
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				2,
+				0
+			],
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
+		},
+		"fixed": {
+			"rotation": [
+				0,
+				0,
+				0
+			],
+			"translation": [
+				0,
+				0,
+				0
+			],
+			"scale": [
+				0.9,
+				0.9,
+				0.9
+			]
+		},
+		"thirdperson_righthand": {
+			"rotation": [
+				0,
+				90,
+				-15
+			],
+			"translation": [
+				0,
+				2,
+				1
+			],
+			"scale": [
+				0.45,
+				0.45,
+				0.45
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				0,
+				90,
+				15
+			],
+			"translation": [
+				0,
+				2,
+				1
+			],
+			"scale": [
+				0.45,
+				0.45,
+				0.45
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				-60,
+				10
+			],
+			"translation": [
+				1,
+				3,
+				0
+			],
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				-60,
+				-10
+			],
+			"translation": [
+				1,
+				3,
+				0
+			],
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
+		}
+	},
+	"elements": [
+		{
+			"from": [
+				4,
+				2,
+				6
+			],
+			"to": [
+				12,
+				14,
+				7
+			],
+			"faces": {
+				"north": {
+					"texture": "#capa",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#capa",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"east": {
+					"texture": "#capa"
+				},
+				"west": {
+					"texture": "#capa"
+				},
+				"up": {
+					"texture": "#capa"
+				},
+				"down": {
+					"texture": "#capa"
+				}
+			}
+		},
+		{
+			"from": [
+				4.5,
+				2.5,
+				7
+			],
+			"to": [
+				11.8,
+				13.5,
+				9.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#paginas"
+				},
+				"south": {
+					"texture": "#paginas"
+				},
+				"east": {
+					"texture": "#paginas"
+				},
+				"west": {
+					"texture": "#paginas"
+				},
+				"up": {
+					"texture": "#paginas"
+				},
+				"down": {
+					"texture": "#paginas"
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				2,
+				9.5
+			],
+			"to": [
+				12,
+				14,
+				10.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#capa",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#capa",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"east": {
+					"texture": "#capa"
+				},
+				"west": {
+					"texture": "#capa"
+				},
+				"up": {
+					"texture": "#capa"
+				},
+				"down": {
+					"texture": "#capa"
+				}
+			}
+		},
+		{
+			"from": [
+				3.4,
+				2,
+				6
+			],
+			"to": [
+				4.4,
+				14,
+				10.5
+			],
+			"faces": {
+				"north": {
+					"texture": "#lombada"
+				},
+				"south": {
+					"texture": "#lombada"
+				},
+				"east": {
+					"texture": "#lombada",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"west": {
+					"texture": "#lombada",
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					]
+				},
+				"up": {
+					"texture": "#lombada"
+				},
+				"down": {
+					"texture": "#lombada"
+				}
+			}
+		},
+		{
+			"from": [
+				11.6,
+				7,
+				7.5
+			],
+			"to": [
+				12.4,
+				9,
+				10.8
+			],
+			"faces": {
+				"north": {
+					"texture": "#ouro"
+				},
+				"south": {
+					"texture": "#ouro"
+				},
+				"east": {
+					"texture": "#ouro"
+				},
+				"west": {
+					"texture": "#ouro"
+				},
+				"up": {
+					"texture": "#ouro"
+				},
+				"down": {
+					"texture": "#ouro"
+				}
+			}
+		},
+		{
+			"from": [
+				3,
+				4,
+				7.5
+			],
+			"to": [
+				3.4,
+				12,
+				9
+			],
+			"faces": {
+				"north": {
+					"texture": "#ouro"
+				},
+				"south": {
+					"texture": "#ouro"
+				},
+				"east": {
+					"texture": "#ouro"
+				},
+				"west": {
+					"texture": "#ouro"
+				},
+				"up": {
+					"texture": "#ouro"
+				},
+				"down": {
+					"texture": "#ouro"
+				}
+			}
+		}
+	]
+}
