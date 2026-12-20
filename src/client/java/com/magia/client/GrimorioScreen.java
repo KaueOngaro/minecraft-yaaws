@@ -5,7 +5,6 @@ import com.magia.feitico.Feitico;
 import com.magia.feitico.GrimorioData;
 import com.magia.feitico.SelecionarFeiticoPayload;
 import com.magia.item.GrimorioItem;
-import com.magia.item.VarinhaItem;
 import com.magia.Magia;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
@@ -219,7 +218,9 @@ public class GrimorioScreen extends Screen {
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.elemento", f.elemento().nome().getString()), x, y, TINTA_CLARA);
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.manifestacao", f.manifestacao().nome().getString()), x, y + 9, TINTA_CLARA);
 		if (f.desvendado()) {
-			pequeno(ctx, Text.translatable("tela.magia.grimorio.mana", (int) VarinhaItem.CUSTO_MANA), x, y + 18, TINTA_CLARA);
+			int custo = Math.round(f.manifestacao().custo);
+			pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
+					: "tela.magia.grimorio.mana", custo), x, y + 18, TINTA_CLARA);
 		} else {
 			pequeno(ctx, Text.translatable("tela.magia.grimorio.nao_desvendado"), x, y + 18, 0xFF8A3A20);
 		}

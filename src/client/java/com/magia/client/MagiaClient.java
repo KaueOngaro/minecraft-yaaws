@@ -16,6 +16,7 @@ public class MagiaClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		// Desenha a bola de fogo como um item voando
 		EntityRendererRegistry.register(ModEntities.BOLA_DE_FOGO, FlyingItemEntityRenderer::new);
+		EntityRendererRegistry.register(ModEntities.PROJETIL_MAGICO, FlyingItemEntityRenderer::new);
 		// A nuvem é só partículas, não tem modelo
 		EntityRendererRegistry.register(ModEntities.NUVEM_DO_DRAGAO, EmptyEntityRenderer::new);
 

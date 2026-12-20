@@ -107,38 +107,48 @@ public class BolaDeFogoEntity extends ThrownItemEntity {
 		alvo.damage(getDamageSources().thrown(this, getOwner()), danoFinal);
 		alvo.setOnFireFor(segundosQueimando);
 
-		if (getWorld() instanceof ServerWorld mundo) {
-			if (critico) {
-				mundo.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.5), alvo.getZ(),
-						15, 0.3, 0.3, 0.3, 0.3);
-				mundo.playSound(null, alvo.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,
-						SoundCategory.PLAYERS, 1f, 1f);
-			}
-			if (efeito == Efeito.EMPURRAO) {
-				Vec3d empurrao = getVelocity().normalize().multiply(1.6);
-				alvo.addVelocity(empurrao.x, 0.5, empurrao.z);
-				alvo.velocityModified = true;
-			}
+		if (critico && getWorld() instanceof ServerWorld mundo) {
+			mundo.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.5), alvo.getZ(),
+					15, 0.3, 0.3, 0.3, 0.3);
+			mundo.playSound(null, alvo.getBlockPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT,
+					SoundCategory.PLAYERS, 1f, 1f);
 		}
+		aplicarNucleo(this, alvo, efeito, multiplicadorDuracao());
+	}
 
-		if (alvo instanceof LivingEntity vivo && efeito != null) {
+	/** Efeitos do núcleo da varinha ao acertar (usado por todos os projéteis mágicos). */
+	public static void aplicarNucleo(net.minecraft.entity.projectile.ProjectileEntity projetil, Entity alvo, Efeito efeito, float multDuracao) {
+		if (efeito == null) return;
+		if (efeito == Efeito.EMPURRAO && !projetil.getWorld().isClient()) {
+			Vec3d empurrao = projetil.getVelocity().normalize().multiply(1.6);
+			alvo.addVelocity(empurrao.x, 0.5, empurrao.z);
+			alvo.velocityModified = true;
+		}
+		if (alvo instanceof LivingEntity vivo) {
 			switch (efeito) {
-				case CEGAR -> aplicar(vivo, StatusEffects.BLINDNESS, 3, 0);
-				case BRILHO -> aplicar(vivo, StatusEffects.GLOWING, 10, 0);
-				case LEVITAR -> aplicar(vivo, StatusEffects.LEVITATION, 2, 0);
-				case WITHER -> aplicar(vivo, StatusEffects.WITHER, 4, 0);
-				case WITHER_FORTE -> aplicar(vivo, StatusEffects.WITHER, 5, 1);
-				case VENENO -> aplicar(vivo, StatusEffects.POISON, 4, 0);
-				case FOME -> aplicar(vivo, StatusEffects.HUNGER, 8, 1);
-				case ECO_SONICO -> aplicar(vivo, StatusEffects.DARKNESS, 5, 0);
+				case CEGAR -> aplicar(projetil, vivo, StatusEffects.BLINDNESS, 3 * multDuracao, 0);
+				case BRILHO -> aplicar(projetil, vivo, StatusEffects.GLOWING, 10 * multDuracao, 0);
+				case LEVITAR -> aplicar(projetil, vivo, StatusEffects.LEVITATION, 2 * multDuracao, 0);
+				case WITHER -> aplicar(projetil, vivo, StatusEffects.WITHER, 4 * multDuracao, 0);
+				case WITHER_FORTE -> aplicar(projetil, vivo, StatusEffects.WITHER, 5 * multDuracao, 1);
+				case VENENO -> aplicar(projetil, vivo, StatusEffects.POISON, 4 * multDuracao, 0);
+				case FOME -> aplicar(projetil, vivo, StatusEffects.HUNGER, 8 * multDuracao, 1);
+				case ECO_SONICO -> aplicar(projetil, vivo, StatusEffects.DARKNESS, 5 * multDuracao, 0);
 				default -> { }
 			}
 		}
 	}
 
-	private void aplicar(LivingEntity alvo, RegistryEntry<StatusEffect> efeitoStatus, float segundos, int nivel) {
-		int ticks = Math.round(segundos * 20 * multiplicadorDuracao());
-		alvo.addStatusEffect(new StatusEffectInstance(efeitoStatus, ticks, nivel), getOwner());
+	/** Multiplicador de dano do núcleo (Coelho: crítico; Warden: eco sônico). */
+	public static float multiplicadorDoNucleo(Efeito efeito, net.minecraft.util.math.random.Random random) {
+		float m = efeito == Efeito.ECO_SONICO ? 1.5f : 1f;
+		if (efeito == Efeito.CRITICO && random.nextFloat() < 0.2f) m *= 2f;
+		return m;
+	}
+
+	private static void aplicar(net.minecraft.entity.projectile.ProjectileEntity projetil, LivingEntity alvo,
+								RegistryEntry<StatusEffect> efeitoStatus, float segundos, int nivel) {
+		alvo.addStatusEffect(new StatusEffectInstance(efeitoStatus, Math.round(segundos * 20), nivel), projetil.getOwner());
 	}
 
 	@Override

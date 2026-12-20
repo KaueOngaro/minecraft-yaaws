@@ -19,6 +19,15 @@ public class ModEntities {
 					.trackingTickInterval(10)
 					.build("bola_de_fogo"));
 
+	public static final EntityType<ProjetilMagicoEntity> PROJETIL_MAGICO = Registry.register(
+			Registries.ENTITY_TYPE,
+			Magia.id("projetil_magico"),
+			EntityType.Builder.<ProjetilMagicoEntity>create(ProjetilMagicoEntity::new, SpawnGroup.MISC)
+					.dimensions(0.35f, 0.35f)
+					.maxTrackingRange(4)
+					.trackingTickInterval(10)
+					.build("projetil_magico"));
+
 	public static final EntityType<NuvemDoDragaoEntity> NUVEM_DO_DRAGAO = Registry.register(
 			Registries.ENTITY_TYPE,
 			Magia.id("nuvem_do_dragao"),

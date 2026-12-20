@@ -1,19 +1,22 @@
 package com.magia.item;
 
 import com.magia.Elemento;
-import com.magia.entity.BolaDeFogoEntity;
 import com.magia.essencia.Efeito;
 import com.magia.essencia.Essencias;
+import com.magia.feitico.Conjuracao;
 import com.magia.feitico.Feitico;
+import com.magia.feitico.Manifestacao;
 import com.magia.mana.Mana;
 import com.magia.varinha.Atributos;
 import com.magia.varinha.Gema;
 import com.magia.varinha.VarinhaData;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.MutableText;
@@ -33,13 +36,8 @@ import java.util.Optional;
  * Ela lança o feitiço selecionado no grimório que o jogador carrega.
  */
 public class VarinhaItem extends Item {
-	// Valores base da bola de fogo (antes dos bônus da varinha)
-	private static final int RECARGA = 15;            // ticks (20 = 1 segundo)
+	// Custos, recargas e danos de cada feitiço ficam em Manifestacao e Conjuracao
 	private static final int RECARGA_FALHA = 10;
-	private static final float VELOCIDADE = 1.6f;
-	public static final float CUSTO_MANA = 15f;
-	private static final float DANO = 6f;             // 3 corações
-	private static final float SEGUNDOS_QUEIMANDO = 5f;
 
 	public VarinhaItem(Settings settings) {
 		super(settings);
@@ -69,58 +67,118 @@ public class VarinhaItem extends Item {
 	@Override
 	public TypedActionResult<ItemStack> use(World world, PlayerEntity jogador, Hand mao) {
 		ItemStack varinha = jogador.getStackInHand(mao);
+		ServerPlayerEntity servidor = jogador instanceof ServerPlayerEntity s ? s : null;
 
-		// Quem decide se o feitiço sai é o servidor (é ele que sabe a mana de verdade)
-		if (jogador instanceof ServerPlayerEntity servidorJogador) {
-			// A varinha lança o feitiço selecionado no grimório que o jogador carrega
-			ItemStack grimorio = GrimorioItem.encontrar(jogador);
-			if (grimorio.isEmpty()) {
-				return avisar(servidorJogador, varinha, Text.translatable("mensagem.magia.sem_grimorio"));
-			}
-			Optional<Feitico> feitico = GrimorioItem.dados(grimorio).atual();
-			if (feitico.isEmpty()) {
-				return avisar(servidorJogador, varinha, Text.translatable("mensagem.magia.grimorio_vazio"));
-			}
-			if (!feitico.get().desvendado()) {
-				return avisar(servidorJogador, varinha,
-						Text.translatable("mensagem.magia.nao_desvendado", feitico.get().nome()));
-			}
-
-			VarinhaData d = dados(varinha);
-			Atributos a = d.atributos();
-			Efeito efeito = d.essencia().map(Essencias.Essencia::efeito).filter(e -> e.desperto).orElse(null);
-
-			float custo = Math.max(CUSTO_MANA * 0.25f, CUSTO_MANA * (1 + a.custo));
-			boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
-			if (!Mana.gastar(servidorJogador, gratis ? 0f : custo)) {
-				falhar(world, servidorJogador);
-				return TypedActionResult.fail(varinha);
-			}
-
-			world.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(),
-					SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.8f, 1.2f);
-			if (gratis) {
-				world.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(),
-						SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 1.5f);
-			}
-
-			// Fogo × Projétil: Bola de Fogo (os outros feitiços chegam na próxima etapa)
-			float dano = DANO * a.poder * Math.max(0.1f, 1 + a.dano) * a.multiplicador(Elemento.FOGO);
-			float queimando = SEGUNDOS_QUEIMANDO * (1 + a.duracao);
-			float explosao = 1.0f + 0.2f * a.poder;
-
-			BolaDeFogoEntity bola = new BolaDeFogoEntity(world, jogador);
-			bola.configurar(dano, queimando, explosao, efeito);
-			bola.setVelocity(jogador, jogador.getPitch(), jogador.getYaw(), 0.0f,
-					VELOCIDADE * (1 + a.velocidade), 0.0f);
-			world.spawnEntity(bola);
-
-			int recarga = Math.max(4, Math.round(RECARGA * (1 + a.recarga)));
-			jogador.getItemCooldownManager().set(this, recarga);
-			jogador.swingHand(mao, true);
+		// A varinha lança o feitiço selecionado no grimório que o jogador carrega
+		ItemStack grimorio = GrimorioItem.encontrar(jogador);
+		if (grimorio.isEmpty()) {
+			return servidor == null ? TypedActionResult.fail(varinha)
+					: avisar(servidor, varinha, Text.translatable("mensagem.magia.sem_grimorio"));
+		}
+		Optional<Feitico> escolhido = GrimorioItem.dados(grimorio).atual();
+		if (escolhido.isEmpty()) {
+			return servidor == null ? TypedActionResult.fail(varinha)
+					: avisar(servidor, varinha, Text.translatable("mensagem.magia.grimorio_vazio"));
+		}
+		Feitico feitico = escolhido.get();
+		if (!feitico.desvendado()) {
+			return servidor == null ? TypedActionResult.fail(varinha)
+					: avisar(servidor, varinha, Text.translatable("mensagem.magia.nao_desvendado", feitico.nome()));
 		}
 
+		// Raio: contínuo, segura o clique (o gasto de mana acontece em usageTick)
+		if (feitico.manifestacao().continuo()) {
+			if (servidor != null && Mana.obter(servidor) < feitico.manifestacao().custo / 5f) {
+				falhar(world, servidor);
+				return TypedActionResult.fail(varinha);
+			}
+			jogador.setCurrentHand(mao);
+			if (servidor != null) Conjuracao.somDeConjurar(servidor.getServerWorld(), servidor, feitico.elemento());
+			return TypedActionResult.consume(varinha);
+		}
+
+		// Quem decide se o feitiço sai é o servidor (é ele que sabe a mana de verdade)
+		if (servidor == null) return TypedActionResult.consume(varinha);
+		ServerWorld mundo = servidor.getServerWorld();
+		VarinhaData d = dados(varinha);
+		Atributos a = d.atributos();
+		Efeito nucleo = d.essencia().map(Essencias.Essencia::efeito).filter(e -> e.desperto).orElse(null);
+		Manifestacao m = feitico.manifestacao();
+
+		LivingEntity alvo = null;
+		if (m == Manifestacao.MARCA) {
+			alvo = Conjuracao.mirar(jogador, 24);
+			if (alvo == null) return avisar(servidor, varinha, Text.translatable("mensagem.magia.sem_alvo"));
+		}
+
+		boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
+		if (!Mana.gastar(servidor, gratis ? 0f : custo(m.custo, a))) {
+			falhar(world, servidor);
+			return TypedActionResult.fail(varinha);
+		}
+		Conjuracao.somDeConjurar(mundo, jogador, feitico.elemento());
+		if (gratis) {
+			world.playSound(null, jogador.getX(), jogador.getY(), jogador.getZ(),
+					SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 1.5f);
+		}
+
+		switch (m) {
+			case PROJETIL -> Conjuracao.projetil(mundo, jogador, feitico.elemento(), a, nucleo);
+			case AREA -> Conjuracao.area(mundo, jogador, feitico.elemento(), a);
+			case MARCA -> Conjuracao.marca(mundo, jogador, alvo, feitico.elemento(), a);
+			default -> { }
+		}
+
+		jogador.getItemCooldownManager().set(this, recarga(m.recarga, a));
+		jogador.swingHand(mao, true);
 		return TypedActionResult.consume(varinha);
+	}
+
+	private static float custo(float base, Atributos a) {
+		return Math.max(base * 0.25f, base * (1 + a.custo));
+	}
+
+	private static int recarga(int base, Atributos a) {
+		return Math.max(4, Math.round(base * (1 + a.recarga)));
+	}
+
+	// ---------- Raio contínuo ----------
+
+	@Override
+	public int getMaxUseTime(ItemStack stack, LivingEntity usuario) {
+		return 72000;
+	}
+
+	@Override
+	public void usageTick(World world, LivingEntity usuario, ItemStack varinha, int ticksRestantes) {
+		if (!(usuario instanceof ServerPlayerEntity jogador) || !(world instanceof ServerWorld mundo)) return;
+		int usado = getMaxUseTime(varinha, usuario) - ticksRestantes;
+		if (usado % 2 != 0) return;
+
+		ItemStack grimorio = GrimorioItem.encontrar(jogador);
+		Optional<Feitico> feitico = grimorio.isEmpty() ? Optional.empty() : GrimorioItem.dados(grimorio).atual();
+		if (feitico.isEmpty() || !feitico.get().manifestacao().continuo()) {
+			jogador.stopUsingItem();
+			return;
+		}
+		Atributos a = dados(varinha).atributos();
+		boolean pulso = usado % 4 == 0;   // 5 pulsos por segundo
+		if (pulso) {
+			boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
+			if (!Mana.gastar(jogador, gratis ? 0f : custo(feitico.get().manifestacao().custo / 5f, a))) {
+				falhar(world, jogador);
+				jogador.stopUsingItem();
+				return;
+			}
+		}
+		Conjuracao.raio(mundo, jogador, feitico.get().elemento(), a, pulso);
+	}
+
+	@Override
+	public void onStoppedUsing(ItemStack varinha, World world, LivingEntity usuario, int ticksRestantes) {
+		if (usuario instanceof PlayerEntity jogador) {
+			jogador.getItemCooldownManager().set(this, recarga(Manifestacao.RAIO.recarga, dados(varinha).atributos()));
+		}
 	}
 
 	/** Não dá para conjurar: aviso na tela e uma recarga curta. */
