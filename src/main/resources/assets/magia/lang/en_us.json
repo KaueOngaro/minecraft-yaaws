@@ -122,7 +122,7 @@
 	"feitico.magia.necromancia.raio": "Life Drain",
 	"feitico.magia.necromancia.area": "Putrid Mist",
 	"feitico.magia.necromancia.marca": "Curse",
-	"tooltip.magia.grimorio.paginas": "%s/%s spells written",
+	"tooltip.magia.grimorio.paginas": "%s spell(s) written",
 	"tooltip.magia.nao_desvendado": " (not yet unveiled)",
 	"tooltip.magia.grimorio.dica": "Carry it in your inventory · R or use it to open",
 	"mensagem.magia.sem_grimorio": "You need to carry a Grimoire",
@@ -145,7 +145,6 @@
 	"altar.magia.situacao.faltam_ingredientes": "Not enough reagents.",
 	"altar.magia.situacao.sem_grimorio": "Place a grimoire.",
 	"altar.magia.situacao.ja_conhece": "This grimoire already has that spell.",
-	"altar.magia.situacao.grimorio_cheio": "The grimoire is full.",
 	"altar.magia.situacao.sem_tinta": "Missing ink (lapis lazuli).",
 	"altar.magia.receitas": "Reagents",
 	"altar.magia.receitas.dica": "Element + Manifestation (scroll with the mouse)",
@@ -188,5 +187,6 @@
 	"effect.magia.maldicao": "Curse",
 	"mensagem.magia.sem_alvo": "No target in sight",
 	"tela.magia.grimorio.mana_por_segundo": "Mana: %s per second",
-	"entity.magia.projetil_magico": "Magic Projectile"
+	"entity.magia.projetil_magico": "Magic Projectile",
+	"tooltip.magia.grimorio.preparado": "Prepared: %s"
 }

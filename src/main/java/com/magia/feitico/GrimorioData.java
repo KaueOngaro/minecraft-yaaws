@@ -11,10 +11,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * O que está escrito num grimório: a lista de feitiços e qual está selecionado.
+ * O que está escrito num grimório: a lista de feitiços (sem limite) e qual está selecionado.
  */
 public record GrimorioData(List<Feitico> feiticos, int selecionado) {
-	public static final int CAPACIDADE = 8;
 	public static final GrimorioData VAZIO = new GrimorioData(List.of(), 0);
 
 	public static final Codec<GrimorioData> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -43,10 +42,6 @@ public record GrimorioData(List<Feitico> feiticos, int selecionado) {
 
 	public boolean conhece(Feitico feitico) {
 		return feiticos.contains(feitico);
-	}
-
-	public boolean cheio() {
-		return feiticos.size() >= CAPACIDADE;
 	}
 
 	/** Escreve um feitiço novo (e já deixa ele selecionado). */

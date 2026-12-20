@@ -1,6 +1,5 @@
 package com.magia.item;
 
-import com.magia.feitico.Feitico;
 import com.magia.feitico.GrimorioData;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -40,17 +39,12 @@ public class GrimorioItem extends Item {
 	@Override
 	public void appendTooltip(ItemStack stack, TooltipContext contexto, List<Text> linhas, TooltipType tipo) {
 		GrimorioData d = dados(stack);
-		linhas.add(Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size(), GrimorioData.CAPACIDADE)
-				.formatted(Formatting.GRAY));
-		for (int i = 0; i < d.feiticos().size(); i++) {
-			Feitico f = d.feiticos().get(i);
-			boolean ativo = i == d.indiceAtual();
-			MutableText linha = Text.literal(ativo ? "▶ " : "   ").formatted(Formatting.GOLD).append(f.nome());
-			if (!f.desvendado()) {
-				linha.append(Text.translatable("tooltip.magia.nao_desvendado").formatted(Formatting.DARK_GRAY));
-			}
+		linhas.add(Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size()).formatted(Formatting.GRAY));
+		d.atual().ifPresent(f -> {
+			MutableText linha = Text.translatable("tooltip.magia.grimorio.preparado", f.nome()).formatted(Formatting.GOLD);
+			if (!f.desvendado()) linha.append(Text.translatable("tooltip.magia.nao_desvendado").formatted(Formatting.DARK_GRAY));
 			linhas.add(linha);
-		}
+		});
 		linhas.add(Text.translatable("tooltip.magia.grimorio.dica").formatted(Formatting.DARK_GRAY));
 	}
 }

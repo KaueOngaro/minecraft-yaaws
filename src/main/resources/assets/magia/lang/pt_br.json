@@ -122,7 +122,7 @@
 	"feitico.magia.necromancia.raio": "Dreno de Vida",
 	"feitico.magia.necromancia.area": "Névoa Pútrida",
 	"feitico.magia.necromancia.marca": "Maldição",
-	"tooltip.magia.grimorio.paginas": "%s/%s feitiços escritos",
+	"tooltip.magia.grimorio.paginas": "%s feitiço(s) escrito(s)",
 	"tooltip.magia.nao_desvendado": " (ainda não desvendado)",
 	"tooltip.magia.grimorio.dica": "Carregue no inventário · R ou clique direito para abrir",
 	"mensagem.magia.sem_grimorio": "Você precisa carregar um Grimório",
@@ -145,7 +145,6 @@
 	"altar.magia.situacao.faltam_ingredientes": "Faltam reagentes.",
 	"altar.magia.situacao.sem_grimorio": "Coloque um grimório.",
 	"altar.magia.situacao.ja_conhece": "Este grimório já tem esse feitiço.",
-	"altar.magia.situacao.grimorio_cheio": "O grimório está cheio.",
 	"altar.magia.situacao.sem_tinta": "Falta tinta (lápis-lazúli).",
 	"altar.magia.receitas": "Reagentes",
 	"altar.magia.receitas.dica": "Elemento + Manifestação (role com o mouse)",
@@ -188,5 +187,6 @@
 	"effect.magia.maldicao": "Maldição",
 	"mensagem.magia.sem_alvo": "Nenhum alvo na mira",
 	"tela.magia.grimorio.mana_por_segundo": "Mana: %s por segundo",
-	"entity.magia.projetil_magico": "Projétil Mágico"
+	"entity.magia.projetil_magico": "Projétil Mágico",
+	"tooltip.magia.grimorio.preparado": "Preparado: %s"
 }

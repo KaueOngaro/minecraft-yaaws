@@ -31,7 +31,7 @@ import java.util.Map;
  */
 public class GrimorioScreen extends Screen {
 	private static final Identifier LIVRO = Magia.id("textures/gui/grimorio.png");
-	private static final int L = 256, A = 200, LINHA = 24;
+	private static final int L = 256, A = 200, LINHA = 22;
 	private static final int TINTA = 0xFF2A1A0A, TINTA_CLARA = 0xFF6E5A40, DOURADO = 0xFF9A6A10, OURO = 0xFFF2C14E;
 
 	/** Cor de cada elemento nos marcadores e no fundo dos ícones. */
@@ -164,8 +164,8 @@ public class GrimorioScreen extends Screen {
 			int i = lista.get(k);
 			Feitico f = d.feiticos().get(i);
 			int y = by + 42 + k * LINHA;
-			if (i == escolhido) ctx.fill(x - 3, y - 2, x + largura + 1, y + 22, 0x35805020);
-			else if (dentro(mouseX, mouseY, linhaDaLista(k))) ctx.fill(x - 3, y - 2, x + largura + 1, y + 22, 0x18805020);
+			if (i == escolhido) ctx.fill(x - 3, y - 1, x + largura + 1, y + 21, 0x35805020);
+			else if (dentro(mouseX, mouseY, linhaDaLista(k))) ctx.fill(x - 3, y - 1, x + largura + 1, y + 21, 0x18805020);
 			iconeFeitico(ctx, f, x, y, 20);
 			String nome = textRenderer.trimToWidth(f.nome().getString(), largura - 26);
 			ctx.drawText(textRenderer, nome, x + 25, y + 2, i == d.indiceAtual() ? DOURADO : TINTA, false);
@@ -176,13 +176,13 @@ public class GrimorioScreen extends Screen {
 			}
 		}
 
-		Text total = Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size(), GrimorioData.CAPACIDADE);
+		Text total = Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size());
 		pequeno(ctx, total, x, by + A - 22, TINTA_CLARA);
 	}
 
 	private int[] linhaDaLista(int k) {
 		int x = bx + 18, y = by + 42 + k * LINHA;
-		return new int[]{x - 3, y - 2, x + 100, y + 22};
+		return new int[]{x - 3, y - 1, x + 100, y + 21};
 	}
 
 	private void paginaDireita(DrawContext ctx, GrimorioData d, int mouseX, int mouseY) {

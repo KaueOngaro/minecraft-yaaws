@@ -47,7 +47,7 @@ public class ReceitasDoAltar {
 	/** O que o altar acha do que foi colocado nele. */
 	public enum Situacao {
 		VAZIO, PRONTO, FALTA_MANIFESTACAO, FALTA_ELEMENTO, DESCONHECIDA,
-		FALTAM_INGREDIENTES, SEM_GRIMORIO, JA_CONHECE, GRIMORIO_CHEIO, SEM_TINTA;
+		FALTAM_INGREDIENTES, SEM_GRIMORIO, JA_CONHECE, SEM_TINTA;
 
 		public String chave() {
 			return "altar.magia.situacao." + name().toLowerCase(java.util.Locale.ROOT);
@@ -78,8 +78,6 @@ public class ReceitasDoAltar {
 					s = Situacao.SEM_GRIMORIO;
 				} else if (GrimorioItem.dados(grimorio).conhece(feitico)) {
 					s = Situacao.JA_CONHECE;
-				} else if (GrimorioItem.dados(grimorio).cheio()) {
-					s = Situacao.GRIMORIO_CHEIO;
 				} else if (!tinta.isOf(TINTA) || tinta.getCount() < TINTA_POR_FEITICO) {
 					s = Situacao.SEM_TINTA;
 				} else {

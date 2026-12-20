@@ -159,7 +159,7 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		ItemStack grimorio = handler.grimorio();
 		if (grimorio.getItem() instanceof GrimorioItem && f == null) {
 			GrimorioData d = GrimorioItem.dados(grimorio);
-			escrever(ctx, Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size(), GrimorioData.CAPACIDADE).formatted(Formatting.GOLD), tx, ty, larguraTexto);
+			escrever(ctx, Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size()).formatted(Formatting.GOLD), tx, ty, larguraTexto);
 			for (Feitico conhecido : d.feiticos()) {
 				escrever(ctx, Text.literal(" • ").append(conhecido.nome()), tx, ty, larguraTexto);
 			}

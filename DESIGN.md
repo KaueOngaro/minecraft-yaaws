@@ -22,7 +22,7 @@ Princípio: *fácil de começar, difícil de dominar*.
 
 ### Regras do altar
 
-- Altar de **bloco único**; grimório com até **8 feitiços**
+- Altar de **bloco único**; grimório **sem limite** de feitiços (organizado pelos marcadores de elemento)
 - **Reagentes são sempre materiais primários**: drops de mob, minérios, barras derretidas, blocos coletados.
   Nada fabricado, para parecer um ritual com reagentes e não um "ralo de itens"
 - O altar mostra uma prévia do feitiço, o custo e o que falta; sem nada colocado, mostra a tabela de reagentes
