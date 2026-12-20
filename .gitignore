@@ -1,9 +1,40 @@
+# ===== Gerados pela compilação =====
 .gradle/
 build/
 out/
+bin/
+
+# ===== Pasta de testes do Minecraft =====
+# Contém seus mundos, nome de jogador, opções, servidores e logs: nunca vai para o git
 run/
+logs/
+crash-reports/
+*.log
+usercache.json
+usernamecache.json
+options.txt
+servers.dat
+
+# ===== Editores =====
 .idea/
 *.iml
-bin/
 .vscode/
-*.log
+
+# ===== Segredos e credenciais =====
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets.*
+credentials.*
+local.properties
+gradle-local.properties
+
+# ===== Arquivos do sistema =====
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Confere a mensagem do commit: sem dados pessoais e sem linha de coautoria.
+mensagem=$(grep -v '^#' "$1")
+
+if echo "$mensagem" | grep -Eiq '^co-authored-by:'; then
+	echo "✗ Commit bloqueado: a mensagem tem uma linha Co-Authored-By."
+	exit 1
+fi
+achou=$(echo "$mensagem" | grep -Eo '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' | grep -Ev 'noreply' | head -1)
+if [ -n "$achou" ]; then
+	echo "✗ Commit bloqueado: a mensagem parece ter um e-mail."
+	exit 1
+fi
+if echo "$mensagem" | grep -Eq '[A-Za-z]:[\\/]+Users[\\/]+|/c/Users/'; then
+	echo "✗ Commit bloqueado: a mensagem tem um caminho com nome de usuário do computador."
+	exit 1
+fi

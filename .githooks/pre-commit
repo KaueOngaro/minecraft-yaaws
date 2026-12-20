@@ -1,0 +1,24 @@
+#!/bin/sh
+# Roda antes de cada commit e bloqueia o commit se encontrar dados pessoais.
+# Ativado com: git config core.hooksPath .githooks
+
+raiz=$(git rev-parse --show-toplevel)
+
+# 1. O autor do commit precisa usar o e-mail protegido do GitHub
+email=$(git config user.email)
+case "$email" in
+	*@users.noreply.github.com) ;;
+	*)
+		echo "✗ Commit bloqueado: o e-mail do autor não é o endereço protegido do GitHub."
+		echo "  Use: git config user.email \"<seu-id>+<usuario>@users.noreply.github.com\""
+		exit 1
+		;;
+esac
+
+# 2. Conteúdo e arquivos preparados para o commit
+if ! sh "$raiz/.githooks/verificar-dados-pessoais.sh"; then
+	echo ""
+	echo "✗ Commit bloqueado: possível dado pessoal ou segredo (veja acima)."
+	echo "  Remova o dado do arquivo e tente de novo."
+	exit 1
+fi
