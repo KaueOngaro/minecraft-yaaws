@@ -124,7 +124,7 @@
 	"feitico.magia.necromancia.marca": "Maldição",
 	"tooltip.magia.grimorio.paginas": "%s/%s feitiços escritos",
 	"tooltip.magia.nao_desvendado": " (ainda não desvendado)",
-	"tooltip.magia.grimorio.dica": "Carregue no inventário · segure R ou clique com ele para escolher o feitiço",
+	"tooltip.magia.grimorio.dica": "Carregue no inventário · R ou clique direito para abrir",
 	"mensagem.magia.sem_grimorio": "Você precisa carregar um Grimório",
 	"mensagem.magia.grimorio_vazio": "Seu grimório está vazio: escreva um feitiço no Altar Arcano",
 	"mensagem.magia.feitico_ativo": "Feitiço: %s",
@@ -155,9 +155,9 @@
 	"hud.magia.sem_grimorio": "sem grimório",
 	"hud.magia.grimorio_vazio": "grimório vazio",
 	"category.magia": "You are a wizard Steve",
-	"key.magia.roda_de_feiticos": "Roda de feitiços",
 	"tela.magia.grimorio": "Grimório",
-	"tela.magia.grimorio.dica_tecla": "Aponte com o mouse e solte R",
-	"tela.magia.grimorio.dica_clique": "Aponte e clique no feitiço",
-	"tela.magia.grimorio.nao_desvendado": "(ainda não desvendado)"
+	"tela.magia.grimorio.nao_desvendado": "ainda não desvendado",
+	"key.magia.abrir_grimorio": "Abrir grimório",
+	"tela.magia.grimorio.titulo": "Feitiços",
+	"tela.magia.grimorio.vazio": "Nenhum feitiço escrito ainda. Escreva um no Altar Arcano."
 }

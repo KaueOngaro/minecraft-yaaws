@@ -1,6 +1,5 @@
 package com.magia.client;
 
-import com.magia.feitico.GrimorioData;
 import com.magia.item.GrimorioItem;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -15,7 +14,7 @@ import net.minecraft.util.TypedActionResult;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Abre a roda de feitiços: segurando R (solta para escolher) ou clicando com o grimório na mão.
+ * Abre o grimório (tela de livro com a lista de feitiços): tecla R ou clique direito com ele na mão.
  * A tecla pode ser trocada em Opções → Controles.
  */
 public class TeclaDeFeitico {
@@ -23,7 +22,7 @@ public class TeclaDeFeitico {
 
 	public static void registrar() {
 		roda = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-				"key.magia.roda_de_feiticos", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.magia"));
+				"key.magia.abrir_grimorio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.magia"));
 		ClientTickEvents.END_CLIENT_TICK.register(cliente -> {
 			while (roda.wasPressed()) {
 				abrir(cliente, roda);
@@ -45,11 +44,6 @@ public class TeclaDeFeitico {
 			cliente.player.sendMessage(Text.translatable("mensagem.magia.sem_grimorio").formatted(Formatting.GRAY), true);
 			return;
 		}
-		GrimorioData d = GrimorioItem.dados(grimorio);
-		if (d.feiticos().isEmpty()) {
-			cliente.player.sendMessage(Text.translatable("mensagem.magia.grimorio_vazio").formatted(Formatting.GRAY), true);
-			return;
-		}
-		cliente.setScreen(new RodaDeFeiticos(tecla));
+		cliente.setScreen(new GrimorioScreen(roda));
 	}
 }
