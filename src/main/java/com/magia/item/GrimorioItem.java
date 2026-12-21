@@ -26,15 +26,27 @@ public class GrimorioItem extends Item {
 		return stack.getItem() instanceof GrimorioDoMestreItem ? GrimorioDoMestreItem.completar(salvo) : salvo;
 	}
 
-	/** Procura o grimório que o jogador carrega (mão secundária primeiro, depois o inventário). */
+	/**
+	 * O grimório que vale agora (para abrir o livro, conjurar e desenhar na cintura):
+	 * 1. o que está na mão (principal, depois secundária);
+	 * 2. senão, o do inventário com mais feitiços (o do Mestre dos Magos ganha de todos).
+	 */
 	public static ItemStack encontrar(PlayerEntity jogador) {
+		if (jogador.getMainHandStack().getItem() instanceof GrimorioItem) return jogador.getMainHandStack();
 		if (jogador.getOffHandStack().getItem() instanceof GrimorioItem) return jogador.getOffHandStack();
+		ItemStack melhor = ItemStack.EMPTY;
+		int mais = -1;
 		PlayerInventory inventario = jogador.getInventory();
 		for (int i = 0; i < inventario.size(); i++) {
 			ItemStack stack = inventario.getStack(i);
-			if (stack.getItem() instanceof GrimorioItem) return stack;
+			if (!(stack.getItem() instanceof GrimorioItem)) continue;
+			int quantos = dados(stack).feiticos().size();
+			if (quantos > mais) {
+				melhor = stack;
+				mais = quantos;
+			}
 		}
-		return ItemStack.EMPTY;
+		return melhor;
 	}
 
 	@Override
