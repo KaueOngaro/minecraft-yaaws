@@ -102,6 +102,7 @@ public class VarinhaItem extends Item {
 		ServerWorld mundo = servidor.getServerWorld();
 		VarinhaData d = dados(varinha);
 		Atributos a = d.atributos();
+		feitico.modificador().aplicar(a);   // Amplificar, Prolongar, Acelerar
 		Efeito nucleo = d.essencia().map(Essencias.Essencia::efeito).filter(e -> e.desperto).orElse(null);
 		Manifestacao m = feitico.manifestacao();
 
@@ -120,7 +121,8 @@ public class VarinhaItem extends Item {
 					requisito.quantidade(), requisito.item().getName()));
 		}
 		if (feitico.elemento() == com.magia.Elemento.NECROMANCIA && m == Manifestacao.INVOCACAO
-				&& com.magia.feitico.Servos.servosDe(mundo, jogador.getUuid()).size() + 2 > com.magia.feitico.Servos.MAXIMO) {
+				&& com.magia.feitico.Servos.servosDe(mundo, jogador.getUuid()).size()
+						+ (feitico.modificador() == com.magia.feitico.Modificador.DIVIDIR ? 4 : 2) > com.magia.feitico.Servos.MAXIMO) {
 			return avisar(servidor, varinha, Text.translatable("mensagem.magia.servos_demais", com.magia.feitico.Servos.MAXIMO));
 		}
 
@@ -139,13 +141,13 @@ public class VarinhaItem extends Item {
 		}
 
 		switch (m) {
-			case PROJETIL -> Conjuracao.projetil(mundo, jogador, feitico.elemento(), a, nucleo);
+			case PROJETIL -> Conjuracao.projetil(mundo, jogador, feitico.elemento(), a, nucleo, feitico.modificador());
 			// Área: cai onde a mira aponta; agachado (Shift), em volta de você
 			case AREA -> Conjuracao.area(mundo, jogador, feitico.elemento(), a,
-					jogador.isSneaking() ? jogador.getPos() : Conjuracao.pontoMirado(jogador, 20));
-			case MARCA -> Conjuracao.marca(mundo, jogador, alvo, feitico.elemento(), a);
+					jogador.isSneaking() ? jogador.getPos() : Conjuracao.pontoMirado(jogador, 20), feitico.modificador());
+			case MARCA -> Conjuracao.marca(mundo, jogador, alvo, feitico.elemento(), a, feitico.modificador());
 			// Invocação: onde a mira aponta; agachado (Shift), aos seus pés
-			case INVOCACAO -> Conjuracao.invocacao(mundo, jogador, feitico.elemento(), a, jogador.isSneaking());
+			case INVOCACAO -> Conjuracao.invocacao(mundo, jogador, feitico.elemento(), a, jogador.isSneaking(), feitico.modificador());
 			case PESSOAL -> Conjuracao.pessoal(mundo, jogador, feitico.elemento(), a);
 			default -> { }
 		}
@@ -183,6 +185,7 @@ public class VarinhaItem extends Item {
 			return;
 		}
 		Atributos a = dados(varinha).atributos();
+		feitico.get().modificador().aplicar(a);
 		boolean pulso = usado % 4 == 0;   // 5 pulsos por segundo
 		if (pulso) {
 			boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
@@ -192,13 +195,16 @@ public class VarinhaItem extends Item {
 				return;
 			}
 		}
-		Conjuracao.raio(mundo, jogador, feitico.get().elemento(), a, pulso);
+		Conjuracao.raio(mundo, jogador, feitico.get().elemento(), a, pulso, feitico.get().modificador());
 	}
 
 	@Override
 	public void onStoppedUsing(ItemStack varinha, World world, LivingEntity usuario, int ticksRestantes) {
 		if (usuario instanceof PlayerEntity jogador) {
-			jogador.getItemCooldownManager().set(this, recarga(Manifestacao.RAIO.recarga, dados(varinha).atributos()));
+			Atributos a = dados(varinha).atributos();
+			ItemStack grimorio = GrimorioItem.encontrar(jogador);
+			if (!grimorio.isEmpty()) GrimorioItem.dados(grimorio).atual().ifPresent(f -> f.modificador().aplicar(a));
+			jogador.getItemCooldownManager().set(this, recarga(Manifestacao.RAIO.recarga, a));
 		}
 	}
 

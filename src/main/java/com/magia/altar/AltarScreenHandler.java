@@ -28,12 +28,12 @@ import java.util.function.Predicate;
  * A lógica do Altar Arcano: grimório + reagentes + tinta → feitiço escrito no grimório.
  */
 public class AltarScreenHandler extends ScreenHandler {
-	public static final int GRIMORIO = 0, ELEMENTO = 1, MANIFESTACAO = 2, TINTA = 3;
-	private static final int INVENTARIO_INICIO = 4, INVENTARIO_FIM = 40, BARRA_INICIO = 31;
+	public static final int GRIMORIO = 0, ELEMENTO = 1, MANIFESTACAO = 2, TINTA = 3, MODIFICADOR = 4;
+	private static final int INVENTARIO_INICIO = 5, INVENTARIO_FIM = 41, BARRA_INICIO = 32;
 	public static final int BOTAO_ESCREVER = 0;
 
 	private final ScreenHandlerContext contexto;
-	private final SimpleInventory entradas = new SimpleInventory(4) {
+	private final SimpleInventory entradas = new SimpleInventory(5) {
 		@Override
 		public void markDirty() {
 			super.markDirty();
@@ -49,13 +49,14 @@ public class AltarScreenHandler extends ScreenHandler {
 		super(ModTelas.ALTAR, syncId);
 		this.contexto = contexto;
 
-		// Círculo ritual (centro em 78, 45): grimório no meio, Elemento à esquerda, Manifestação à direita.
-		// (Em cima fica o Modificador, que ainda está trancado e por isso não é um espaço.)
+		// Círculo ritual (centro em 78, 45): grimório no meio, Elemento à esquerda, Manifestação à direita,
+		// Modificador em cima (opcional).
 		addSlot(new SlotFiltrado(entradas, GRIMORIO, 70, 37, s -> s.getItem() instanceof GrimorioItem, 1));
 		addSlot(new SlotFiltrado(entradas, ELEMENTO, 47, 37, s -> ReceitasDoAltar.elementoDe(s) != null, 64));
 		addSlot(new SlotFiltrado(entradas, MANIFESTACAO, 93, 37, s -> ReceitasDoAltar.manifestacaoDe(s) != null, 64));
 		// Tinteiro à direita
 		addSlot(new SlotFiltrado(entradas, TINTA, 133, 26, s -> s.isOf(ReceitasDoAltar.TINTA), 64));
+		addSlot(new SlotFiltrado(entradas, MODIFICADOR, 70, 14, s -> ReceitasDoAltar.modificadorDe(s) != null, 64));
 
 		for (int linha = 0; linha < 3; linha++) {
 			for (int coluna = 0; coluna < 9; coluna++) {
@@ -70,7 +71,7 @@ public class AltarScreenHandler extends ScreenHandler {
 	/** O que o altar acha do conteúdo atual (usado na prévia e ao escrever). */
 	public Resultado avaliar() {
 		return ReceitasDoAltar.avaliar(entradas.getStack(GRIMORIO), entradas.getStack(ELEMENTO),
-				entradas.getStack(MANIFESTACAO), entradas.getStack(TINTA));
+				entradas.getStack(MANIFESTACAO), entradas.getStack(MODIFICADOR), entradas.getStack(TINTA));
 	}
 
 	public ItemStack grimorio() {
@@ -87,6 +88,7 @@ public class AltarScreenHandler extends ScreenHandler {
 		// Gasta os reagentes e a tinta
 		entradas.getStack(ELEMENTO).decrement(r.reagenteDoElemento().quantidade());
 		entradas.getStack(MANIFESTACAO).decrement(r.reagenteDaManifestacao().quantidade());
+		if (r.reagenteDoModificador() != null) entradas.getStack(MODIFICADOR).decrement(r.reagenteDoModificador().quantidade());
 		entradas.getStack(TINTA).decrement(ReceitasDoAltar.TINTA_POR_FEITICO);
 
 		// Escreve no grimório
@@ -128,6 +130,7 @@ public class AltarScreenHandler extends ScreenHandler {
 			else if (stack.isOf(ReceitasDoAltar.TINTA)) moveu = insertItem(stack, TINTA, TINTA + 1, false);
 			else if (ReceitasDoAltar.elementoDe(stack) != null) moveu = insertItem(stack, ELEMENTO, ELEMENTO + 1, false);
 			else if (ReceitasDoAltar.manifestacaoDe(stack) != null) moveu = insertItem(stack, MANIFESTACAO, MANIFESTACAO + 1, false);
+			else if (ReceitasDoAltar.modificadorDe(stack) != null) moveu = insertItem(stack, MODIFICADOR, MODIFICADOR + 1, false);
 			else moveu = false;
 			if (!moveu) {
 				if (indice < BARRA_INICIO) {

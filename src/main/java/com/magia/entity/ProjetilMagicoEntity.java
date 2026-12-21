@@ -52,6 +52,7 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 	private float multDuracao = 1f;
 	private Efeito efeito = null;
 	private int atravessar = 0;
+	private int ricochetes = 0;
 	private final Set<Integer> atingidos = new HashSet<>();
 
 	public ProjetilMagicoEntity(EntityType<? extends ProjetilMagicoEntity> tipo, World world) {
@@ -69,6 +70,26 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 		this.dano = dano;
 		this.multDuracao = multDuracao;
 		this.efeito = efeito;
+	}
+
+	/** Ricochetear: quantas vezes o projétil pula para outro alvo depois de acertar. */
+	public void ricochetes(int n) {
+		this.ricochetes = n;
+	}
+
+	/** O ser vivo mais perto de "de" que ainda não foi atingido (para ricochetes). */
+	public static LivingEntity proximoAlvo(World world, Entity de, Entity dono, Set<Integer> atingidos, double raio) {
+		return world.getEntitiesByClass(LivingEntity.class, de.getBoundingBox().expand(raio),
+						e -> e != dono && e != de && e.isAlive() && !atingidos.contains(e.getId()) && !(e instanceof PlayerEntity))
+				.stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(de))).orElse(null);
+	}
+
+	/** Aponta o projétil para o alvo mantendo a velocidade. */
+	public static void apontarPara(net.minecraft.entity.projectile.ProjectileEntity p, Entity alvo) {
+		double velocidade = Math.max(1.0, p.getVelocity().length());
+		Vec3d dir = alvo.getPos().add(0, alvo.getHeight() / 2, 0).subtract(p.getPos()).normalize();
+		p.setVelocity(dir.multiply(velocidade));
+		p.velocityModified = true;
 	}
 
 	public Elemento elemento() {
@@ -205,6 +226,17 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 		if (getWorld().isClient()) return;
 		boolean continua = hit.getType() == HitResult.Type.ENTITY && atravessar-- > 1;
 		if (continua) return;
+		if (hit.getType() == HitResult.Type.ENTITY && ricochetes > 0) {
+			Entity atingido = ((EntityHitResult) hit).getEntity();
+			LivingEntity proximo = proximoAlvo(getWorld(), atingido, getOwner(), atingidos, 8);
+			if (proximo != null) {
+				ricochetes--;
+				impacto();
+				apontarPara(this, proximo);
+				getWorld().playSound(null, getBlockPos(), SoundEvents.ENTITY_SLIME_JUMP, SoundCategory.PLAYERS, 0.8f, 1.5f);
+				return;
+			}
+		}
 		impacto();
 		discard();
 	}

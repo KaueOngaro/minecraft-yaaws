@@ -213,6 +213,21 @@ public class EstiloLivro {
 		ctx.setShaderColor(((clara >> 16) & 255) / 255f, ((clara >> 8) & 255) / 255f, (clara & 255) / 255f, 1f);
 		ctx.drawTexture(glifo, x + margem, y + margem, g, g, 0, 0, 16, 16, 16, 16);
 		ctx.setShaderColor(1f, 1f, 1f, 1f);
+		// Modificador: um losango colorido no canto de cima à direita
+		if (f.modificador() != com.magia.feitico.Modificador.NENHUM) {
+			int r = Math.max(2, tamanho / 6);
+			int cx = x + tamanho - r - 1, cy = y + r + 1;
+			int corMod = 0xFF000000 | f.modificador().cor;
+			for (int dy = -r - 1; dy <= r + 1; dy++) {   // contorno escuro
+				int w = r + 1 - Math.abs(dy);
+				ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, 0xFF1A0A04);
+			}
+			for (int dy = -r; dy <= r; dy++) {
+				int w = r - Math.abs(dy);
+				ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, corMod);
+			}
+			ctx.fill(cx, cy - r + 1, cx + 1, cy - r + 2, 0xFFFFFFFF);   // brilho
+		}
 	}
 
 	public static int misturar(int a, int b, float t) {

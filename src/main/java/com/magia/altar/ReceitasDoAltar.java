@@ -3,6 +3,7 @@ package com.magia.altar;
 import com.magia.Elemento;
 import com.magia.feitico.Feitico;
 import com.magia.feitico.Manifestacao;
+import com.magia.feitico.Modificador;
 import com.magia.item.GrimorioItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -14,7 +15,8 @@ import java.util.Map;
 
 /**
  * Quanto custa escrever cada feitiço no altar.
- * Feitiço = 1 reagente do Elemento + 1 reagente da Manifestação + tinta (lápis-lazúli).
+ * Feitiço = 1 reagente do Elemento + 1 reagente da Manifestação + tinta (lápis-lazúli),
+ * e opcionalmente 1 reagente de Modificador.
  * Todos os reagentes são materiais primários, nunca itens fabricados.
  */
 public class ReceitasDoAltar {
@@ -25,6 +27,7 @@ public class ReceitasDoAltar {
 
 	public static final Map<Elemento, Ingrediente> ELEMENTOS = new EnumMap<>(Elemento.class);
 	public static final Map<Manifestacao, Ingrediente> MANIFESTACOES = new EnumMap<>(Manifestacao.class);
+	public static final Map<Modificador, Ingrediente> MODIFICADORES = new EnumMap<>(Modificador.class);
 
 	static {
 		// Os 10 elementos e as 6 manifestações (um tipo de reagente cada)
@@ -45,6 +48,12 @@ public class ReceitasDoAltar {
 		MANIFESTACOES.put(Manifestacao.MARCA, new Ingrediente(Items.SPIDER_EYE, 3));
 		MANIFESTACOES.put(Manifestacao.INVOCACAO, new Ingrediente(Items.EGG, 4));
 		MANIFESTACOES.put(Manifestacao.PESSOAL, new Ingrediente(Items.LEATHER, 4));
+
+		MODIFICADORES.put(Modificador.AMPLIFICAR, new Ingrediente(Items.REDSTONE, 4));
+		MODIFICADORES.put(Modificador.PROLONGAR, new Ingrediente(Items.AMETHYST_SHARD, 4));
+		MODIFICADORES.put(Modificador.DIVIDIR, new Ingrediente(Items.QUARTZ, 2));
+		MODIFICADORES.put(Modificador.RICOCHETEAR, new Ingrediente(Items.SLIME_BALL, 4));
+		MODIFICADORES.put(Modificador.ACELERAR, new Ingrediente(Items.PHANTOM_MEMBRANE, 1));
 	}
 
 	/** De qual elemento é este reagente (null se não é reagente de elemento). */
@@ -63,10 +72,18 @@ public class ReceitasDoAltar {
 		return null;
 	}
 
+	/** De qual modificador é este reagente (null se não é reagente de modificador). */
+	public static Modificador modificadorDe(ItemStack stack) {
+		for (Map.Entry<Modificador, Ingrediente> e : MODIFICADORES.entrySet()) {
+			if (stack.isOf(e.getValue().item())) return e.getKey();
+		}
+		return null;
+	}
+
 	/** O que o altar acha do que foi colocado nele. */
 	public enum Situacao {
 		VAZIO, PRONTO, FALTA_MANIFESTACAO, FALTA_ELEMENTO,
-		FALTAM_INGREDIENTES, SEM_GRIMORIO, JA_CONHECE, SEM_TINTA;
+		FALTAM_INGREDIENTES, SEM_GRIMORIO, JA_CONHECE, SEM_TINTA, NAO_COMBINA;
 
 		public String chave() {
 			return "altar.magia.situacao." + name().toLowerCase(Locale.ROOT);
@@ -74,9 +91,17 @@ public class ReceitasDoAltar {
 	}
 
 	/** Resultado da avaliação. elemento/manifestacao podem ser null se não reconhecidos. */
-	public record Resultado(Situacao situacao, Elemento elemento, Manifestacao manifestacao) {
+	public record Resultado(Situacao situacao, Elemento elemento, Manifestacao manifestacao, Modificador modificador) {
+		public Resultado(Situacao situacao, Elemento elemento, Manifestacao manifestacao) {
+			this(situacao, elemento, manifestacao, Modificador.NENHUM);
+		}
+
 		public Feitico feitico() {
-			return elemento != null && manifestacao != null ? new Feitico(elemento, manifestacao) : null;
+			return elemento != null && manifestacao != null ? new Feitico(elemento, manifestacao, modificador) : null;
+		}
+
+		public Ingrediente reagenteDoModificador() {
+			return MODIFICADORES.get(modificador);
 		}
 
 		public Ingrediente reagenteDoElemento() {
@@ -88,17 +113,22 @@ public class ReceitasDoAltar {
 		}
 	}
 
-	public static Resultado avaliar(ItemStack grimorio, ItemStack reagenteElemento, ItemStack reagenteManifestacao, ItemStack tinta) {
+	public static Resultado avaliar(ItemStack grimorio, ItemStack reagenteElemento, ItemStack reagenteManifestacao,
+			ItemStack reagenteModificador, ItemStack tinta) {
 		Elemento e = elementoDe(reagenteElemento);
 		Manifestacao m = manifestacaoDe(reagenteManifestacao);
-		if (e == null && m == null) return new Resultado(Situacao.VAZIO, null, null);
-		if (m == null) return new Resultado(Situacao.FALTA_MANIFESTACAO, e, null);
-		if (e == null) return new Resultado(Situacao.FALTA_ELEMENTO, null, m);
+		Modificador mod = modificadorDe(reagenteModificador);
+		if (mod == null) mod = Modificador.NENHUM;
+		if (e == null && m == null) return new Resultado(Situacao.VAZIO, null, null, mod);
+		if (m == null) return new Resultado(Situacao.FALTA_MANIFESTACAO, e, null, mod);
+		if (e == null) return new Resultado(Situacao.FALTA_ELEMENTO, null, m, mod);
+		if (!mod.serveEm(m)) return new Resultado(Situacao.NAO_COMBINA, e, m, mod);
 
-		Feitico feitico = new Feitico(e, m);
+		Feitico feitico = new Feitico(e, m, mod);
 		Situacao s;
 		if (reagenteElemento.getCount() < ELEMENTOS.get(e).quantidade()
-				|| reagenteManifestacao.getCount() < MANIFESTACOES.get(m).quantidade()) {
+				|| reagenteManifestacao.getCount() < MANIFESTACOES.get(m).quantidade()
+				|| (mod != Modificador.NENHUM && reagenteModificador.getCount() < MODIFICADORES.get(mod).quantidade())) {
 			s = Situacao.FALTAM_INGREDIENTES;
 		} else if (!(grimorio.getItem() instanceof GrimorioItem)) {
 			s = Situacao.SEM_GRIMORIO;
@@ -109,6 +139,6 @@ public class ReceitasDoAltar {
 		} else {
 			s = Situacao.PRONTO;
 		}
-		return new Resultado(s, e, m);
+		return new Resultado(s, e, m, mod);
 	}
 }

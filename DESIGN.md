@@ -192,3 +192,15 @@ Custos: Projétil 15 · Raio 12/s · Área 35 · Marca 20 de mana. **Controle** 
 8. **Expansão**: resto da matriz, Invocação e Pessoal
 9. **Progressão**: estruturas, afinidade, níveis de feitiço
 10. **Polimento**: partículas, sons, balanceamento
+
+## Modificadores (espaço de cima do altar, opcional)
+
+Um modificador por feitiço. A versão modificada é um feitiço separado no grimório, ex.: "Bola de Fogo (Divisão)".
+
+| Modificador | Reagente | Efeito | Mana | Serve em |
+|---|---|---|---|---|
+| Amplificar | 4 pós de redstone | +50% de dano | ×1,5 | todas |
+| Prolongar | 4 fragmentos de ametista | efeitos e invocações duram o dobro | ×1,3 | menos Raio |
+| Dividir | 2 quartzos do Nether | 3 projéteis / 3 áreas / 3 alvos / 2 invocações | ×1,8 | Projétil, Área, Marca, Invocação |
+| Ricochetear | 4 bolas de slime | projétil pula para mais 2 alvos; raio salta para mais 1 | ×1,3 | Projétil, Raio |
+| Acelerar | 1 membrana de phantom | recarga pela metade, projéteis 50% mais rápidos | ×1,2 | todas |

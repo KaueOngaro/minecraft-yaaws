@@ -200,6 +200,13 @@ public class GrimorioScreen extends Screen {
 			ctx.drawText(textRenderer, linha, x, y, TINTA, false);
 			y += 10;
 		}
+		if (f.modificador() != com.magia.feitico.Modificador.NENHUM) {
+			for (OrderedText linha : textRenderer.wrapLines(Text.literal("+ ").append(Text.translatable(
+					"modificador.magia." + f.modificador().id + ".desc")), largura)) {
+				ctx.drawText(textRenderer, linha, x, y, DOURADO, false);
+				y += 10;
+			}
+		}
 		y += 6;
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.elemento", f.elemento().nome().getString()), x, y, TINTA_CLARA);
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.manifestacao", f.manifestacao().nome().getString()), x, y + 9, TINTA_CLARA);

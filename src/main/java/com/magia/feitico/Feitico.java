@@ -10,24 +10,40 @@ import net.minecraft.text.Text;
 
 
 /**
- * Um feitiço = um Elemento × uma Manifestação (uma casa da matriz).
+ * Um feitiço = um Elemento × uma Manifestação (uma casa da matriz), com um Modificador opcional.
  */
-public record Feitico(Elemento elemento, Manifestacao manifestacao) {
+public record Feitico(Elemento elemento, Manifestacao manifestacao, Modificador modificador) {
+	public Feitico(Elemento elemento, Manifestacao manifestacao) {
+		this(elemento, manifestacao, Modificador.NENHUM);
+	}
+
 	public static final Feitico BOLA_DE_FOGO = new Feitico(Elemento.FOGO, Manifestacao.PROJETIL);
 
 	public static final Codec<Feitico> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Elemento.CODEC.fieldOf("elemento").forGetter(Feitico::elemento),
-			Manifestacao.CODEC.fieldOf("manifestacao").forGetter(Feitico::manifestacao)
+			Manifestacao.CODEC.fieldOf("manifestacao").forGetter(Feitico::manifestacao),
+			// opcional: grimórios antigos não têm modificador
+			Modificador.CODEC.optionalFieldOf("modificador", Modificador.NENHUM).forGetter(Feitico::modificador)
 	).apply(i, Feitico::new));
 
 	public static final PacketCodec<ByteBuf, Feitico> PACKET_CODEC = PacketCodec.tuple(
 			Elemento.PACKET_CODEC, Feitico::elemento,
 			Manifestacao.PACKET_CODEC, Feitico::manifestacao,
+			Modificador.PACKET_CODEC, Feitico::modificador,
 			Feitico::new);
 
-	/** Nome do feitiço, ex.: "Bola de Fogo", na cor do elemento. */
+	/** Nome do feitiço, ex.: "Bola de Fogo" ou "Bola de Fogo (Divisão)", na cor do elemento. */
 	public MutableText nome() {
-		return Text.translatable("feitico.magia." + elemento.id + "." + manifestacao.id).formatted(elemento.cor);
+		MutableText base = Text.translatable("feitico.magia." + elemento.id + "." + manifestacao.id);
+		if (modificador != Modificador.NENHUM) {
+			base = Text.translatable("feitico.magia.com_modificador", base, modificador.sufixo());
+		}
+		return base.formatted(elemento.cor);
+	}
+
+	/** O mesmo feitiço sem modificador (para descrição, duração base etc.). */
+	public Feitico base() {
+		return modificador == Modificador.NENHUM ? this : new Feitico(elemento, manifestacao);
 	}
 
 	/** "Fogo × Projétil" */
@@ -42,7 +58,7 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao) {
 
 	/** Mana que o feitiço gasta (no Raio: por segundo). */
 	public float custoMana() {
-		return manifestacao.custo * (controle() ? 0.7f : 1f);
+		return manifestacao.custo * (controle() ? 0.7f : 1f) * modificador.custo;
 	}
 
 	/** Duração permanente (até morrer), para os Servos. */
@@ -53,6 +69,11 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao) {
 	 * 0 = instantâneo; ATE_MORRER = fica até ser destruído.
 	 */
 	public int duracaoBase() {
+		int d = duracaoSemModificador();
+		return modificador == Modificador.PROLONGAR && d > 0 ? d * 2 : d;
+	}
+
+	private int duracaoSemModificador() {
 		return switch (manifestacao) {
 			case RAIO -> 0;   // dura enquanto segurar
 			case PROJETIL -> switch (elemento) {

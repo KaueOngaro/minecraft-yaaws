@@ -44,12 +44,22 @@ public class Conjuracao {
 
 	// ---------- Projétil ----------
 
-	public static void projetil(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Efeito nucleo) {
+	public static void projetil(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Efeito nucleo, Modificador mod) {
+		int ricochetes = mod == Modificador.RICOCHETEAR ? 2 : 0;
+		if (mod == Modificador.DIVIDIR) {   // três projéteis em leque
+			for (float desvio : new float[]{-12f, 0f, 12f}) lancar(mundo, jogador, e, a, nucleo, jogador.getYaw() + desvio, ricochetes);
+		} else {
+			lancar(mundo, jogador, e, a, nucleo, jogador.getYaw(), ricochetes);
+		}
+	}
+
+	private static void lancar(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Efeito nucleo, float yaw, int ricochetes) {
 		float velocidade = VELOCIDADE * (1 + a.velocidade);
 		if (e == Elemento.FOGO) {
 			BolaDeFogoEntity bola = new BolaDeFogoEntity(mundo, jogador);
 			bola.configurar(dano(a, e), 5f * duracao(a), 1.0f + 0.2f * a.poder, nucleo);
-			bola.setVelocity(jogador, jogador.getPitch(), jogador.getYaw(), 0f, velocidade, 0f);
+			bola.ricochetes(ricochetes);
+			bola.setVelocity(jogador, jogador.getPitch(), yaw, 0f, velocidade, 0f);
 			mundo.spawnEntity(bola);
 			return;
 		}
@@ -66,7 +76,8 @@ public class Conjuracao {
 		if (e == Elemento.TERRA) velocidade *= 0.8f;
 		if (e == Elemento.AR) velocidade *= 1.6f;
 		p.configurar(dano(a, e) * fator, duracao(a), nucleo);
-		p.setVelocity(jogador, jogador.getPitch(), jogador.getYaw(), 0f, velocidade, 0f);
+		p.ricochetes(ricochetes);
+		p.setVelocity(jogador, jogador.getPitch(), yaw, 0f, velocidade, 0f);
 		mundo.spawnEntity(p);
 	}
 
@@ -82,7 +93,31 @@ public class Conjuracao {
 		return chao.getType() == HitResult.Type.MISS ? fim : chao.getPos();
 	}
 
-	public static void area(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d centro) {
+	public static void area(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d centro, Modificador mod) {
+		area(mundo, jogador, e, a, centro);
+		if (mod == Modificador.DIVIDIR) {   // mais duas áreas, uma de cada lado
+			Vec3d lado = ladoDe(jogador).multiply(5);
+			area(mundo, jogador, e, a, noChao(mundo, centro.add(lado)));
+			area(mundo, jogador, e, a, noChao(mundo, centro.subtract(lado)));
+		}
+	}
+
+	/** Vetor horizontal apontando para a direita de quem conjura. */
+	private static Vec3d ladoDe(PlayerEntity jogador) {
+		Vec3d olhar = jogador.getRotationVec(1f).multiply(1, 0, 1);
+		if (olhar.lengthSquared() < 1e-4) olhar = new Vec3d(0, 0, 1);
+		olhar = olhar.normalize();
+		return new Vec3d(-olhar.z, 0, olhar.x);
+	}
+
+	/** Acerta a altura de um ponto: sobe se estiver dentro de um bloco, desce até o chão se estiver no ar. */
+	private static Vec3d noChao(ServerWorld mundo, Vec3d p) {
+		HitResult chao = mundo.raycast(new RaycastContext(p.add(0, 3, 0), p.add(0, -6, 0),
+				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent()));
+		return chao.getType() == HitResult.Type.MISS ? p : chao.getPos();
+	}
+
+	private static void area(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d centro) {
 		double raio = RAIO_AREA;
 		float dano = dano(a, e);
 		float dur = duracao(a);
@@ -216,7 +251,17 @@ public class Conjuracao {
 		return r != null && r.getEntity() instanceof LivingEntity vivo ? vivo : null;
 	}
 
-	public static void marca(ServerWorld mundo, PlayerEntity jogador, LivingEntity alvo, Elemento e, Atributos a) {
+	public static void marca(ServerWorld mundo, PlayerEntity jogador, LivingEntity alvo, Elemento e, Atributos a, Modificador mod) {
+		marca(mundo, jogador, alvo, e, a);
+		if (mod == Modificador.DIVIDIR && alvo != jogador) {   // mais 2 alvos perto do primeiro
+			mundo.getEntitiesByClass(LivingEntity.class, alvo.getBoundingBox().expand(8),
+							x -> x != alvo && x != jogador && x.isAlive() && !(x instanceof PlayerEntity))
+					.stream().sorted(java.util.Comparator.comparingDouble(x -> x.squaredDistanceTo(alvo)))
+					.limit(2).forEach(x -> marca(mundo, jogador, x, e, a));
+		}
+	}
+
+	private static void marca(ServerWorld mundo, PlayerEntity jogador, LivingEntity alvo, Elemento e, Atributos a) {
 		int ticks = Math.round(20 * duracao(a));
 		switch (e) {
 			case FOGO -> {
@@ -258,19 +303,34 @@ public class Conjuracao {
 
 	// ---------- Raio (contínuo, chamado várias vezes por segundo) ----------
 
-	public static void raio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean pulso) {
+	public static void raio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean pulso, Modificador mod) {
 		Vec3d inicio = jogador.getEyePos().add(0, -0.25, 0);
 		Vec3d fim = fimDoRaio(jogador, ALCANCE_RAIO);
 		EntityHitResult acerto = raioDeVisao(jogador, ALCANCE_RAIO);
 		if (acerto != null) fim = acerto.getPos();
 
 		linha(mundo, inicio.add(jogador.getRotationVec(1f).multiply(0.6)), fim, particula(e), 0.35);
+		// Ricochetear: o raio salta do alvo para o vizinho mais perto
+		LivingEntity segundo = null;
+		if (mod == Modificador.RICOCHETEAR && acerto != null && acerto.getEntity() instanceof LivingEntity primeiro) {
+			segundo = mundo.getEntitiesByClass(LivingEntity.class, primeiro.getBoundingBox().expand(6),
+							x -> x != primeiro && x != jogador && x.isAlive())
+					.stream().min(java.util.Comparator.comparingDouble(x -> x.squaredDistanceTo(primeiro))).orElse(null);
+			if (segundo != null) {
+				linha(mundo, primeiro.getPos().add(0, primeiro.getHeight() / 2, 0), segundo.getPos().add(0, segundo.getHeight() / 2, 0), particula(e), 0.35);
+			}
+		}
 		if (!pulso) return;
 
 		if (e == Elemento.FOGO) som(mundo, jogador, SoundEvents.BLOCK_FIRE_AMBIENT, 0.8f, 1.5f);
 		if (e == Elemento.AGUA) ProjetilMagicoEntity.apagarFogo(mundo, net.minecraft.util.math.BlockPos.ofFloored(fim), 1);
 		if (acerto == null || !(acerto.getEntity() instanceof LivingEntity alvo)) return;
+		aplicarRaio(mundo, jogador, e, a, alvo);
+		if (segundo != null) aplicarRaio(mundo, jogador, e, a, segundo);
+	}
 
+	/** O que um pulso do raio faz no alvo. */
+	private static void aplicarRaio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, LivingEntity alvo) {
 		float dano = dano(a, e);
 		Vec3d direcao = jogador.getRotationVec(1f);
 		switch (e) {
@@ -341,8 +401,18 @@ public class Conjuracao {
 
 	// ---------- Invocação (onde a mira aponta; agachado, aos seus pés) ----------
 
-	public static void invocacao(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean aosPes) {
+	public static void invocacao(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean aosPes, Modificador mod) {
 		Vec3d pos = aosPes ? jogador.getPos() : pontoMirado(jogador, 16);
+		if (mod == Modificador.DIVIDIR) {   // duas invocações, uma de cada lado
+			Vec3d lado = ladoDe(jogador).multiply(e == Elemento.TERRA ? 3 : 4);
+			invocar(mundo, jogador, e, a, noChao(mundo, pos.add(lado)));
+			invocar(mundo, jogador, e, a, noChao(mundo, pos.subtract(lado)));
+		} else {
+			invocar(mundo, jogador, e, a, pos);
+		}
+	}
+
+	private static void invocar(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d pos) {
 		if (e == Elemento.NECROMANCIA) {   // Servos: ficam até morrer
 			Servos.levantar(mundo, pos, jogador);
 			return;

@@ -39,6 +39,8 @@ public class BolaDeFogoEntity extends ThrownItemEntity {
 	private float forcaExplosao = 1.2f;
 	private Efeito efeito = null;                       // efeito do núcleo (null = nenhum)
 	private int quiques = 0;
+	private int ricochetes = 0;
+	private final java.util.Set<Integer> atingidos = new java.util.HashSet<>();
 
 	public BolaDeFogoEntity(EntityType<? extends BolaDeFogoEntity> tipo, World world) {
 		super(tipo, world);
@@ -56,6 +58,16 @@ public class BolaDeFogoEntity extends ThrownItemEntity {
 		this.efeito = efeito;
 		if (efeito == Efeito.EXPLOSAO_MAIOR) this.forcaExplosao *= 1.3f;
 		if (efeito == Efeito.QUICAR || efeito == Efeito.QUICAR_E_CHAMAS) this.quiques = 1;
+	}
+
+	/** Ricochetear: depois de explodir num alvo, a bola segue para o próximo. */
+	public void ricochetes(int n) {
+		this.ricochetes = n;
+	}
+
+	@Override
+	protected boolean canHit(Entity alvo) {
+		return super.canHit(alvo) && !atingidos.contains(alvo.getId());
 	}
 
 	/** Multiplicador de duração (madeiras como Carmesim aumentam). */
@@ -163,6 +175,16 @@ public class BolaDeFogoEntity extends ThrownItemEntity {
 		super.onCollision(hit);
 		if (!getWorld().isClient()) {
 			explodir();
+			if (hit.getType() == HitResult.Type.ENTITY && ricochetes > 0) {
+				Entity atingido = ((net.minecraft.util.hit.EntityHitResult) hit).getEntity();
+				atingidos.add(atingido.getId());
+				LivingEntity proximo = ProjetilMagicoEntity.proximoAlvo(getWorld(), atingido, getOwner(), atingidos, 8);
+				if (proximo != null) {
+					ricochetes--;
+					ProjetilMagicoEntity.apontarPara(this, proximo);
+					return;
+				}
+			}
 			discard();
 		}
 	}
