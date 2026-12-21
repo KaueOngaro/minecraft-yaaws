@@ -170,7 +170,7 @@ Evocador invocações duram o dobro + vexes; Ender Dragon áreas deixam nuvem pe
 
 ### Primeira leva (16 feitiços)
 
-| | Projétil | Raio (segurar) | Área (em volta) | Marca (na mira) |
+| | Projétil | Raio (segurar) | Área (na mira; Shift: em volta) | Marca (na mira; Shift: em si) |
 |---|---|---|---|---|
 | **Fogo** | Bola de Fogo: explode e incendeia | Lança-Chamas: dano e fogo | Explosão Ígnea: dano, fogo, empurra | Brasa: 1 dano/s, água não apaga |
 | **Água** | Jato d'Água: empurra forte, apaga fogo | Corrente: puxa até você | Onda: empurra muito, lentidão | Encharcar: lentidão II + cansaço |

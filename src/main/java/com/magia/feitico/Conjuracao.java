@@ -63,11 +63,20 @@ public class Conjuracao {
 		mundo.spawnEntity(p);
 	}
 
-	// ---------- Área (em volta de quem conjura) ----------
+	// ---------- Área (onde a mira aponta, ou em volta de quem conjura) ----------
 
-	public static void area(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a) {
+	/** Onde a área cai: no alvo/bloco da mira; mirando no nada, desce até o chão. */
+	public static Vec3d pontoMirado(PlayerEntity jogador, double alcance) {
+		EntityHitResult r = raioDeVisao(jogador, alcance);
+		if (r != null) return r.getEntity().getPos();
+		Vec3d fim = fimDoRaio(jogador, alcance).subtract(jogador.getRotationVec(1f).multiply(0.1));
+		HitResult chao = jogador.getWorld().raycast(new RaycastContext(fim, fim.add(0, -8, 0),
+				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, jogador));
+		return chao.getType() == HitResult.Type.MISS ? fim : chao.getPos();
+	}
+
+	public static void area(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d centro) {
 		double raio = RAIO_AREA;
-		Vec3d centro = jogador.getPos();
 		float dano = dano(a, e);
 		float dur = duracao(a);
 
@@ -77,12 +86,12 @@ public class Conjuracao {
 			nevoa.setDuration(Math.round(120 * dur));
 			nevoa.setRadiusGrowth(-0.01f);
 			mundo.spawnEntity(nevoa);
-			som(mundo, jogador, SoundEvents.ENTITY_ZOMBIE_VILLAGER_CURE, 0.6f, 0.6f);
+			som(mundo, centro, SoundEvents.ENTITY_ZOMBIE_VILLAGER_CURE, 0.6f, 0.6f);
 			return;
 		}
 
-		for (LivingEntity alvo : mundo.getEntitiesByClass(LivingEntity.class, new Box(jogador.getBlockPos()).expand(raio),
-				x -> x != jogador && x.isAlive() && x.squaredDistanceTo(jogador) <= raio * raio)) {
+		for (LivingEntity alvo : mundo.getEntitiesByClass(LivingEntity.class, new Box(net.minecraft.util.math.BlockPos.ofFloored(centro)).expand(raio),
+				x -> x != jogador && x.isAlive() && x.getPos().squaredDistanceTo(centro) <= raio * raio)) {
 			Vec3d fora = alvo.getPos().subtract(centro).multiply(1, 0, 1).normalize();
 			switch (e) {
 				case FOGO -> {
@@ -115,16 +124,16 @@ public class Conjuracao {
 		switch (e) {
 			case FOGO -> {
 				mundo.spawnParticles(ParticleTypes.EXPLOSION, centro.x, centro.y + 0.5, centro.z, 3, 1.2, 0.3, 1.2, 0);
-				som(mundo, jogador, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 0.8f, 1.2f);
+				som(mundo, centro, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 0.8f, 1.2f);
 			}
 			case AGUA -> {
 				mundo.spawnParticles(ParticleTypes.SPLASH, centro.x, centro.y + 0.5, centro.z, 120, raio / 2, 0.3, raio / 2, 0.2);
-				ProjetilMagicoEntity.apagarFogo(mundo, jogador.getBlockPos(), (int) raio);
-				som(mundo, jogador, SoundEvents.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 1f, 0.8f);
+				ProjetilMagicoEntity.apagarFogo(mundo, net.minecraft.util.math.BlockPos.ofFloored(centro), (int) raio);
+				som(mundo, centro, SoundEvents.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 1f, 0.8f);
 			}
 			case AR -> {
 				mundo.spawnParticles(ParticleTypes.GUST, centro.x, centro.y + 0.5, centro.z, 6, raio / 2, 0.3, raio / 2, 0);
-				som(mundo, jogador, SoundEvents.ENTITY_ENDER_DRAGON_FLAP, 1f, 1.4f);
+				som(mundo, centro, SoundEvents.ENTITY_ENDER_DRAGON_FLAP, 1f, 1.4f);
 			}
 			default -> { }
 		}
@@ -232,6 +241,10 @@ public class Conjuracao {
 			case NECROMANCIA -> ParticleTypes.SOUL;
 			default -> ParticleTypes.ENCHANT;
 		};
+	}
+
+	private static void som(ServerWorld mundo, Vec3d pos, SoundEvent s, float volume, float tom) {
+		mundo.playSound(null, pos.x, pos.y, pos.z, s, SoundCategory.PLAYERS, volume, tom);
 	}
 
 	private static void som(ServerWorld mundo, PlayerEntity jogador, SoundEvent s, float volume, float tom) {
