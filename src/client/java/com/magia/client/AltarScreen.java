@@ -90,6 +90,23 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		List<OrderedText> linhas = new java.util.ArrayList<>();
 		linhas.add(Text.translatable("altar.magia.espaco." + chave).formatted(Formatting.GOLD).asOrderedText());
 		linhas.addAll(textRenderer.wrapLines(Text.translatable("altar.magia.espaco." + chave + ".dica").formatted(Formatting.GRAY), 170));
+		// Lista tudo o que o espaço aceita
+		Map<? extends Enum<?>, Ingrediente> aceita = switch (chave) {
+			case "elemento" -> ReceitasDoAltar.ELEMENTOS;
+			case "manifestacao" -> ReceitasDoAltar.MANIFESTACOES;
+			case "modificador" -> ReceitasDoAltar.MODIFICADORES;
+			default -> Map.of();
+		};
+		for (Map.Entry<? extends Enum<?>, Ingrediente> e : aceita.entrySet()) {
+			Text nome = switch (e.getKey()) {
+				case Elemento el -> el.nome();
+				case Manifestacao m -> m.nome().formatted(Formatting.WHITE);
+				case Modificador mod -> mod.nome();
+				default -> Text.empty();
+			};
+			linhas.add(Text.literal(" • ").append(nome).append(Text.literal(": " + e.getValue().quantidade() + "× ").formatted(Formatting.GRAY))
+					.append(e.getValue().item().getName().copy().formatted(Formatting.GRAY)).asOrderedText());
+		}
 		ctx.drawOrderedTooltip(textRenderer, linhas, mouseX, mouseY);
 	}
 
