@@ -48,8 +48,19 @@ public class Servos {
 			esqueleto.addCommandTag(PREFIXO_DONO + dono.getUuidAsString());
 			esqueleto.setPersistent();
 			mundo.spawnEntity(esqueleto);
+			// Surge do chão: terra rachando, fogo das almas e espíritos subindo
+			var chao = mundo.getBlockState(esqueleto.getBlockPos().down());
+			if (!chao.isAir()) {
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, chao),
+						esqueleto.getX(), esqueleto.getY() + 0.1, esqueleto.getZ(), 40, 0.5, 0.1, 0.5, 0.2);
+			}
+			mundo.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, esqueleto.getX(), esqueleto.getY() + 0.2, esqueleto.getZ(), 40, 0.4, 0.1, 0.4, 0.06);
+			mundo.spawnParticles(ParticleTypes.SCULK_SOUL, esqueleto.getX(), esqueleto.getY() + 0.5, esqueleto.getZ(), 15, 0.3, 0.8, 0.3, 0.05);
 			mundo.spawnParticles(ParticleTypes.SOUL, esqueleto.getX(), esqueleto.getY() + 1, esqueleto.getZ(), 15, 0.3, 0.5, 0.3, 0.02);
 		}
+		mundo.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.x, pos.y + 0.1, pos.z, 60, 2, 0.05, 2, 0.02);
+		mundo.playSound(null, pos.x, pos.y, pos.z, net.minecraft.sound.SoundEvents.ENTITY_WARDEN_EMERGE, net.minecraft.sound.SoundCategory.HOSTILE, 0.6f, 1.6f);
+		mundo.playSound(null, pos.x, pos.y, pos.z, net.minecraft.sound.SoundEvents.ENTITY_WITHER_SKELETON_AMBIENT, net.minecraft.sound.SoundCategory.HOSTILE, 1f, 0.7f);
 	}
 
 	/** Servos vivos (de um dono, ou de todos se dono == null) neste mundo. */
