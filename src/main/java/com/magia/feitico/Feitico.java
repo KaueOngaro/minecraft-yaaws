@@ -37,6 +37,16 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao) {
 		return Text.empty().append(elemento.nome()).append(Text.literal(" × ")).append(manifestacao.nome());
 	}
 
+	/** Feitiços de controle (empurrar, puxar, derrubar, levitar): não dão dano e custam menos mana. */
+	public boolean controle() {
+		return elemento == Elemento.AGUA || (elemento == Elemento.AR && manifestacao != Manifestacao.PROJETIL);
+	}
+
+	/** Mana que o feitiço gasta (no Raio: por segundo). */
+	public float custoMana() {
+		return manifestacao.custo * (controle() ? 0.7f : 1f);
+	}
+
 	private static final Set<Elemento> ELEMENTOS_PRONTOS =
 			EnumSet.of(Elemento.FOGO, Elemento.AGUA, Elemento.AR, Elemento.NECROMANCIA);
 	private static final Set<Manifestacao> MANIFESTACOES_PRONTAS =

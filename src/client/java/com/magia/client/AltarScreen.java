@@ -39,7 +39,9 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	private static final ItemStack ICONE_REAGENTE = new ItemStack(Items.BLAZE_ROD);
 
 	private ButtonWidget botaoEscrever;
-	private int rolagem = 0;  // rolagem do painel de receitas
+	private final PaginaRolavel pagina = new PaginaRolavel();
+	/** Centro do círculo ritual (as posições dos espaços estão no AltarScreenHandler). */
+	private static final int CENTRO_X = 78, CENTRO_Y = 45;
 
 	public AltarScreen(AltarScreenHandler handler, PlayerInventory inventario, Text titulo) {
 		super(handler, inventario, titulo);
@@ -52,7 +54,7 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	protected void init() {
 		super.init();
 		x = (width - (backgroundWidth + ESPACO + LARGURA_PAINEL)) / 2;
-		botaoEscrever = addDrawableChild(new EstiloLivro.BotaoDeCouro(x + 126, y + 34, 44, 18,
+		botaoEscrever = addDrawableChild(new EstiloLivro.BotaoDeCouro(x + 112, y + 60, 58, 16,
 				Text.translatable("altar.magia.escrever"),
 				b -> client.interactionManager.clickButton(handler.syncId, AltarScreenHandler.BOTAO_ESCREVER)));
 	}
@@ -82,9 +84,24 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	}
 
 	@Override
-	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-		rolagem = Math.max(0, rolagem - (int) Math.signum(vertical) * 2);
-		return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+	public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+		return pagina.rolar(mx, my, vertical) || super.mouseScrolled(mx, my, horizontal, vertical);
+	}
+
+	@Override
+	public boolean mouseClicked(double mx, double my, int botao) {
+		return (botao == 0 && pagina.clicar(mx, my)) || super.mouseClicked(mx, my, botao);
+	}
+
+	@Override
+	public boolean mouseDragged(double mx, double my, int botao, double dx, double dy) {
+		return pagina.arrastar(my) || super.mouseDragged(mx, my, botao, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(double mx, double my, int botao) {
+		pagina.soltar();
+		return super.mouseReleased(mx, my, botao);
 	}
 
 	// ---------- Fundo ----------
@@ -92,7 +109,7 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	@Override
 	protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
 		EstiloLivro.livro(ctx, x, y, backgroundWidth, ESPACO, LARGURA_PAINEL, backgroundHeight);
-		EstiloLivro.ornamento(ctx, x + 8, y + 17, backgroundWidth - 16);
+		circuloRitual(ctx, handler.avaliar().situacao() == Situacao.PRONTO);
 		for (Slot slot : handler.slots) {
 			EstiloLivro.slot(ctx, x + slot.x - 1, y + slot.y - 1, 18, slot.id == AltarScreenHandler.GRIMORIO);
 		}
@@ -104,19 +121,66 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		}
 		if (semReagentes) fantasma(ctx, AltarScreenHandler.INGREDIENTE_1, ICONE_REAGENTE);
 
-		// Setas: grimório → reagentes → tinta
-		EstiloLivro.setaDireita(ctx, x + 41, y + 43, 7);
-		EstiloLivro.setaDireita(ctx, x + 92, y + 43, 4);
-
 		desenharPainel(ctx);
 	}
 
+	/**
+	 * Círculo ritual desenhado no pergaminho: o grimório no centro, os reagentes nos 4 pontos
+	 * do círculo, runas nas diagonais. Quando dá para escrever, o círculo brilha em dourado.
+	 */
+	private void circuloRitual(DrawContext ctx, boolean pronto) {
+		int cx = x + CENTRO_X, cy = y + CENTRO_Y;
+		double tempo = System.currentTimeMillis() / 1000.0;
+		int tinta = 0xC08A6A38;
+		int cor = pronto ? 0xFF000000 | EstiloLivro.misturar(0xB08A30, 0xFFD860, (float) (Math.sin(tempo * 5) + 1) / 2) : tinta;
+
+		anel(ctx, cx, cy, 29, cor);
+		anel(ctx, cx, cy, 27, pronto ? cor : 0x808A6A38);
+		anel(ctx, cx, cy, 13, pronto ? cor : 0x808A6A38);
+		// Linhas pontilhadas do centro até os reagentes
+		for (int d = 10; d < 15; d += 2) {
+			ctx.fill(cx, cy - d - 1, cx + 1, cy - d, tinta);
+			ctx.fill(cx, cy + d, cx + 1, cy + d + 1, tinta);
+			ctx.fill(cx - d - 1, cy, cx - d, cy + 1, tinta);
+			ctx.fill(cx + d, cy, cx + d + 1, cy + 1, tinta);
+		}
+		// Runas nas diagonais
+		for (int i = 0; i < 4; i++) {
+			double a = Math.PI / 4 + i * Math.PI / 2;
+			int rx = cx + (int) Math.round(Math.cos(a) * 23), ry = cy + (int) Math.round(Math.sin(a) * 23);
+			ctx.fill(rx - 1, ry - 3, rx + 1, ry + 3, cor);
+			ctx.fill(rx - 3, ry - 1, rx + 3, ry + 1, cor);
+			ctx.fill(rx - 1, ry - 1, rx + 1, ry + 1, pronto ? 0xFFFFF4C0 : 0xFFECDCB0);
+		}
+		// Faíscas girando quando está pronto
+		if (pronto) {
+			for (int i = 0; i < 3; i++) {
+				double a = tempo * 2 + i * Math.PI * 2 / 3;
+				int fx = cx + (int) Math.round(Math.cos(a) * 28), fy = cy + (int) Math.round(Math.sin(a) * 28);
+				ctx.fill(fx - 1, fy - 1, fx + 2, fy + 2, 0xFFFFF4C0);
+			}
+		}
+		// Legenda do tinteiro
+		Text tinteiro = Text.translatable("altar.magia.tinteiro");
+		ctx.drawText(textRenderer, tinteiro, x + 141 - textRenderer.getWidth(tinteiro) / 2, y + 46, EstiloLivro.TINTA_CLARA, false);
+	}
+
+	private static void anel(DrawContext ctx, int cx, int cy, int raio, int cor) {
+		int passos = raio * 7;
+		for (int i = 0; i < passos; i++) {
+			double a = i * Math.PI * 2 / passos;
+			int px = cx + (int) Math.round(Math.cos(a) * raio), py = cy + (int) Math.round(Math.sin(a) * raio);
+			ctx.fill(px, py, px + 1, py + 1, cor);
+		}
+	}
+
 	private void desenharPainel(DrawContext ctx) {
-		int px = x + backgroundWidth + ESPACO, py = y, largura = LARGURA_PAINEL, altura = backgroundHeight;
-		int tx = px + 10, larguraTexto = largura - 20;
-		int[] ty = {py + 10};
-		int limite = py + altura - 8;
-		ctx.enableScissor(px + 4, py + 5, px + largura - 4, py + altura - 5);
+		int px = x + backgroundWidth + ESPACO;
+		pagina.desenhar(ctx, px + 8, y + 8, LARGURA_PAINEL - 14, backgroundHeight - 16, this::conteudoDaPagina);
+	}
+
+	private int conteudoDaPagina(DrawContext ctx, int tx, int topo, int larguraTexto) {
+		int[] ty = {topo + 2};
 
 		Resultado r = handler.avaliar();
 		Feitico f = r.feitico();
@@ -124,11 +188,11 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			escrever(ctx, Text.translatable("altar.magia.previa").formatted(Formatting.GOLD), tx, ty, larguraTexto);
 			ty[0] += 2;
 			EstiloLivro.iconeFeitico(ctx, f, tx, ty[0], 22);
-			int topo = ty[0];
+			int topoIcone = ty[0];
 			ty[0] += 2;
 			escrever(ctx, f.nome(), tx + 27, ty, larguraTexto - 27);
 			escrever(ctx, f.combinacao().formatted(Formatting.GRAY), tx + 27, ty, larguraTexto - 27);
-			ty[0] = Math.max(ty[0], topo + 25);
+			ty[0] = Math.max(ty[0], topoIcone + 25);
 			EstiloLivro.ornamento(ctx, tx, ty[0], larguraTexto);
 			ty[0] += 5;
 			if (!f.desvendado()) {
@@ -165,27 +229,24 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 
 		// Livro de receitas (quando ainda não há feitiço reconhecido)
 		if (f == null) {
-			int inicio = ty[0];
-			ty[0] -= rolagem * 10;
-			escrever(ctx, Text.translatable("altar.magia.receitas").formatted(Formatting.GOLD), tx, ty, larguraTexto, inicio);
-			escrever(ctx, Text.translatable("altar.magia.receitas.dica").formatted(Formatting.DARK_GRAY), tx, ty, larguraTexto, inicio);
+			escrever(ctx, Text.translatable("altar.magia.receitas").formatted(Formatting.GOLD), tx, ty, larguraTexto);
+			escrever(ctx, Text.translatable("altar.magia.receitas.dica").formatted(Formatting.DARK_GRAY), tx, ty, larguraTexto);
 			ty[0] += 3;
-			escrever(ctx, Text.translatable("altar.magia.elementos").formatted(Formatting.YELLOW), tx, ty, larguraTexto, inicio);
+			escrever(ctx, Text.translatable("altar.magia.elementos").formatted(Formatting.YELLOW), tx, ty, larguraTexto);
 			for (Map.Entry<Elemento, List<Ingrediente>> e : ReceitasDoAltar.ELEMENTOS.entrySet()) {
 				escrever(ctx, Text.literal("").append(e.getKey().nome()).append(Text.literal(": ").formatted(Formatting.GRAY))
-						.append(listar(e.getValue())), tx, ty, larguraTexto, inicio);
+						.append(listar(e.getValue())), tx, ty, larguraTexto);
 			}
 			ty[0] += 3;
-			escrever(ctx, Text.translatable("altar.magia.manifestacoes").formatted(Formatting.YELLOW), tx, ty, larguraTexto, inicio);
+			escrever(ctx, Text.translatable("altar.magia.manifestacoes").formatted(Formatting.YELLOW), tx, ty, larguraTexto);
 			for (Map.Entry<Manifestacao, List<Ingrediente>> e : ReceitasDoAltar.MANIFESTACOES.entrySet()) {
 				escrever(ctx, Text.literal("").append(e.getKey().nome().formatted(Formatting.WHITE)).append(Text.literal(": ").formatted(Formatting.GRAY))
-						.append(listar(e.getValue())), tx, ty, larguraTexto, inicio);
+						.append(listar(e.getValue())), tx, ty, larguraTexto);
 			}
 			ty[0] += 3;
-			escrever(ctx, Text.translatable("altar.magia.tinta", ReceitasDoAltar.TINTA_POR_FEITICO).formatted(Formatting.BLUE), tx, ty, larguraTexto, inicio);
-			if (ty[0] < limite) rolagem = Math.max(0, rolagem - 1);
+			escrever(ctx, Text.translatable("altar.magia.tinta", ReceitasDoAltar.TINTA_POR_FEITICO).formatted(Formatting.BLUE), tx, ty, larguraTexto);
 		}
-		ctx.disableScissor();
+		return ty[0] - topo;
 	}
 
 	private static MutableText listar(List<Ingrediente> ingredientes) {
@@ -198,14 +259,10 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		return t;
 	}
 
+	/** Escreve com quebra de linha, em tinta. */
 	private void escrever(DrawContext ctx, Text texto, int tx, int[] ty, int largura) {
-		escrever(ctx, texto, tx, ty, largura, Integer.MIN_VALUE);
-	}
-
-	/** Escreve com quebra de linha; linhas acima de "minimoY" (roladas para cima) não aparecem. */
-	private void escrever(DrawContext ctx, Text texto, int tx, int[] ty, int largura, int minimoY) {
 		for (OrderedText linha : textRenderer.wrapLines(EstiloLivro.tinta(texto), largura)) {
-			if (ty[0] >= minimoY) ctx.drawText(textRenderer, linha, tx, ty[0], EstiloLivro.TINTA, false);
+			ctx.drawText(textRenderer, linha, tx, ty[0], EstiloLivro.TINTA, false);
 			ty[0] += 10;
 		}
 	}

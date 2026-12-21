@@ -18,7 +18,6 @@ import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
-import java.util.List;
 
 /**
  * A tela da Bancada do Artífice, no estilo de livro do grimório:
@@ -37,6 +36,7 @@ public class BancadaScreen extends HandledScreen<BancadaScreenHandler> {
 			Essencias.de(EntityType.SLIME).orElseThrow(), 1);
 
 	private ButtonWidget botaoDesmontar;
+	private final PaginaRolavel pagina = new PaginaRolavel();
 
 	public BancadaScreen(BancadaScreenHandler handler, PlayerInventory inventario, Text titulo) {
 		super(handler, inventario, titulo);
@@ -91,7 +91,7 @@ public class BancadaScreen extends HandledScreen<BancadaScreenHandler> {
 	@Override
 	protected void drawForeground(DrawContext ctx, int mouseX, int mouseY) {
 		ctx.drawText(textRenderer, title, titleX, titleY, EstiloLivro.TINTA, false);
-		ctx.drawText(textRenderer, playerInventoryTitle, playerInventoryTitleX, playerInventoryTitleY, EstiloLivro.TINTA_CLARA, false);
+		// (o título "Inventário" ficava por cima do espaço dos bastões, então não é desenhado aqui)
 	}
 
 	// ---------- Fundo ----------
@@ -134,12 +134,15 @@ public class BancadaScreen extends HandledScreen<BancadaScreenHandler> {
 		EstiloLivro.veu(ctx, sx, sy);
 	}
 
-	// ---------- Página da direita: ficha da varinha ----------
+	// ---------- Página da direita: ficha da varinha (com rolagem) ----------
 
 	private void desenharPrevia(DrawContext ctx) {
 		int px = x + backgroundWidth + ESPACO;
-		int largura = LARGURA_PAINEL;
+		pagina.desenhar(ctx, px + 8, y + 8, LARGURA_PAINEL - 14, backgroundHeight - 16, this::conteudoDaFicha);
+	}
 
+	private int conteudoDaFicha(DrawContext ctx, int tx, int topo, int larguraTexto) {
+		int ty = topo + 2;
 		ItemStack alvo = handler.getSlot(BancadaScreenHandler.RESULTADO_VARINHA).getStack();
 		String cabecalho = "bancada.magia.previa";
 		if (alvo.isEmpty()) {
@@ -147,7 +150,6 @@ public class BancadaScreen extends HandledScreen<BancadaScreenHandler> {
 			cabecalho = "bancada.magia.atual";
 		}
 
-		int tx = px + 10, ty = y + 10, larguraTexto = largura - 20;
 		if (!(alvo.getItem() instanceof VarinhaItem)) {
 			ctx.drawText(textRenderer, Text.translatable("bancada.magia.titulo_previa"), tx, ty, EstiloLivro.TINTA, false);
 			EstiloLivro.ornamento(ctx, tx, ty + 12, larguraTexto);
@@ -156,27 +158,51 @@ public class BancadaScreen extends HandledScreen<BancadaScreenHandler> {
 				ctx.drawText(textRenderer, linha, tx, ty, EstiloLivro.TINTA_CLARA, false);
 				ty += 10;
 			}
-			return;
+			return ty - topo;
 		}
 
 		ctx.drawText(textRenderer, Text.translatable(cabecalho), tx, ty, EstiloLivro.DOURADO, false);
 		ty += 13;
 		EstiloLivro.slot(ctx, tx - 1, ty - 4, 18, true);
 		ctx.drawItem(alvo, tx, ty - 3);
+		int inicioNome = ty;
 		for (OrderedText linha : textRenderer.wrapLines(EstiloLivro.tinta(alvo.getName()), larguraTexto - 22)) {
 			ctx.drawText(textRenderer, linha, tx + 22, ty + 1, EstiloLivro.TINTA, false);
 			ty += 10;
 		}
-		ty += 4;
+		ty = Math.max(ty, inicioNome + 16) + 4;
 		EstiloLivro.ornamento(ctx, tx, ty, larguraTexto);
 		ty += 6;
 
-		List<Text> ficha = VarinhaItem.ficha(VarinhaItem.dados(alvo));
-		for (Text linhaFicha : ficha) {
+		for (Text linhaFicha : VarinhaItem.ficha(VarinhaItem.dados(alvo))) {
 			for (OrderedText linha : textRenderer.wrapLines(EstiloLivro.tinta(linhaFicha), larguraTexto)) {
 				ctx.drawText(textRenderer, linha, tx, ty, EstiloLivro.TINTA, false);
 				ty += 10;
 			}
 		}
+		return ty - topo;
+	}
+
+	// ---------- Rolagem da página ----------
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double horizontal, double vertical) {
+		return pagina.rolar(mx, my, vertical) || super.mouseScrolled(mx, my, horizontal, vertical);
+	}
+
+	@Override
+	public boolean mouseClicked(double mx, double my, int botao) {
+		return (botao == 0 && pagina.clicar(mx, my)) || super.mouseClicked(mx, my, botao);
+	}
+
+	@Override
+	public boolean mouseDragged(double mx, double my, int botao, double dx, double dy) {
+		return pagina.arrastar(my) || super.mouseDragged(mx, my, botao, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(double mx, double my, int botao) {
+		pagina.soltar();
+		return super.mouseReleased(mx, my, botao);
 	}
 }

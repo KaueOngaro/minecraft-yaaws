@@ -53,12 +53,14 @@ public class AltarScreenHandler extends ScreenHandler {
 		super(ModTelas.ALTAR, syncId);
 		this.contexto = contexto;
 
-		addSlot(new SlotFiltrado(entradas, GRIMORIO, 20, 35, s -> s.getItem() instanceof GrimorioItem, 1));
-		addSlot(new SlotFiltrado(entradas, 1, 56, 26, s -> !(s.getItem() instanceof GrimorioItem), 64));
-		addSlot(new SlotFiltrado(entradas, 2, 74, 26, s -> !(s.getItem() instanceof GrimorioItem), 64));
-		addSlot(new SlotFiltrado(entradas, 3, 56, 44, s -> !(s.getItem() instanceof GrimorioItem), 64));
-		addSlot(new SlotFiltrado(entradas, 4, 74, 44, s -> !(s.getItem() instanceof GrimorioItem), 64));
-		addSlot(new SlotFiltrado(entradas, TINTA, 104, 35, s -> s.isOf(ReceitasDoAltar.TINTA), 64));
+		// Círculo ritual (centro em 78, 45): grimório no meio, reagentes em cima, direita, baixo e esquerda
+		addSlot(new SlotFiltrado(entradas, GRIMORIO, 70, 37, s -> s.getItem() instanceof GrimorioItem, 1));
+		addSlot(new SlotFiltrado(entradas, 1, 70, 14, s -> !(s.getItem() instanceof GrimorioItem), 64));
+		addSlot(new SlotFiltrado(entradas, 2, 93, 37, s -> !(s.getItem() instanceof GrimorioItem), 64));
+		addSlot(new SlotFiltrado(entradas, 3, 70, 60, s -> !(s.getItem() instanceof GrimorioItem), 64));
+		addSlot(new SlotFiltrado(entradas, 4, 47, 37, s -> !(s.getItem() instanceof GrimorioItem), 64));
+		// Tinteiro à direita
+		addSlot(new SlotFiltrado(entradas, TINTA, 133, 26, s -> s.isOf(ReceitasDoAltar.TINTA), 64));
 
 		for (int linha = 0; linha < 3; linha++) {
 			for (int coluna = 0; coluna < 9; coluna++) {

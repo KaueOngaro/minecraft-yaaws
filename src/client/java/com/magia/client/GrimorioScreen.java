@@ -204,7 +204,7 @@ public class GrimorioScreen extends Screen {
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.elemento", f.elemento().nome().getString()), x, y, TINTA_CLARA);
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.manifestacao", f.manifestacao().nome().getString()), x, y + 9, TINTA_CLARA);
 		if (f.desvendado()) {
-			int custo = Math.round(f.manifestacao().custo);
+			int custo = Math.round(f.custoMana());
 			pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
 					: "tela.magia.grimorio.mana", custo), x, y + 18, TINTA_CLARA);
 		} else {

@@ -125,7 +125,7 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 		Entity alvo = hit.getEntity();
 		atingidos.add(alvo.getId());
 		float danoFinal = dano * BolaDeFogoEntity.multiplicadorDoNucleo(efeito, random);
-		alvo.damage(getDamageSources().thrown(this, getOwner()), danoFinal);
+		if (danoFinal > 0) alvo.damage(getDamageSources().thrown(this, getOwner()), danoFinal);
 		Vec3d direcao = getVelocity().normalize();
 
 		switch (elemento()) {

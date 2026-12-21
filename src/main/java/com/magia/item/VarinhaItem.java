@@ -88,7 +88,7 @@ public class VarinhaItem extends Item {
 
 		// Raio: contínuo, segura o clique (o gasto de mana acontece em usageTick)
 		if (feitico.manifestacao().continuo()) {
-			if (servidor != null && Mana.obter(servidor) < feitico.manifestacao().custo / 5f) {
+			if (servidor != null && Mana.obter(servidor) < feitico.custoMana() / 5f) {
 				falhar(world, servidor);
 				return TypedActionResult.fail(varinha);
 			}
@@ -113,7 +113,7 @@ public class VarinhaItem extends Item {
 		}
 
 		boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
-		if (!Mana.gastar(servidor, gratis ? 0f : custo(m.custo, a))) {
+		if (!Mana.gastar(servidor, gratis ? 0f : custo(feitico.custoMana(), a))) {
 			falhar(world, servidor);
 			return TypedActionResult.fail(varinha);
 		}
@@ -168,7 +168,7 @@ public class VarinhaItem extends Item {
 		boolean pulso = usado % 4 == 0;   // 5 pulsos por segundo
 		if (pulso) {
 			boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
-			if (!Mana.gastar(jogador, gratis ? 0f : custo(feitico.get().manifestacao().custo / 5f, a))) {
+			if (!Mana.gastar(jogador, gratis ? 0f : custo(feitico.get().custoMana() / 5f, a))) {
 				falhar(world, jogador);
 				jogador.stopUsingItem();
 				return;

@@ -54,7 +54,7 @@ public class Conjuracao {
 		}
 		ProjetilMagicoEntity p = new ProjetilMagicoEntity(mundo, jogador, e);
 		float fator = switch (e) {
-			case AGUA -> 0.7f;
+			case AGUA -> 0f;   // Jato d'Água: só empurra (controle, sem dano)
 			default -> 0.8f;
 		};
 		if (e == Elemento.AR) velocidade *= 1.6f;
@@ -100,8 +100,7 @@ public class Conjuracao {
 					empurrar(alvo, fora, 0.8, 0.35);
 				}
 				case AGUA -> {
-					alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.4f);
-					alvo.extinguish();
+					alvo.extinguish();   // Onda: controle, sem dano
 					alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, Math.round(40 * dur), 1), jogador);
 					empurrar(alvo, fora, 1.6, 0.4);
 				}
@@ -199,8 +198,7 @@ public class Conjuracao {
 				alvo.setOnFireFor(2 * duracao(a));
 			}
 			case AGUA -> {   // Corrente: puxa o alvo até você
-				alvo.extinguish();
-				alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.08f);
+				alvo.extinguish();   // controle, sem dano
 				Vec3d puxar = jogador.getPos().subtract(alvo.getPos()).normalize().multiply(0.45);
 				alvo.addVelocity(puxar.x, 0.08, puxar.z);
 				alvo.velocityModified = true;
