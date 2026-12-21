@@ -27,16 +27,24 @@ public class ReceitasDoAltar {
 	public static final Map<Manifestacao, Ingrediente> MANIFESTACOES = new EnumMap<>(Manifestacao.class);
 
 	static {
-		// Primeira leva: 4 elementos × 4 manifestações (um tipo de reagente cada)
+		// Os 10 elementos e as 6 manifestações (um tipo de reagente cada)
 		ELEMENTOS.put(Elemento.FOGO, new Ingrediente(Items.BLAZE_ROD, 2));
 		ELEMENTOS.put(Elemento.AGUA, new Ingrediente(Items.PRISMARINE_CRYSTALS, 4));
 		ELEMENTOS.put(Elemento.AR, new Ingrediente(Items.BREEZE_ROD, 2));
 		ELEMENTOS.put(Elemento.NECROMANCIA, new Ingrediente(Items.BONE, 8));
+		ELEMENTOS.put(Elemento.TERRA, new Ingrediente(Items.IRON_INGOT, 4));
+		ELEMENTOS.put(Elemento.TROVAO, new Ingrediente(Items.GOLD_INGOT, 4));
+		ELEMENTOS.put(Elemento.GELO, new Ingrediente(Items.SNOWBALL, 12));
+		ELEMENTOS.put(Elemento.NATUREZA, new Ingrediente(Items.WHEAT_SEEDS, 12));
+		ELEMENTOS.put(Elemento.LUZ, new Ingrediente(Items.GLOWSTONE_DUST, 6));
+		ELEMENTOS.put(Elemento.VAZIO, new Ingrediente(Items.ENDER_PEARL, 4));
 
 		MANIFESTACOES.put(Manifestacao.PROJETIL, new Ingrediente(Items.FLINT, 6));
 		MANIFESTACOES.put(Manifestacao.RAIO, new Ingrediente(Items.COPPER_INGOT, 4));
 		MANIFESTACOES.put(Manifestacao.AREA, new Ingrediente(Items.GUNPOWDER, 6));
 		MANIFESTACOES.put(Manifestacao.MARCA, new Ingrediente(Items.SPIDER_EYE, 3));
+		MANIFESTACOES.put(Manifestacao.INVOCACAO, new Ingrediente(Items.EGG, 4));
+		MANIFESTACOES.put(Manifestacao.PESSOAL, new Ingrediente(Items.LEATHER, 4));
 	}
 
 	/** De qual elemento é este reagente (null se não é reagente de elemento). */

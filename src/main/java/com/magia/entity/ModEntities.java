@@ -38,6 +38,16 @@ public class ModEntities {
 					.trackingTickInterval(Integer.MAX_VALUE)
 					.build("nuvem_do_dragao"));
 
+	public static final EntityType<InvocacaoEntity> INVOCACAO = Registry.register(
+			Registries.ENTITY_TYPE,
+			Magia.id("invocacao"),
+			EntityType.Builder.<InvocacaoEntity>create(InvocacaoEntity::new, SpawnGroup.MISC)
+					.makeFireImmune()
+					.dimensions(0.5f, 0.5f)
+					.maxTrackingRange(10)
+					.trackingTickInterval(20)
+					.build("invocacao"));
+
 	public static void registrar() {
 		// Só carregar esta classe já registra as entidades acima
 	}

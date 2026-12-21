@@ -2,6 +2,7 @@ package com.magia.feitico;
 
 import com.magia.Elemento;
 import com.magia.entity.BolaDeFogoEntity;
+import com.magia.entity.InvocacaoEntity;
 import com.magia.entity.NuvemDoDragaoEntity;
 import com.magia.entity.ProjetilMagicoEntity;
 import com.magia.essencia.Efeito;
@@ -55,8 +56,14 @@ public class Conjuracao {
 		ProjetilMagicoEntity p = new ProjetilMagicoEntity(mundo, jogador, e);
 		float fator = switch (e) {
 			case AGUA -> 0f;   // Jato d'Água: só empurra (controle, sem dano)
+			case TERRA -> 1.3f;     // Rocha: pesada
+			case TROVAO -> 0.6f;    // Faísca: o resto vai nos saltos
+			case GELO -> 0.7f;
+			case NATUREZA -> 0.5f;  // Espinho: o veneno faz o resto
+			case VAZIO -> 0.3f;     // Esfera: o forte é o teleporte
 			default -> 0.8f;
 		};
+		if (e == Elemento.TERRA) velocidade *= 0.8f;
 		if (e == Elemento.AR) velocidade *= 1.6f;
 		p.configurar(dano(a, e) * fator, duracao(a), nucleo);
 		p.setVelocity(jogador, jogador.getPitch(), jogador.getYaw(), 0f, velocidade, 0f);
@@ -90,6 +97,18 @@ public class Conjuracao {
 			return;
 		}
 
+		if (e == Elemento.TROVAO) {   // Tempestade: raios em até 3 inimigos
+			mundo.getEntitiesByClass(LivingEntity.class, new Box(net.minecraft.util.math.BlockPos.ofFloored(centro)).expand(raio + 2),
+							x -> x != jogador && x.isAlive() && !(x instanceof PlayerEntity))
+					.stream().sorted(java.util.Comparator.comparingDouble(x -> x.getPos().squaredDistanceTo(centro)))
+					.limit(3).forEach(alvo -> {
+						raioCaindo(mundo, alvo.getPos());
+						alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano);
+					});
+			mundo.spawnParticles(ParticleTypes.ELECTRIC_SPARK, centro.x, centro.y + 0.5, centro.z, 60, raio / 2, 0.5, raio / 2, 0.3);
+			return;
+		}
+
 		for (LivingEntity alvo : mundo.getEntitiesByClass(LivingEntity.class, new Box(net.minecraft.util.math.BlockPos.ofFloored(centro)).expand(raio),
 				x -> x != jogador && x.isAlive() && x.getPos().squaredDistanceTo(centro) <= raio * raio)) {
 			Vec3d fora = alvo.getPos().subtract(centro).multiply(1, 0, 1).normalize();
@@ -105,16 +124,40 @@ public class Conjuracao {
 					empurrar(alvo, fora, 1.6, 0.4);
 				}
 				case AR -> empurrar(alvo, fora, 0.6, 1.1);
+				case TERRA -> {   // Tremor
+					alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.7f);
+					alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, Math.round(60 * dur), 1), jogador);
+					empurrar(alvo, fora, 0.1, 0.45);
+				}
+				case GELO -> {    // Nevasca
+					alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.3f);
+					alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, Math.round(80 * dur), 2), jogador);
+					alvo.setFrozenTicks(Math.max(alvo.getFrozenTicks(), 220));
+				}
+				case NATUREZA -> {   // Raízes: prende (controle, sem dano)
+					if (alvo instanceof PlayerEntity) break;
+					alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, Math.round(80 * dur), 5), jogador);
+				}
+				case LUZ -> {     // Clarão: cega; mortos-vivos também queimam
+					if (!(alvo instanceof PlayerEntity)) {
+						alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, Math.round(80 * dur), 0), jogador);
+					}
+					if (alvo.getType().isIn(net.minecraft.registry.tag.EntityTypeTags.UNDEAD)) {
+						alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano);
+						alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, Math.round(100 * dur), 0), jogador);
+					}
+				}
+				case VAZIO -> {   // Singularidade: suga para o centro
+					alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.4f);
+					Vec3d dentro = centro.subtract(alvo.getPos());
+					empurrar(alvo, dentro.multiply(1, 0, 1).normalize(), Math.min(1.4, dentro.length() * 0.35), 0.15);
+				}
 				default -> { }
 			}
 		}
 
 		// Visual e som
-		ParticleEffect particula = switch (e) {
-			case FOGO -> ParticleTypes.FLAME;
-			case AGUA -> ParticleTypes.SPLASH;
-			default -> ParticleTypes.CLOUD;
-		};
+		ParticleEffect particula = particula(e);
 		for (int i = 0; i < 48; i++) {
 			double ang = i * Math.PI * 2 / 48;
 			mundo.spawnParticles(particula, centro.x + Math.cos(ang) * 1.2, centro.y + 0.3, centro.z + Math.sin(ang) * 1.2,
@@ -133,6 +176,28 @@ public class Conjuracao {
 			case AR -> {
 				mundo.spawnParticles(ParticleTypes.GUST, centro.x, centro.y + 0.5, centro.z, 6, raio / 2, 0.3, raio / 2, 0);
 				som(mundo, centro, SoundEvents.ENTITY_ENDER_DRAGON_FLAP, 1f, 1.4f);
+			}
+			case TERRA -> {
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,
+						net.minecraft.block.Blocks.DIRT.getDefaultState()), centro.x, centro.y + 0.2, centro.z, 150, raio / 2, 0.1, raio / 2, 0.2);
+				som(mundo, centro, SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT, 1f, 0.6f);
+			}
+			case GELO -> {
+				mundo.spawnParticles(ParticleTypes.SNOWFLAKE, centro.x, centro.y + 1, centro.z, 150, raio / 2, 1, raio / 2, 0.05);
+				som(mundo, centro, SoundEvents.BLOCK_POWDER_SNOW_STEP, 1.2f, 0.6f);
+			}
+			case NATUREZA -> {
+				mundo.spawnParticles(ParticleTypes.HAPPY_VILLAGER, centro.x, centro.y + 0.3, centro.z, 80, raio / 2, 0.2, raio / 2, 0);
+				som(mundo, centro, SoundEvents.BLOCK_ROOTS_PLACE, 1.2f, 0.7f);
+			}
+			case LUZ -> {
+				mundo.spawnParticles(ParticleTypes.FLASH, centro.x, centro.y + 1, centro.z, 1, 0, 0, 0, 0);
+				mundo.spawnParticles(ParticleTypes.END_ROD, centro.x, centro.y + 1, centro.z, 80, raio / 2, 1, raio / 2, 0.1);
+				som(mundo, centro, SoundEvents.BLOCK_BEACON_ACTIVATE, 1f, 1.8f);
+			}
+			case VAZIO -> {
+				mundo.spawnParticles(ParticleTypes.REVERSE_PORTAL, centro.x, centro.y + 1, centro.z, 150, raio / 2, 1, raio / 2, 0.05);
+				som(mundo, centro, SoundEvents.BLOCK_PORTAL_TRIGGER, 0.5f, 1.6f);
 			}
 			default -> { }
 		}
@@ -165,6 +230,22 @@ public class Conjuracao {
 			}
 			case AR -> alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 3 * ticks, 0), jogador);
 			case NECROMANCIA -> alvo.addStatusEffect(new StatusEffectInstance(ModEfeitos.MALDICAO, 10 * ticks, 0), jogador);
+			case TERRA -> {   // Petrificar: não consegue andar
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 4 * ticks, 6), jogador);
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, 4 * ticks, 2), jogador);
+			}
+			case TROVAO -> alvo.addStatusEffect(new StatusEffectInstance(ModEfeitos.PARA_RAIOS, 60, 0), jogador);
+			case GELO -> {    // Congelar
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 3 * ticks, 6), jogador);
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 3 * ticks, 1), jogador);
+				alvo.setFrozenTicks(Math.max(alvo.getFrozenTicks(), 300));
+			}
+			case NATUREZA -> alvo.addStatusEffect(new StatusEffectInstance(ModEfeitos.ESPOROS, 6 * ticks, 0), jogador);
+			case LUZ -> {     // Revelar
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 10 * ticks, 0), jogador);
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 10 * ticks, 0), jogador);
+			}
+			case VAZIO -> ProjetilMagicoEntity.teleportarAoAcaso(alvo, 16);   // Exílio
 			default -> { }
 		}
 		if (alvo != jogador) {
@@ -207,6 +288,46 @@ public class Conjuracao {
 				alvo.addVelocity(direcao.x * 0.55, 0.12, direcao.z * 0.55);
 				alvo.velocityModified = true;
 			}
+			case TERRA -> {   // Areia: lento e cego
+				alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.1f);
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 1), jogador);
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40, 0), jogador);
+			}
+			case TROVAO -> {  // Corrente Elétrica: passa para até 2 vizinhos
+				alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.2f);
+				LivingEntity de = alvo;
+				java.util.Set<LivingEntity> ja = new java.util.HashSet<>(java.util.List.of(alvo, jogador));
+				for (int i = 0; i < 2; i++) {
+					LivingEntity origem = de;
+					LivingEntity prox = mundo.getEntitiesByClass(LivingEntity.class, origem.getBoundingBox().expand(4),
+									x -> !ja.contains(x) && x.isAlive() && !(x instanceof PlayerEntity))
+							.stream().min(java.util.Comparator.comparingDouble(x -> x.squaredDistanceTo(origem))).orElse(null);
+					if (prox == null) break;
+					ja.add(prox);
+					ProjetilMagicoEntity.faiscas(mundo, origem.getPos().add(0, origem.getHeight() / 2, 0), prox.getPos().add(0, prox.getHeight() / 2, 0));
+					prox.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.15f);
+					de = prox;
+				}
+			}
+			case GELO -> {    // Sopro Gélido: congela aos poucos
+				alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.1f);
+				alvo.setFrozenTicks(Math.min(alvo.getFrozenTicks() + 25, 300));
+				int nivel = Math.min(4, alvo.getFrozenTicks() / 60);
+				alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, nivel), jogador);
+			}
+			case NATUREZA -> {   // Fotossíntese: cura o alvo
+				alvo.heal(0.6f * a.poder);
+				mundo.spawnParticles(ParticleTypes.HAPPY_VILLAGER, alvo.getX(), alvo.getBodyY(0.7), alvo.getZ(), 3, 0.3, 0.3, 0.3, 0);
+			}
+			case LUZ -> {     // Raio Solar: queima mortos-vivos
+				boolean morto = alvo.getType().isIn(net.minecraft.registry.tag.EntityTypeTags.UNDEAD);
+				alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * (morto ? 0.4f : 0.1f));
+				if (morto) alvo.setOnFireFor(2);
+			}
+			case VAZIO -> {   // Desintegrar: dano alto
+				alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), dano * 0.35f);
+				mundo.spawnParticles(ParticleTypes.REVERSE_PORTAL, alvo.getX(), alvo.getBodyY(0.5), alvo.getZ(), 6, 0.3, 0.4, 0.3, 0.05);
+			}
 			case NECROMANCIA -> {   // Dreno de Vida
 				float tirado = dano * 0.2f;
 				if (alvo.damage(mundo.getDamageSources().indirectMagic(jogador, jogador), tirado)) {
@@ -218,6 +339,89 @@ public class Conjuracao {
 		}
 	}
 
+	// ---------- Invocação (onde a mira aponta; agachado, aos seus pés) ----------
+
+	public static void invocacao(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean aosPes) {
+		Vec3d pos = aosPes ? jogador.getPos() : pontoMirado(jogador, 16);
+		int vida = Math.round((e == Elemento.VAZIO ? 160 : 400) * duracao(a));
+		InvocacaoEntity inv = new InvocacaoEntity(mundo, pos, jogador, e, dano(a, e), vida);
+		mundo.spawnEntity(inv);
+		inv.aoSurgir(jogador.getHorizontalFacing());
+		mundo.spawnParticles(ParticleTypes.ENCHANT, pos.x, pos.y + 1, pos.z, 40, 0.5, 0.8, 0.5, 0.8);
+	}
+
+	// ---------- Pessoal (sempre em você) ----------
+
+	public static void pessoal(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a) {
+		float dur = duracao(a);
+		int s = Math.round(20 * dur);   // ticks por "segundo de feitiço"
+		switch (e) {
+			case FOGO -> {
+				efeito(jogador, StatusEffects.FIRE_RESISTANCE, 30 * s, 0);
+				efeito(jogador, ModEfeitos.MANTO_DE_CHAMAS, 30 * s, 0);
+			}
+			case AGUA -> {
+				jogador.extinguish();
+				efeito(jogador, StatusEffects.WATER_BREATHING, 60 * s, 0);
+				efeito(jogador, StatusEffects.DOLPHINS_GRACE, 60 * s, 0);
+			}
+			case AR -> {   // Impulso
+				Vec3d olhar = jogador.getRotationVec(1f);
+				jogador.setVelocity(olhar.x * 1.8, Math.max(0.35, olhar.y * 1.2 + 0.2), olhar.z * 1.8);
+				jogador.velocityModified = true;
+				jogador.fallDistance = 0;
+				efeito(jogador, StatusEffects.SLOW_FALLING, 30, 0);
+				mundo.spawnParticles(ParticleTypes.GUST, jogador.getX(), jogador.getY() + 0.5, jogador.getZ(), 2, 0.2, 0.2, 0.2, 0);
+			}
+			case NECROMANCIA -> efeito(jogador, ModEfeitos.VAMPIRISMO, 20 * s, 0);
+			case TERRA -> {
+				efeito(jogador, StatusEffects.RESISTANCE, 20 * s, 0);
+				efeito(jogador, ModEfeitos.PELE_DE_PEDRA, 20 * s, 0);
+			}
+			case TROVAO -> {
+				efeito(jogador, StatusEffects.SPEED, 20 * s, 1);
+				efeito(jogador, StatusEffects.HASTE, 20 * s, 1);
+			}
+			case GELO -> {
+				efeito(jogador, StatusEffects.ABSORPTION, 30 * s, 1);
+				efeito(jogador, ModEfeitos.ARMADURA_DE_GELO, 30 * s, 0);
+			}
+			case NATUREZA -> efeito(jogador, StatusEffects.REGENERATION, 10 * s, 1);
+			case LUZ -> {   // Purificar
+				java.util.List<net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect>> ruins =
+						jogador.getStatusEffects().stream().map(StatusEffectInstance::getEffectType)
+								.filter(t -> !t.value().isBeneficial()).toList();
+				ruins.forEach(jogador::removeStatusEffect);
+				jogador.extinguish();
+				jogador.setFrozenTicks(0);
+				jogador.heal(4f * a.poder);
+			}
+			case VAZIO -> {   // Passo do Vazio
+				Vec3d antes = jogador.getPos();
+				Vec3d destino = pontoMirado(jogador, 24).subtract(jogador.getRotationVec(1f).multiply(0.5));
+				jogador.requestTeleport(destino.x, destino.y, destino.z);
+				jogador.fallDistance = 0;
+				mundo.spawnParticles(ParticleTypes.PORTAL, antes.x, antes.y + 1, antes.z, 40, 0.3, 0.6, 0.3, 0.3);
+				som(mundo, jogador, SoundEvents.ENTITY_ENDERMAN_TELEPORT, 0.8f, 1.2f);
+			}
+			default -> { }
+		}
+		mundo.spawnParticles(particula(e), jogador.getX(), jogador.getBodyY(0.5), jogador.getZ(), 30, 0.4, 0.6, 0.4, 0.05);
+	}
+
+	private static void efeito(LivingEntity alvo, net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect> tipo, int ticks, int nivel) {
+		alvo.addStatusEffect(new StatusEffectInstance(tipo, ticks, nivel));
+	}
+
+	/** Raio só de enfeite (o dano é dado à parte, sem incendiar nada). */
+	private static void raioCaindo(ServerWorld mundo, Vec3d pos) {
+		net.minecraft.entity.LightningEntity raio = net.minecraft.entity.EntityType.LIGHTNING_BOLT.create(mundo);
+		if (raio == null) return;
+		raio.refreshPositionAfterTeleport(pos.x, pos.y, pos.z);
+		raio.setCosmetic(true);
+		mundo.spawnEntity(raio);
+	}
+
 	// ---------- Ajudantes ----------
 
 	public static void somDeConjurar(ServerWorld mundo, PlayerEntity jogador, Elemento e) {
@@ -226,6 +430,12 @@ public class Conjuracao {
 			case AGUA -> SoundEvents.ENTITY_GENERIC_SPLASH;
 			case AR -> SoundEvents.ENTITY_PHANTOM_FLAP;
 			case NECROMANCIA -> SoundEvents.ENTITY_SKELETON_SHOOT;
+			case TERRA -> SoundEvents.BLOCK_STONE_HIT;
+			case TROVAO -> SoundEvents.BLOCK_COPPER_BULB_TURN_ON;
+			case GELO -> SoundEvents.BLOCK_POWDER_SNOW_BREAK;
+			case NATUREZA -> SoundEvents.BLOCK_AZALEA_LEAVES_BREAK;
+			case LUZ -> SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE;
+			case VAZIO -> SoundEvents.ENTITY_ENDERMAN_AMBIENT;
 			default -> SoundEvents.ENTITY_EVOKER_CAST_SPELL;
 		};
 		som(mundo, jogador, s, 0.8f, 1.2f);
@@ -237,6 +447,12 @@ public class Conjuracao {
 			case AGUA -> ParticleTypes.SPLASH;
 			case AR -> ParticleTypes.CLOUD;
 			case NECROMANCIA -> ParticleTypes.SOUL;
+			case TERRA -> ParticleTypes.ASH;
+			case TROVAO -> ParticleTypes.ELECTRIC_SPARK;
+			case GELO -> ParticleTypes.SNOWFLAKE;
+			case NATUREZA -> ParticleTypes.HAPPY_VILLAGER;
+			case LUZ -> ParticleTypes.END_ROD;
+			case VAZIO -> ParticleTypes.REVERSE_PORTAL;
 			default -> ParticleTypes.ENCHANT;
 		};
 	}

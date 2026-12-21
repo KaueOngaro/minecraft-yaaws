@@ -36,6 +36,14 @@ Círculo ritual: grimório no centro, **Elemento** à esquerda, **Manifestação
 | Água | 4 cristais de prismarinho | Raio | 4 barras de cobre |
 | Ar | 2 varas de breeze | Área | 6 pólvoras |
 | Necromancia | 8 ossos | Marca | 3 olhos de aranha |
+| Terra | 4 barras de ferro | Invocação | 4 ovos |
+| Trovão | 4 barras de ouro | Pessoal | 4 couros |
+| Gelo | 12 bolas de neve | | |
+| Natureza | 12 sementes de trigo | | |
+| Luz | 6 pós de pedra luminosa | | |
+| Vazio | 4 pérolas do ender | | |
+
+Todos os 60 feitiços da matriz estão implementados (nomes em `lang/pt_br.json`).
 
 Tinta: 3 lápis-lazúli por feitiço. Só materiais, sem custo de XP.
 

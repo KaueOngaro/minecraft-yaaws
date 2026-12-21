@@ -11,7 +11,9 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -30,10 +32,16 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Projéteis de Água, Ar e Necromancia (o de Fogo é a BolaDeFogoEntity).
+ * Projéteis de todos os elementos menos Fogo (o de Fogo é a BolaDeFogoEntity).
  * - Água (Jato d'Água): empurra forte e apaga o fogo do alvo.
  * - Ar (Lâmina de Vento): muito rápido, corta.
  * - Necromancia (Seta de Ossos): atravessa até 3 inimigos e enfraquece.
+ * - Terra (Rocha): pesada, cai em arco.
+ * - Trovão (Faísca): pula para mais 2 inimigos por perto.
+ * - Gelo (Estilhaço): deixa lento e congela.
+ * - Natureza (Espinho): envenena.
+ * - Luz (Lança de Luz): dano dobrado em mortos-vivos.
+ * - Vazio (Esfera do Vazio): teleporta o alvo para um lugar próximo aleatório.
  */
 public class ProjetilMagicoEntity extends ThrownItemEntity {
 	private static final TrackedData<Integer> ELEMENTO =
@@ -72,6 +80,12 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 			case AGUA -> Items.HEART_OF_THE_SEA;
 			case AR -> Items.WIND_CHARGE;
 			case NECROMANCIA -> Items.BONE;
+			case TERRA -> Items.COBBLESTONE;
+			case TROVAO -> Items.GOLD_NUGGET;
+			case GELO -> Items.SNOWBALL;
+			case NATUREZA -> Items.SWEET_BERRIES;
+			case LUZ -> Items.GLOWSTONE_DUST;
+			case VAZIO -> Items.ENDER_PEARL;
 			default -> Items.FIRE_CHARGE;
 		};
 	}
@@ -89,7 +103,11 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 
 	@Override
 	protected double getGravity() {
-		return elemento() == Elemento.AGUA ? 0.01 : 0.0;
+		return switch (elemento()) {
+			case AGUA -> 0.01;
+			case TERRA -> 0.04;   // rocha: cai em arco
+			default -> 0.0;
+		};
 	}
 
 	@Override
@@ -107,6 +125,12 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 					world.addParticle(ParticleTypes.SOUL, getX(), getY(), getZ(), 0, 0.01, 0);
 					world.addParticle(ParticleTypes.ASH, getX(), getY(), getZ(), 0, 0, 0);
 				}
+				case TERRA -> world.addParticle(ParticleTypes.ASH, getX(), getY(), getZ(), 0, 0, 0);
+				case TROVAO -> world.addParticle(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 0, 0, 0);
+				case GELO -> world.addParticle(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 0, 0, 0);
+				case NATUREZA -> world.addParticle(ParticleTypes.HAPPY_VILLAGER, getX(), getY(), getZ(), 0, 0, 0);
+				case LUZ -> world.addParticle(ParticleTypes.END_ROD, getX(), getY(), getZ(), 0, 0, 0);
+				case VAZIO -> world.addParticle(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 0, 0, 0);
 				default -> { }
 			}
 		} else if (age > VIDA_MAXIMA) {
@@ -125,6 +149,9 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 		Entity alvo = hit.getEntity();
 		atingidos.add(alvo.getId());
 		float danoFinal = dano * BolaDeFogoEntity.multiplicadorDoNucleo(efeito, random);
+		if (elemento() == Elemento.LUZ && alvo instanceof LivingEntity v && v.getType().isIn(EntityTypeTags.UNDEAD)) {
+			danoFinal *= 2;
+		}
 		if (danoFinal > 0) alvo.damage(getDamageSources().thrown(this, getOwner()), danoFinal);
 		Vec3d direcao = getVelocity().normalize();
 
@@ -143,6 +170,29 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 					vivo.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS,
 							Math.round(100 * multDuracao), 0), getOwner());
 				}
+			}
+			case TERRA -> {
+				alvo.addVelocity(direcao.x * 0.5, 0.2, direcao.z * 0.5);
+				alvo.velocityModified = true;
+			}
+			case TROVAO -> {
+				if (getWorld() instanceof ServerWorld mundo) saltar(mundo, alvo, danoFinal * 0.6f);
+			}
+			case GELO -> {
+				if (alvo instanceof LivingEntity vivo) {
+					vivo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,
+							Math.round(80 * multDuracao), 1), getOwner());
+					vivo.setFrozenTicks(Math.max(vivo.getFrozenTicks(), 160));
+				}
+			}
+			case NATUREZA -> {
+				if (alvo instanceof LivingEntity vivo) {
+					vivo.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON,
+							Math.round(100 * multDuracao), 1), getOwner());
+				}
+			}
+			case VAZIO -> {
+				if (alvo instanceof LivingEntity vivo) teleportarAoAcaso(vivo, 8);
 			}
 			default -> { }
 		}
@@ -175,7 +225,78 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 				mundo.spawnParticles(ParticleTypes.SOUL, getX(), getY(), getZ(), 8, 0.2, 0.2, 0.2, 0.03);
 				mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_SKELETON_HURT, SoundCategory.PLAYERS, 0.7f, 0.8f);
 			}
+			case TERRA -> {
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,
+						net.minecraft.block.Blocks.COBBLESTONE.getDefaultState()), getX(), getY(), getZ(), 20, 0.3, 0.3, 0.3, 0.1);
+				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_STONE_BREAK, SoundCategory.PLAYERS, 1f, 0.7f);
+			}
+			case TROVAO -> {
+				mundo.spawnParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 20, 0.3, 0.3, 0.3, 0.3);
+				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_COPPER_BULB_TURN_ON, SoundCategory.PLAYERS, 1f, 1.4f);
+			}
+			case GELO -> {
+				mundo.spawnParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 20, 0.3, 0.3, 0.3, 0.05);
+				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 0.8f, 1.5f);
+			}
+			case NATUREZA -> {
+				mundo.spawnParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY(), getZ(), 12, 0.3, 0.3, 0.3, 0.05);
+				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_SWEET_BERRY_BUSH_BREAK, SoundCategory.PLAYERS, 1f, 1f);
+			}
+			case LUZ -> {
+				mundo.spawnParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 15, 0.2, 0.2, 0.2, 0.1);
+				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1f, 1.6f);
+			}
+			case VAZIO -> {
+				mundo.spawnParticles(ParticleTypes.PORTAL, getX(), getY(), getZ(), 30, 0.3, 0.3, 0.3, 0.5);
+				mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.6f, 0.6f);
+			}
 			default -> { }
+		}
+	}
+
+	/** Trovão: a faísca pula do primeiro alvo para até 2 inimigos perto dele. */
+	private void saltar(ServerWorld mundo, Entity primeiro, float danoSalto) {
+		Entity atual = primeiro;
+		for (int i = 0; i < 2; i++) {
+			Entity de = atual;
+			LivingEntity proximo = mundo.getEntitiesByClass(LivingEntity.class, de.getBoundingBox().expand(5),
+							e -> e != getOwner() && e.isAlive() && !atingidos.contains(e.getId()) && !(e instanceof PlayerEntity))
+					.stream().min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(de))).orElse(null);
+			if (proximo == null) return;
+			atingidos.add(proximo.getId());
+			faiscas(mundo, de.getPos().add(0, de.getHeight() / 2, 0), proximo.getPos().add(0, proximo.getHeight() / 2, 0));
+			if (danoSalto > 0) proximo.damage(getDamageSources().indirectMagic(this, getOwner()), danoSalto);
+			atual = proximo;
+		}
+	}
+
+	/** Linha de faíscas entre dois pontos. */
+	public static void faiscas(ServerWorld mundo, Vec3d de, Vec3d ate) {
+		Vec3d d = ate.subtract(de);
+		int n = (int) Math.max(1, d.length() / 0.3);
+		for (int i = 0; i <= n; i++) {
+			Vec3d p = de.add(d.multiply((double) i / n));
+			mundo.spawnParticles(ParticleTypes.ELECTRIC_SPARK, p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0);
+		}
+		mundo.playSound(null, ate.x, ate.y, ate.z, SoundEvents.BLOCK_COPPER_BULB_TURN_ON, SoundCategory.PLAYERS, 0.8f, 1.6f);
+	}
+
+	/** Vazio: leva o alvo para um lugar seguro até "raio" blocos de distância (como a fruta do coro). */
+	public static void teleportarAoAcaso(LivingEntity alvo, double raio) {
+		World w = alvo.getWorld();
+		double x0 = alvo.getX(), y0 = alvo.getY(), z0 = alvo.getZ();
+		for (int i = 0; i < 16; i++) {
+			double x = x0 + (alvo.getRandom().nextDouble() - 0.5) * 2 * raio;
+			double y = Math.max(w.getBottomY(), Math.min(w.getTopY() - 1, y0 + alvo.getRandom().nextInt(9) - 4));
+			double z = z0 + (alvo.getRandom().nextDouble() - 0.5) * 2 * raio;
+			if (alvo.hasVehicle()) alvo.stopRiding();
+			if (alvo.teleport(x, y, z, true)) {
+				if (w instanceof ServerWorld mundo) {
+					mundo.spawnParticles(ParticleTypes.PORTAL, x0, y0 + 1, z0, 30, 0.3, 0.6, 0.3, 0.3);
+					mundo.playSound(null, x0, y0, z0, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.8f, 1f);
+				}
+				return;
+			}
 		}
 	}
 

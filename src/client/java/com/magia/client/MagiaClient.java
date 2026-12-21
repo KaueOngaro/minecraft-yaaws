@@ -19,6 +19,8 @@ public class MagiaClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.PROJETIL_MAGICO, FlyingItemEntityRenderer::new);
 		// A nuvem é só partículas, não tem modelo
 		EntityRendererRegistry.register(ModEntities.NUVEM_DO_DRAGAO, EmptyEntityRenderer::new);
+		// Invocações são só partículas
+		EntityRendererRegistry.register(ModEntities.INVOCACAO, EmptyEntityRenderer::new);
 
 		HandledScreens.register(ModTelas.BANCADA, BancadaScreen::new);
 		HandledScreens.register(ModTelas.ALTAR, AltarScreen::new);

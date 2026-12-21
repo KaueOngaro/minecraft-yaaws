@@ -129,6 +129,9 @@ public class VarinhaItem extends Item {
 			case AREA -> Conjuracao.area(mundo, jogador, feitico.elemento(), a,
 					jogador.isSneaking() ? jogador.getPos() : Conjuracao.pontoMirado(jogador, 20));
 			case MARCA -> Conjuracao.marca(mundo, jogador, alvo, feitico.elemento(), a);
+			// Invocação: onde a mira aponta; agachado (Shift), aos seus pés
+			case INVOCACAO -> Conjuracao.invocacao(mundo, jogador, feitico.elemento(), a, jogador.isSneaking());
+			case PESSOAL -> Conjuracao.pessoal(mundo, jogador, feitico.elemento(), a);
 			default -> { }
 		}
 

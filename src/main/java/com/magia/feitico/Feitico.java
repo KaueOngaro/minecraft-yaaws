@@ -8,8 +8,6 @@ import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
-import java.util.EnumSet;
-import java.util.Set;
 
 /**
  * Um feitiço = um Elemento × uma Manifestação (uma casa da matriz).
@@ -47,13 +45,8 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao) {
 		return manifestacao.custo * (controle() ? 0.7f : 1f);
 	}
 
-	private static final Set<Elemento> ELEMENTOS_PRONTOS =
-			EnumSet.of(Elemento.FOGO, Elemento.AGUA, Elemento.AR, Elemento.NECROMANCIA);
-	private static final Set<Manifestacao> MANIFESTACOES_PRONTAS =
-			EnumSet.of(Manifestacao.PROJETIL, Manifestacao.RAIO, Manifestacao.AREA, Manifestacao.MARCA);
-
-	/** Se o feitiço já foi programado (primeira leva: 4 elementos × 4 manifestações). */
+	/** Se o feitiço já foi programado. Hoje todos os 60 estão prontos. */
 	public boolean desvendado() {
-		return ELEMENTOS_PRONTOS.contains(elemento) && MANIFESTACOES_PRONTAS.contains(manifestacao);
+		return true;
 	}
 }
