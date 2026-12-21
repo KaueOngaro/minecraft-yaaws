@@ -87,6 +87,7 @@ public class InvocacaoEntity extends Entity {
 	public void aoSurgir(Direction frente) {
 		if (!(getWorld() instanceof ServerWorld mundo)) return;
 		LivingEntity d = dono();
+		erguerCorpo(mundo);
 		switch (elemento()) {
 			case GELO -> {
 				for (int i = 0; i < 2; i++) {
@@ -103,6 +104,99 @@ public class InvocacaoEntity extends Entity {
 			default -> { }
 		}
 		if (d != null) mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, SoundCategory.PLAYERS, 0.8f, 1.2f);
+		// Surgimento: uma explosão de partículas do elemento
+		var p = switch (elemento()) {
+			case FOGO -> ParticleTypes.FLAME;
+			case AGUA -> ParticleTypes.SPLASH;
+			case AR -> ParticleTypes.CLOUD;
+			case TROVAO -> ParticleTypes.ELECTRIC_SPARK;
+			case GELO -> ParticleTypes.SNOWFLAKE;
+			case NATUREZA -> ParticleTypes.HAPPY_VILLAGER;
+			case LUZ -> ParticleTypes.END_ROD;
+			case VAZIO -> ParticleTypes.REVERSE_PORTAL;
+			default -> ParticleTypes.POOF;
+		};
+		mundo.spawnParticles(p, getX(), getY() + 1, getZ(), 80, 0.8, 1, 0.8, 0.2);
+		for (int i = 0; i < 36; i++) {
+			double a = i * Math.PI * 2 / 36;
+			mundo.spawnParticles(p, getX() + Math.cos(a) * 0.5, getY() + 0.1, getZ() + Math.sin(a) * 0.5, 0, Math.cos(a), 0.05, Math.sin(a), 0.4);
+		}
+	}
+
+	/**
+	 * O "corpo" da invocação: blocos de enfeite (block display) que não ocupam espaço,
+	 * não podem ser quebrados e somem quando a invocação acaba.
+	 */
+	private void erguerCorpo(ServerWorld mundo) {
+		switch (elemento()) {
+			case FOGO -> {   // Torre de Fogo: pilar de pedra negra, núcleo de magma e chama no topo
+				enfeite(mundo, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState(), 0, 0, 0, 0.9f, 1f, 0.9f, false);
+				enfeite(mundo, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState(), 0, 1, 0, 0.75f, 0.8f, 0.75f, false);
+				enfeite(mundo, Blocks.MAGMA_BLOCK.getDefaultState(), 0, 1.8, 0, 0.9f, 0.6f, 0.9f, true);
+				enfeite(mundo, Blocks.FIRE.getDefaultState(), 0, 2.4, 0, 1f, 1.2f, 1f, true);
+			}
+			case AGUA -> {   // Fonte: bacia de prismarinho com coluna d'água
+				enfeite(mundo, Blocks.PRISMARINE_BRICKS.getDefaultState(), 0, 0, 0, 2f, 0.35f, 2f, false);
+				enfeite(mundo, Blocks.DARK_PRISMARINE.getDefaultState(), 0, 0.35, 0, 0.5f, 0.9f, 0.5f, false);
+				enfeite(mundo, Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState(), 0, 1.25, 0, 0.35f, 0.9f, 0.35f, true);
+				enfeite(mundo, Blocks.SEA_LANTERN.getDefaultState(), 0, 2.15, 0, 0.4f, 0.4f, 0.4f, true);
+			}
+			case TROVAO -> {  // Totem de Raios: base de cobre e um para-raios gigante
+				enfeite(mundo, Blocks.CUT_COPPER.getDefaultState(), 0, 0, 0, 1f, 0.6f, 1f, false);
+				enfeite(mundo, Blocks.CHISELED_COPPER.getDefaultState(), 0, 0.6, 0, 0.7f, 0.7f, 0.7f, false);
+				enfeite(mundo, Blocks.LIGHTNING_ROD.getDefaultState(), 0, 1.3, 0, 1.6f, 2.2f, 1.6f, true);
+			}
+			case NATUREZA -> {   // Vinhas: tapete de musgo e arbustos em volta
+				for (int i = 0; i < 8; i++) {
+					double a = i * Math.PI / 4;
+					double dx = Math.cos(a) * 2.2, dz = Math.sin(a) * 2.2;
+					enfeite(mundo, Blocks.MOSS_CARPET.getDefaultState(), dx, 0, dz, 1.2f, 1f, 1.2f, false);
+					if (i % 2 == 0) enfeite(mundo, Blocks.FLOWERING_AZALEA.getDefaultState(), dx, 0, dz, 0.7f, 0.7f, 0.7f, false);
+				}
+				enfeite(mundo, Blocks.MOSS_BLOCK.getDefaultState(), 0, 0, 0, 1f, 0.5f, 1f, false);
+				enfeite(mundo, Blocks.SPORE_BLOSSOM.getDefaultState(), 0, 0.5, 0, 1.2f, 1.2f, 1.2f, false);
+			}
+			case LUZ -> {   // Lanterna Sagrada: lanterna grande flutuando sobre um pedestal
+				enfeite(mundo, Blocks.QUARTZ_PILLAR.getDefaultState(), 0, 0, 0, 0.5f, 1.2f, 0.5f, false);
+				enfeite(mundo, Blocks.LANTERN.getDefaultState(), 0, 1.4, 0, 1.6f, 1.6f, 1.6f, true);
+			}
+			case VAZIO -> {   // Fenda: uma rachadura escura e vertical
+				enfeite(mundo, Blocks.BLACK_CONCRETE.getDefaultState(), 0, 0.2, 0, 0.12f, 2.4f, 1.4f, false);
+				enfeite(mundo, Blocks.CRYING_OBSIDIAN.getDefaultState(), 0, 0.5, 0, 0.18f, 1.8f, 0.6f, true);
+			}
+			default -> { }
+		}
+	}
+
+	/** Cria um bloco de enfeite centrado na invocação, deslocado por (dx, dy, dz) e com o tamanho dado. */
+	private void enfeite(ServerWorld mundo, BlockState bloco, double dx, double dy, double dz, float sx, float sy, float sz, boolean brilha) {
+		NbtCompound nbt = new NbtCompound();
+		nbt.putString("id", "minecraft:block_display");
+		nbt.put("block_state", NbtHelper.fromBlockState(bloco));
+		NbtCompound t = new NbtCompound();
+		t.put("left_rotation", floats(0, 0, 0, 1));
+		t.put("right_rotation", floats(0, 0, 0, 1));
+		t.put("translation", floats(-sx / 2, 0, -sz / 2));
+		t.put("scale", floats(sx, sy, sz));
+		nbt.put("transformation", t);
+		if (brilha) {
+			NbtCompound luz = new NbtCompound();
+			luz.putInt("block", 15);
+			luz.putInt("sky", 15);
+			nbt.put("brightness", luz);
+		}
+		nbt.putFloat("view_range", 2f);
+		EntityType.getEntityFromNbt(nbt, mundo).ifPresent(e -> {
+			e.refreshPositionAndAngles(getX() + dx, getY() + dy, getZ() + dz, 0, 0);
+			mundo.spawnEntity(e);
+			invocados.add(e.getUuid());
+		});
+	}
+
+	private static NbtList floats(float... valores) {
+		NbtList lista = new NbtList();
+		for (float v : valores) lista.add(net.minecraft.nbt.NbtFloat.of(v));
+		return lista;
 	}
 
 	/** Terra: parede de pedra de 5 × 3 virada para quem conjurou. Só ocupa espaços vazios. */
@@ -138,6 +232,7 @@ public class InvocacaoEntity extends Entity {
 			return;
 		}
 		LivingEntity d = dono();
+		if (age % 40 == 1) somAmbiente(mundo);
 		switch (elemento()) {
 			case FOGO -> {   // Torre de Fogo: atira a cada segundo
 				if (age % 20 == 0) atirarFogo(mundo, d);
@@ -170,6 +265,8 @@ public class InvocacaoEntity extends Entity {
 							mundo.spawnEntity(raio);
 						}
 						alvo.damage(mundo.getDamageSources().indirectMagic(this, d), dano);
+						ProjetilMagicoEntity.faiscas(mundo, getPos().add(0, 3.2, 0), alvo.getPos().add(0, alvo.getHeight() / 2, 0));
+						mundo.spawnParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 3.2, getZ(), 40, 0.4, 0.4, 0.4, 0.4);
 					});
 				}
 			}
@@ -216,7 +313,10 @@ public class InvocacaoEntity extends Entity {
 			Vec3d dir = alvo.getPos().add(0, alvo.getHeight() / 2, 0).subtract(bola.getPos()).normalize();
 			bola.setVelocity(dir.x, dir.y, dir.z, 1.4f, 1f);
 			mundo.spawnEntity(bola);
-			mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.5f, 1.4f);
+			mundo.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 2.8, getZ(), 25, 0.2, 0.2, 0.2, 0.15);
+			mundo.spawnParticles(ParticleTypes.LAVA, getX(), getY() + 2.8, getZ(), 4, 0.2, 0.2, 0.2, 0);
+			mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.2f, 0.9f);
+			mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.PLAYERS, 0.6f, 1.2f);
 		});
 	}
 
@@ -253,29 +353,99 @@ public class InvocacaoEntity extends Entity {
 	private void particulas(World world) {
 		double x = getX(), y = getY(), z = getZ();
 		switch (elemento()) {
-			case FOGO -> {
-				world.addParticle(ParticleTypes.FLAME, x + (random.nextDouble() - 0.5) * 0.4, y + random.nextDouble() * 1.6, z + (random.nextDouble() - 0.5) * 0.4, 0, 0.02, 0);
-				if (age % 4 == 0) world.addParticle(ParticleTypes.LAVA, x, y + 1.6, z, 0, 0, 0);
-			}
-			case AGUA -> world.addParticle(ParticleTypes.SPLASH, x + (random.nextDouble() - 0.5) * 2, y + 0.2, z + (random.nextDouble() - 0.5) * 2, 0, 0.3, 0);
-			case AR -> {
-				double a = age * 0.5, r = 1 + (age % 20) * 0.1;
-				world.addParticle(ParticleTypes.CLOUD, x + Math.cos(a) * r, y + (age % 20) * 0.15, z + Math.sin(a) * r, 0, 0.05, 0);
-			}
-			case NECROMANCIA -> world.addParticle(ParticleTypes.SOUL, x + (random.nextDouble() - 0.5), y + 0.2, z + (random.nextDouble() - 0.5), 0, 0.03, 0);
-			case TROVAO -> world.addParticle(ParticleTypes.ELECTRIC_SPARK, x + (random.nextDouble() - 0.5) * 0.6, y + random.nextDouble() * 2, z + (random.nextDouble() - 0.5) * 0.6, 0, 0, 0);
-			case GELO -> world.addParticle(ParticleTypes.SNOWFLAKE, x + (random.nextDouble() - 0.5) * 2, y + 1.5, z + (random.nextDouble() - 0.5) * 2, 0, -0.05, 0);
-			case NATUREZA -> world.addParticle(ParticleTypes.SPORE_BLOSSOM_AIR, x + (random.nextDouble() - 0.5) * 6, y + 0.3, z + (random.nextDouble() - 0.5) * 6, 0, 0, 0);
-			case LUZ -> {
-				world.addParticle(ParticleTypes.END_ROD, x + (random.nextDouble() - 0.5) * 0.5, y + 1.2 + random.nextDouble() * 0.6, z + (random.nextDouble() - 0.5) * 0.5, 0, 0.01, 0);
-			}
-			case VAZIO -> {
-				for (int i = 0; i < 2; i++) {
-					world.addParticle(ParticleTypes.REVERSE_PORTAL, x + (random.nextDouble() - 0.5) * 4, y + random.nextDouble() * 2, z + (random.nextDouble() - 0.5) * 4, 0, 0, 0);
+			case FOGO -> {   // chama alta no topo da torre e brasas subindo
+				for (int i = 0; i < 3; i++) {
+					world.addParticle(ParticleTypes.FLAME, x + (random.nextDouble() - 0.5) * 0.6, y + 2.5 + random.nextDouble() * 0.6, z + (random.nextDouble() - 0.5) * 0.6, 0, 0.06, 0);
 				}
-				world.addParticle(ParticleTypes.PORTAL, x, y + 0.8, z, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 2);
+				world.addParticle(ParticleTypes.SMALL_FLAME, x + (random.nextDouble() - 0.5) * 1.2, y + random.nextDouble() * 2.4, z + (random.nextDouble() - 0.5) * 1.2, 0, 0.02, 0);
+				if (age % 3 == 0) world.addParticle(ParticleTypes.LAVA, x, y + 2.8, z, 0, 0, 0);
+				if (age % 2 == 0) world.addParticle(ParticleTypes.LARGE_SMOKE, x, y + 3.4, z, 0, 0.06, 0);
+				anel(world, ParticleTypes.FLAME, 1.5, 0.1, 2);
+			}
+			case AGUA -> {   // jorro subindo do topo e caindo em volta
+				for (int i = 0; i < 3; i++) {
+					world.addParticle(ParticleTypes.SPLASH, x, y + 2.4, z, (random.nextDouble() - 0.5) * 0.6, 0.5, (random.nextDouble() - 0.5) * 0.6);
+				}
+				world.addParticle(ParticleTypes.FALLING_WATER, x + (random.nextDouble() - 0.5) * 2, y + 2.6, z + (random.nextDouble() - 0.5) * 2, 0, 0, 0);
+				world.addParticle(ParticleTypes.BUBBLE_POP, x + (random.nextDouble() - 0.5) * 1.8, y + 0.4, z + (random.nextDouble() - 0.5) * 1.8, 0, 0.02, 0);
+				anel(world, ParticleTypes.DOLPHIN, 4, 0.2, 3);
+			}
+			case AR -> {   // funil de vento com 3 braços
+				for (int braco = 0; braco < 3; braco++) {
+					for (int k = 0; k < 3; k++) {
+						double h = ((age * 0.15 + k * 1.3) % 4.0);
+						double a = age * 0.45 + braco * Math.PI * 2 / 3 + h;
+						double r = 0.5 + h * 0.6;
+						world.addParticle(ParticleTypes.CLOUD, x + Math.cos(a) * r, y + h, z + Math.sin(a) * r, 0, 0.02, 0);
+					}
+				}
+				if (age % 6 == 0) world.addParticle(ParticleTypes.GUST, x + (random.nextDouble() - 0.5) * 3, y + random.nextDouble() * 3, z + (random.nextDouble() - 0.5) * 3, 0, 0, 0);
+			}
+			case TROVAO -> {   // faíscas em volta do para-raios e um anel elétrico
+				for (int i = 0; i < 3; i++) {
+					world.addParticle(ParticleTypes.ELECTRIC_SPARK, x + (random.nextDouble() - 0.5) * 0.8, y + 1.3 + random.nextDouble() * 2.2, z + (random.nextDouble() - 0.5) * 0.8, 0, 0, 0);
+				}
+				anel(world, ParticleTypes.ELECTRIC_SPARK, 10, 0.1, 4);
+				if (age % 10 == 0) world.addParticle(ParticleTypes.FLASH, x, y + 3.3, z, 0, 0, 0);
+			}
+			case GELO -> {
+				for (int i = 0; i < 2; i++) {
+					world.addParticle(ParticleTypes.SNOWFLAKE, x + (random.nextDouble() - 0.5) * 5, y + 2.5, z + (random.nextDouble() - 0.5) * 5, 0, -0.08, 0);
+				}
+				anel(world, ParticleTypes.SNOWFLAKE, 3, 0.1, 2);
+			}
+			case NATUREZA -> {   // esporos e folhas caindo na área das vinhas
+				for (int i = 0; i < 2; i++) {
+					world.addParticle(ParticleTypes.SPORE_BLOSSOM_AIR, x + (random.nextDouble() - 0.5) * 7, y + 0.3 + random.nextDouble(), z + (random.nextDouble() - 0.5) * 7, 0, 0, 0);
+				}
+				world.addParticle(ParticleTypes.CHERRY_LEAVES, x + (random.nextDouble() - 0.5) * 6, y + 2, z + (random.nextDouble() - 0.5) * 6, 0, 0, 0);
+				anel(world, ParticleTypes.HAPPY_VILLAGER, 3.5, 0.2, 3);
+			}
+			case LUZ -> {   // halo girando em volta da lanterna e raios de luz
+				for (int i = 0; i < 2; i++) {
+					double a = age * 0.2 + i * Math.PI;
+					world.addParticle(ParticleTypes.END_ROD, x + Math.cos(a) * 1.2, y + 2.2, z + Math.sin(a) * 1.2, 0, 0, 0);
+				}
+				world.addParticle(ParticleTypes.END_ROD, x + (random.nextDouble() - 0.5) * 0.6, y + 2.2, z + (random.nextDouble() - 0.5) * 0.6,
+						(random.nextDouble() - 0.5) * 0.15, 0.08, (random.nextDouble() - 0.5) * 0.15);
+				anel(world, ParticleTypes.WAX_OFF, 7, 0.2, 3);
+			}
+			case VAZIO -> {   // vórtice sendo sugado para a fenda
+				for (int i = 0; i < 6; i++) {
+					double a = random.nextDouble() * Math.PI * 2, r = 2 + random.nextDouble() * 4;
+					world.addParticle(ParticleTypes.REVERSE_PORTAL, x + Math.cos(a) * r, y + random.nextDouble() * 2.6, z + Math.sin(a) * r, 0, 0, 0);
+				}
+				for (int i = 0; i < 3; i++) {
+					world.addParticle(ParticleTypes.PORTAL, x, y + 0.5 + random.nextDouble() * 2, z, (random.nextDouble() - 0.5) * 3, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 3);
+				}
+				if (age % 4 == 0) world.addParticle(ParticleTypes.SQUID_INK, x, y + 1.4, z, 0, 0, 0);
+				anel(world, ParticleTypes.WITCH, 6, 0.1, 4);
 			}
 			default -> { }
+		}
+	}
+
+	/** Som de fundo enquanto a invocação existe. */
+	private void somAmbiente(ServerWorld mundo) {
+		var som = switch (elemento()) {
+			case FOGO -> SoundEvents.BLOCK_FIRE_AMBIENT;
+			case AGUA -> SoundEvents.BLOCK_WATER_AMBIENT;
+			case AR -> SoundEvents.ENTITY_BREEZE_IDLE_AIR;
+			case TROVAO -> SoundEvents.BLOCK_BEACON_AMBIENT;
+			case GELO -> SoundEvents.BLOCK_POWDER_SNOW_STEP;
+			case NATUREZA -> SoundEvents.BLOCK_AZALEA_LEAVES_STEP;
+			case LUZ -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
+			case VAZIO -> SoundEvents.BLOCK_PORTAL_AMBIENT;
+			default -> null;
+		};
+		if (som != null) mundo.playSound(null, getBlockPos(), som, SoundCategory.PLAYERS, 1.2f, elemento() == com.magia.Elemento.VAZIO ? 0.6f : 1f);
+	}
+
+	/** Marca o alcance da invocação no chão com um anel de partículas. */
+	private void anel(World world, net.minecraft.particle.ParticleEffect particula, double raio, double altura, int quantas) {
+		for (int i = 0; i < quantas; i++) {
+			double a = random.nextDouble() * Math.PI * 2;
+			world.addParticle(particula, getX() + Math.cos(a) * raio, getY() + altura, getZ() + Math.sin(a) * raio, 0, 0, 0);
 		}
 	}
 
