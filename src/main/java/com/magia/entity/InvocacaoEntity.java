@@ -42,7 +42,7 @@ import java.util.UUID;
 /**
  * Tudo o que a manifestação Invocação cria no mundo. É um ponto invisível (só partículas)
  * que faz algo a cada instante, conforme o elemento, e some depois de um tempo:
- * Torre de Fogo, Fonte, Redemoinho, Muralha, Totem de Raios, Bonecos de Neve,
+ * Torre de Fogo (coluna de chamas), Fonte, Redemoinho, Muralha, Totem de Raios, Bonecos de Neve,
  * Vinhas, Lanterna Sagrada e Fenda.
  */
 public class InvocacaoEntity extends Entity {
@@ -117,9 +117,32 @@ public class InvocacaoEntity extends Entity {
 			default -> ParticleTypes.POOF;
 		};
 		mundo.spawnParticles(p, getX(), getY() + 1, getZ(), 80, 0.8, 1, 0.8, 0.2);
+		if (elemento() == com.magia.Elemento.FOGO) erupcao(mundo, d);
 		for (int i = 0; i < 36; i++) {
 			double a = i * Math.PI * 2 / 36;
 			mundo.spawnParticles(p, getX() + Math.cos(a) * 0.5, getY() + 0.1, getZ() + Math.sin(a) * 0.5, 0, Math.cos(a), 0.05, Math.sin(a), 0.4);
+		}
+	}
+
+	/** Torre de Fogo: o chão explode, joga todos para cima e solta destroços. */
+	private void erupcao(ServerWorld mundo, LivingEntity d) {
+		mundo.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY() + 0.5, getZ(), 1, 0, 0, 0, 0);
+		mundo.spawnParticles(ParticleTypes.LAVA, getX(), getY() + 0.5, getZ(), 40, 1.2, 0.3, 1.2, 0);
+		mundo.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 1, getZ(), 200, 0.6, 3, 0.6, 0.25);
+		var pedra = new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.BLACKSTONE.getDefaultState());
+		var magma = new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.MAGMA_BLOCK.getDefaultState());
+		mundo.spawnParticles(pedra, getX(), getY() + 0.3, getZ(), 120, 1.5, 0.3, 1.5, 0.6);
+		mundo.spawnParticles(magma, getX(), getY() + 0.3, getZ(), 80, 1.5, 0.3, 1.5, 0.6);
+		mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.5f, 0.7f);
+		mundo.playSound(null, getBlockPos(), SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 1.5f, 0.5f);
+		mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.5f, 0.6f);
+		for (LivingEntity e : vivosPerto(3.5, d)) {
+			Vec3d fora = e.getPos().subtract(getPos()).multiply(1, 0, 1);
+			Vec3d dir = fora.lengthSquared() > 0.01 ? fora.normalize() : Vec3d.ZERO;
+			e.addVelocity(dir.x * 0.5, 1.1, dir.z * 0.5);
+			e.velocityModified = true;
+			e.damage(mundo.getDamageSources().indirectMagic(this, d), dano);
+			e.setOnFireFor(6);
 		}
 	}
 
@@ -129,11 +152,13 @@ public class InvocacaoEntity extends Entity {
 	 */
 	private void erguerCorpo(ServerWorld mundo) {
 		switch (elemento()) {
-			case FOGO -> {   // Torre de Fogo: pilar de pedra negra, núcleo de magma e chama no topo
-				enfeite(mundo, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState(), 0, 0, 0, 0.9f, 1f, 0.9f, false);
-				enfeite(mundo, Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState(), 0, 1, 0, 0.75f, 0.8f, 0.75f, false);
-				enfeite(mundo, Blocks.MAGMA_BLOCK.getDefaultState(), 0, 1.8, 0, 0.9f, 0.6f, 0.9f, true);
-				enfeite(mundo, Blocks.FIRE.getDefaultState(), 0, 2.4, 0, 1f, 1.2f, 1f, true);
+			case FOGO -> {   // Torre de Fogo: cratera de magma com labaredas na borda (a coluna é de partículas)
+				enfeite(mundo, Blocks.MAGMA_BLOCK.getDefaultState(), 0, 0.01, 0, 3.4f, 0.12f, 3.4f, true);
+				for (int i = 0; i < 8; i++) {
+					double a = i * Math.PI / 4;
+					enfeite(mundo, Blocks.FIRE.getDefaultState(), Math.cos(a) * 1.5, 0, Math.sin(a) * 1.5, 1.3f, 2.2f, 1.3f, true);
+				}
+				enfeite(mundo, Blocks.FIRE.getDefaultState(), 0, 0, 0, 2.2f, 4f, 2.2f, true);
 			}
 			case AGUA -> {   // Fonte: bacia de prismarinho com coluna d'água
 				enfeite(mundo, Blocks.PRISMARINE_BRICKS.getDefaultState(), 0, 0, 0, 2f, 0.35f, 2f, false);
@@ -233,9 +258,24 @@ public class InvocacaoEntity extends Entity {
 		}
 		LivingEntity d = dono();
 		if (age % 40 == 1) somAmbiente(mundo);
+		if (elemento() == com.magia.Elemento.FOGO && age % 20 == 10) {
+			mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_BURN, SoundCategory.PLAYERS, 1.5f, 0.6f);
+		}
 		switch (elemento()) {
-			case FOGO -> {   // Torre de Fogo: atira a cada segundo
-				if (age % 20 == 0) atirarFogo(mundo, d);
+			case FOGO -> {   // Torre de Fogo: quem está dentro da coluna queima e é jogado para cima
+				if (age % 10 == 0) {
+					for (LivingEntity e : mundo.getEntitiesByClass(LivingEntity.class, new Box(getX() - 1.8, getY() - 0.5, getZ() - 1.8, getX() + 1.8, getY() + 11, getZ() + 1.8),
+							e -> e != d && e.isAlive())) {
+						e.damage(mundo.getDamageSources().indirectMagic(this, d), dano * 0.35f);
+						e.setOnFireFor(5);
+						e.addVelocity(0, 0.55, 0);
+						e.velocityModified = true;
+					}
+				}
+				if (age % 5 == 0) {   // destroços voando para fora da base
+					mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.BLACKSTONE.getDefaultState()),
+							getX(), getY() + 0.5, getZ(), 6, 1, 0.5, 1, 0.4);
+				}
 			}
 			case AGUA -> {   // Fonte: cura e apaga fogo
 				if (age % 20 == 0) {
@@ -304,22 +344,6 @@ public class InvocacaoEntity extends Entity {
 		}
 	}
 
-	private void atirarFogo(ServerWorld mundo, LivingEntity d) {
-		if (d == null) return;
-		inimigoMaisPerto(12, d).ifPresent(alvo -> {
-			BolaDeFogoEntity bola = new BolaDeFogoEntity(mundo, d);
-			bola.setPosition(getX(), getY() + 1.6, getZ());
-			bola.configurar(dano * 0.5f, 3f, 0.5f, null);
-			Vec3d dir = alvo.getPos().add(0, alvo.getHeight() / 2, 0).subtract(bola.getPos()).normalize();
-			bola.setVelocity(dir.x, dir.y, dir.z, 1.4f, 1f);
-			mundo.spawnEntity(bola);
-			mundo.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 2.8, getZ(), 25, 0.2, 0.2, 0.2, 0.15);
-			mundo.spawnParticles(ParticleTypes.LAVA, getX(), getY() + 2.8, getZ(), 4, 0.2, 0.2, 0.2, 0);
-			mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 1.2f, 0.9f);
-			mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_GHAST_SHOOT, SoundCategory.PLAYERS, 0.6f, 1.2f);
-		});
-	}
-
 	private List<LivingEntity> vivosPerto(double raio, LivingEntity ignorar) {
 		return getWorld().getEntitiesByClass(LivingEntity.class, new Box(getBlockPos()).expand(raio),
 				e -> e != ignorar && e.isAlive() && e.squaredDistanceTo(this) <= raio * raio
@@ -353,14 +377,30 @@ public class InvocacaoEntity extends Entity {
 	private void particulas(World world) {
 		double x = getX(), y = getY(), z = getZ();
 		switch (elemento()) {
-			case FOGO -> {   // chama alta no topo da torre e brasas subindo
-				for (int i = 0; i < 3; i++) {
-					world.addParticle(ParticleTypes.FLAME, x + (random.nextDouble() - 0.5) * 0.6, y + 2.5 + random.nextDouble() * 0.6, z + (random.nextDouble() - 0.5) * 0.6, 0, 0.06, 0);
+			case FOGO -> {   // a coluna: chamas subindo em espiral até ~10 blocos, fumaça e lava no alto
+				for (int i = 0; i < 28; i++) {
+					double h = random.nextDouble() * 10;
+					double r = random.nextDouble() * (1.4 - h * 0.05);
+					double a = random.nextDouble() * Math.PI * 2;
+					world.addImportantParticle(ParticleTypes.FLAME, x + Math.cos(a) * r, y + h, z + Math.sin(a) * r,
+							(random.nextDouble() - 0.5) * 0.05, 0.25 + random.nextDouble() * 0.35, (random.nextDouble() - 0.5) * 0.05);
 				}
-				world.addParticle(ParticleTypes.SMALL_FLAME, x + (random.nextDouble() - 0.5) * 1.2, y + random.nextDouble() * 2.4, z + (random.nextDouble() - 0.5) * 1.2, 0, 0.02, 0);
-				if (age % 3 == 0) world.addParticle(ParticleTypes.LAVA, x, y + 2.8, z, 0, 0, 0);
-				if (age % 2 == 0) world.addParticle(ParticleTypes.LARGE_SMOKE, x, y + 3.4, z, 0, 0.06, 0);
-				anel(world, ParticleTypes.FLAME, 1.5, 0.1, 2);
+				for (int braco = 0; braco < 2; braco++) {   // labaredas em espiral
+					double h = (age * 0.6 + braco * 5) % 10;
+					double a = age * 0.5 + braco * Math.PI;
+					world.addImportantParticle(ParticleTypes.FLAME, x + Math.cos(a) * 1.6, y + h, z + Math.sin(a) * 1.6, 0, 0.3, 0);
+					world.addImportantParticle(ParticleTypes.SMALL_FLAME, x + Math.cos(a) * 1.8, y + h, z + Math.sin(a) * 1.8, 0, 0.2, 0);
+				}
+				if (age % 2 == 0) {
+					world.addImportantParticle(ParticleTypes.LAVA, x + (random.nextDouble() - 0.5) * 2, y + 1 + random.nextDouble() * 8, z + (random.nextDouble() - 0.5) * 2, 0, 0, 0);
+				}
+				for (int i = 0; i < 2; i++) {
+					world.addImportantParticle(ParticleTypes.LARGE_SMOKE, x + (random.nextDouble() - 0.5) * 2.5, y + 10 + random.nextDouble() * 2, z + (random.nextDouble() - 0.5) * 2.5, 0, 0.12, 0);
+				}
+				if (age % 3 == 0) {
+					world.addImportantParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, x + (random.nextDouble() - 0.5), y + 11, z + (random.nextDouble() - 0.5), 0, 0.07, 0);
+				}
+				world.addParticle(ParticleTypes.ASH, x + (random.nextDouble() - 0.5) * 6, y + random.nextDouble() * 10, z + (random.nextDouble() - 0.5) * 6, 0, 0, 0);
 			}
 			case AGUA -> {   // jorro subindo do topo e caindo em volta
 				for (int i = 0; i < 3; i++) {

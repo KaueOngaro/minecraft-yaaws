@@ -77,7 +77,7 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao) {
 			};
 			case INVOCACAO -> switch (elemento) {
 				case NECROMANCIA -> ATE_MORRER;
-				case VAZIO -> 8;
+				case VAZIO, FOGO -> 8;
 				default -> 20;
 			};
 			case PESSOAL -> switch (elemento) {

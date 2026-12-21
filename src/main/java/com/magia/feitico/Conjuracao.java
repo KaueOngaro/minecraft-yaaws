@@ -347,7 +347,7 @@ public class Conjuracao {
 			Servos.levantar(mundo, pos, jogador);
 			return;
 		}
-		int vida = Math.round((e == Elemento.VAZIO ? 160 : 400) * duracao(a));
+		int vida = Math.round((e == Elemento.VAZIO || e == Elemento.FOGO ? 160 : 400) * duracao(a));
 		InvocacaoEntity inv = new InvocacaoEntity(mundo, pos, jogador, e, dano(a, e), vida);
 		mundo.spawnEntity(inv);
 		inv.aoSurgir(jogador.getHorizontalFacing());
