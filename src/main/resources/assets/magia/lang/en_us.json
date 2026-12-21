@@ -193,5 +193,6 @@
 	"tooltip.magia.grimorio_do_mestre.debug": "Debug item: already knows every spell",
 	"tooltip.magia.grimorio_do_mestre.piada": "Shows up out of nowhere, speaks in riddles and vanishes right when you need it.",
 	"tela.magia.grimorio.em_si": "Shift + click: on yourself",
-	"tela.magia.grimorio.em_volta": "Shift + click: around you"
+	"tela.magia.grimorio.em_volta": "Shift + click: around you",
+	"bancada.magia.titulo_previa": "Wand sheet"
 }

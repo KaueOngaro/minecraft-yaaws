@@ -27,14 +27,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tela do Altar Arcano: grimório à esquerda, reagentes no meio, tinta à direita,
- * botão Escrever e um painel ao lado com a prévia ou o livro de receitas.
+ * Tela do Altar Arcano no estilo de livro: grimório, reagentes e tinta na página esquerda;
+ * prévia do feitiço ou tabela de reagentes na página direita.
  */
 public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	private static final int LARGURA_PAINEL = 170;
-	private static final int ESPACO = 4;
-	private static final int CINZA = 0xFFC6C6C6, CINZA_ESCURO = 0xFF555555, BRANCO = 0xFFFFFFFF,
-			PRETO = 0xFF000000, FUNDO_SLOT = 0xFF8B8B8B, BORDA_SLOT = 0xFF373737;
+	private static final int ESPACO = 6;   // lombada do livro
 
 	private static final ItemStack ICONE_GRIMORIO = new ItemStack(ModItems.GRIMORIO);
 	private static final ItemStack ICONE_TINTA = new ItemStack(Items.LAPIS_LAZULI);
@@ -54,11 +52,9 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	protected void init() {
 		super.init();
 		x = (width - (backgroundWidth + ESPACO + LARGURA_PAINEL)) / 2;
-		botaoEscrever = addDrawableChild(ButtonWidget.builder(
-						Text.translatable("altar.magia.escrever"),
-						b -> client.interactionManager.clickButton(handler.syncId, AltarScreenHandler.BOTAO_ESCREVER))
-				.dimensions(x + 126, y + 34, 44, 18)
-				.build());
+		botaoEscrever = addDrawableChild(new EstiloLivro.BotaoDeCouro(x + 126, y + 34, 44, 18,
+				Text.translatable("altar.magia.escrever"),
+				b -> client.interactionManager.clickButton(handler.syncId, AltarScreenHandler.BOTAO_ESCREVER)));
 	}
 
 	@Override
@@ -95,9 +91,10 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 
 	@Override
 	protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
-		painel(ctx, x, y, backgroundWidth, backgroundHeight);
+		EstiloLivro.livro(ctx, x, y, backgroundWidth, ESPACO, LARGURA_PAINEL, backgroundHeight);
+		EstiloLivro.ornamento(ctx, x + 8, y + 17, backgroundWidth - 16);
 		for (Slot slot : handler.slots) {
-			caixaSlot(ctx, x + slot.x - 1, y + slot.y - 1);
+			EstiloLivro.slot(ctx, x + slot.x - 1, y + slot.y - 1, 18, slot.id == AltarScreenHandler.GRIMORIO);
 		}
 		fantasma(ctx, AltarScreenHandler.GRIMORIO, ICONE_GRIMORIO);
 		fantasma(ctx, AltarScreenHandler.TINTA, ICONE_TINTA);
@@ -108,32 +105,32 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		if (semReagentes) fantasma(ctx, AltarScreenHandler.INGREDIENTE_1, ICONE_REAGENTE);
 
 		// Setas: grimório → reagentes → tinta
-		setaDireita(ctx, x + 40, y + 43);
-		setaDireita(ctx, x + 92, y + 43);
+		EstiloLivro.setaDireita(ctx, x + 41, y + 43, 7);
+		EstiloLivro.setaDireita(ctx, x + 92, y + 43, 4);
 
 		desenharPainel(ctx);
 	}
 
 	private void desenharPainel(DrawContext ctx) {
 		int px = x + backgroundWidth + ESPACO, py = y, largura = LARGURA_PAINEL, altura = backgroundHeight;
-		ctx.fill(px, py, px + largura, py + altura, 0xF0100010);
-		ctx.fill(px + 1, py + 1, px + largura - 1, py + 2, 0xFF5000FF);
-		ctx.fill(px + 1, py + altura - 2, px + largura - 1, py + altura - 1, 0xFF28007F);
-		ctx.fill(px + 1, py + 1, px + 2, py + altura - 1, 0xFF5000FF);
-		ctx.fill(px + largura - 2, py + 1, px + largura - 1, py + altura - 1, 0xFF28007F);
-
-		int tx = px + 6, larguraTexto = largura - 12;
-		int[] ty = {py + 6};
-		int limite = py + altura - 6;
-		ctx.enableScissor(px + 2, py + 2, px + largura - 2, py + altura - 2);
+		int tx = px + 10, larguraTexto = largura - 20;
+		int[] ty = {py + 10};
+		int limite = py + altura - 8;
+		ctx.enableScissor(px + 4, py + 5, px + largura - 4, py + altura - 5);
 
 		Resultado r = handler.avaliar();
 		Feitico f = r.feitico();
 		if (f != null) {
 			escrever(ctx, Text.translatable("altar.magia.previa").formatted(Formatting.GOLD), tx, ty, larguraTexto);
 			ty[0] += 2;
-			escrever(ctx, f.nome(), tx, ty, larguraTexto);
-			escrever(ctx, f.combinacao().formatted(Formatting.GRAY), tx, ty, larguraTexto);
+			EstiloLivro.iconeFeitico(ctx, f, tx, ty[0], 22);
+			int topo = ty[0];
+			ty[0] += 2;
+			escrever(ctx, f.nome(), tx + 27, ty, larguraTexto - 27);
+			escrever(ctx, f.combinacao().formatted(Formatting.GRAY), tx + 27, ty, larguraTexto - 27);
+			ty[0] = Math.max(ty[0], topo + 25);
+			EstiloLivro.ornamento(ctx, tx, ty[0], larguraTexto);
+			ty[0] += 5;
 			if (!f.desvendado()) {
 				escrever(ctx, Text.translatable("altar.magia.nao_desvendado").formatted(Formatting.DARK_GRAY, Formatting.ITALIC), tx, ty, larguraTexto);
 			}
@@ -207,33 +204,9 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 
 	/** Escreve com quebra de linha; linhas acima de "minimoY" (roladas para cima) não aparecem. */
 	private void escrever(DrawContext ctx, Text texto, int tx, int[] ty, int largura, int minimoY) {
-		for (OrderedText linha : textRenderer.wrapLines(texto, largura)) {
-			if (ty[0] >= minimoY) ctx.drawText(textRenderer, linha, tx, ty[0], 0xFFAAAAAA, false);
+		for (OrderedText linha : textRenderer.wrapLines(EstiloLivro.tinta(texto), largura)) {
+			if (ty[0] >= minimoY) ctx.drawText(textRenderer, linha, tx, ty[0], EstiloLivro.TINTA, false);
 			ty[0] += 10;
-		}
-	}
-
-	// ---------- Desenho básico (mesmo estilo da bancada) ----------
-
-	private void painel(DrawContext ctx, int px, int py, int largura, int altura) {
-		ctx.fill(px, py, px + largura, py + altura, PRETO);
-		ctx.fill(px + 1, py + 1, px + largura - 1, py + altura - 1, CINZA);
-		ctx.fill(px + 1, py + 1, px + largura - 2, py + 3, BRANCO);
-		ctx.fill(px + 1, py + 1, px + 3, py + altura - 2, BRANCO);
-		ctx.fill(px + 3, py + altura - 3, px + largura - 1, py + altura - 1, CINZA_ESCURO);
-		ctx.fill(px + largura - 3, py + 3, px + largura - 1, py + altura - 1, CINZA_ESCURO);
-	}
-
-	private void caixaSlot(DrawContext ctx, int sx, int sy) {
-		ctx.fill(sx, sy, sx + 18, sy + 18, BRANCO);
-		ctx.fill(sx, sy, sx + 17, sy + 17, BORDA_SLOT);
-		ctx.fill(sx + 1, sy + 1, sx + 17, sy + 17, FUNDO_SLOT);
-	}
-
-	private void setaDireita(DrawContext ctx, int sx, int sy) {
-		ctx.fill(sx, sy - 1, sx + 7, sy + 2, CINZA_ESCURO);
-		for (int i = 0; i < 4; i++) {
-			ctx.fill(sx + 7 + i, sy - 3 + i, sx + 8 + i, sy + 4 - i, CINZA_ESCURO);
 		}
 	}
 
@@ -242,9 +215,12 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		if (slot.hasStack()) return;
 		int sx = x + slot.x, sy = y + slot.y;
 		ctx.drawItem(icone, sx, sy);
-		ctx.getMatrices().push();
-		ctx.getMatrices().translate(0, 0, 250);
-		ctx.fill(sx, sy, sx + 16, sy + 16, 0xB08B8B8B);
-		ctx.getMatrices().pop();
+		EstiloLivro.veu(ctx, sx, sy);
+	}
+
+	@Override
+	protected void drawForeground(DrawContext ctx, int mouseX, int mouseY) {
+		ctx.drawText(textRenderer, title, titleX, titleY, EstiloLivro.TINTA, false);
+		ctx.drawText(textRenderer, playerInventoryTitle, playerInventoryTitleX, playerInventoryTitleY, EstiloLivro.TINTA_CLARA, false);
 	}
 }

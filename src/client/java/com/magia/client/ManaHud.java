@@ -75,11 +75,16 @@ public class ManaHud {
 			Text feitico = grimorio.isEmpty() ? Text.translatable("hud.magia.sem_grimorio").formatted(Formatting.DARK_GRAY)
 					: GrimorioItem.dados(grimorio).atual().<Text>map(Feitico::nome)
 					.orElse(Text.translatable("hud.magia.grimorio_vazio").formatted(Formatting.DARK_GRAY));
-			ctx.getMatrices().push();
-			ctx.getMatrices().translate(x + LARGURA + 2, y - 2, 0);
-			ctx.getMatrices().scale(0.75f, 0.75f, 1f);
-			ctx.drawItem(grimorio.isEmpty() ? ICONE_GRIMORIO : grimorio, 0, -6);
-			ctx.getMatrices().pop();
+			Feitico ativo = grimorio.isEmpty() ? null : GrimorioItem.dados(grimorio).atual().orElse(null);
+			if (ativo != null) {
+				EstiloLivro.iconeFeitico(ctx, ativo, x + LARGURA + 2, y - 3, 13);
+			} else {
+				ctx.getMatrices().push();
+				ctx.getMatrices().translate(x + LARGURA + 2, y - 2, 0);
+				ctx.getMatrices().scale(0.75f, 0.75f, 1f);
+				ctx.drawItem(grimorio.isEmpty() ? ICONE_GRIMORIO : grimorio, 0, -6);
+				ctx.getMatrices().pop();
+			}
 			ctx.drawTextWithShadow(cliente.textRenderer, feitico, x + LARGURA + 16, y + 1, 0xFFFFFFFF);
 		}
 	}

@@ -18,7 +18,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -34,20 +33,7 @@ public class GrimorioScreen extends Screen {
 	private static final int L = 256, A = 200, LINHA = 22;
 	private static final int TINTA = 0xFF2A1A0A, TINTA_CLARA = 0xFF6E5A40, DOURADO = 0xFF9A6A10, OURO = 0xFFF2C14E;
 
-	/** Cor de cada elemento nos marcadores e no fundo dos ícones. */
-	private static final Map<Elemento, Integer> CORES = new EnumMap<>(Elemento.class);
-	static {
-		CORES.put(Elemento.FOGO, 0xB8401C);
-		CORES.put(Elemento.AGUA, 0x2A5FA8);
-		CORES.put(Elemento.AR, 0x8A9AA4);
-		CORES.put(Elemento.TERRA, 0x7A5A30);
-		CORES.put(Elemento.TROVAO, 0xC8A818);
-		CORES.put(Elemento.GELO, 0x5AB4D0);
-		CORES.put(Elemento.NATUREZA, 0x3A8A30);
-		CORES.put(Elemento.LUZ, 0xD8C880);
-		CORES.put(Elemento.NECROMANCIA, 0x5A2A6A);
-		CORES.put(Elemento.VAZIO, 0x2A1040);
-	}
+	private static final Map<Elemento, Integer> CORES = EstiloLivro.CORES;
 
 	private final KeyBinding tecla;
 	private Elemento elemento = Elemento.FOGO;
@@ -250,17 +236,8 @@ public class GrimorioScreen extends Screen {
 		return new int[]{x + 10, by + A - 32, x + 89, by + A - 16};
 	}
 
-	/** Ícone do feitiço: moldura escura, fundo na cor do elemento e o símbolo da manifestação por cima. */
 	private void iconeFeitico(DrawContext ctx, Feitico f, int x, int y, int tamanho) {
-		int cor = CORES.get(f.elemento());
-		ctx.fill(x, y, x + tamanho, y + tamanho, 0xFF1A0A04);
-		ctx.fillGradient(x + 1, y + 1, x + tamanho - 1, y + tamanho - 1,
-				0xFF000000 | misturar(cor, 0xFFFFFF, 0.15f), 0xFF000000 | misturar(cor, 0x000000, 0.45f));
-		int clara = misturar(cor, 0xFFFFFF, 0.7f);
-		ctx.setShaderColor(((clara >> 16) & 255) / 255f, ((clara >> 8) & 255) / 255f, (clara & 255) / 255f, 1f);
-		int margem = tamanho / 8;
-		icone(ctx, Magia.id("textures/gui/manifestacao/" + f.manifestacao().id + ".png"), x + margem, y + margem, tamanho - 2 * margem);
-		ctx.setShaderColor(1f, 1f, 1f, 1f);
+		EstiloLivro.iconeFeitico(ctx, f, x, y, tamanho);
 	}
 
 	private void icone(DrawContext ctx, Identifier textura, int x, int y, int tamanho) {
@@ -286,10 +263,7 @@ public class GrimorioScreen extends Screen {
 	}
 
 	private static int misturar(int a, int b, float t) {
-		int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
-		int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
-		int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
-		return (r << 16) | (g << 8) | bl;
+		return EstiloLivro.misturar(a, b, t);
 	}
 
 	// ---------- Cliques e teclas ----------
