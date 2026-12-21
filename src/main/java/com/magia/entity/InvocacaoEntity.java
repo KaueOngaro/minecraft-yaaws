@@ -176,17 +176,9 @@ public class InvocacaoEntity extends Entity {
 				enfeite(mundo, Blocks.LIGHT_BLUE_STAINED_GLASS.getDefaultState(), 0, 0.3, 0, 2.6f, 0.06f, 2.6f, true);
 				enfeite(mundo, Blocks.SEA_LANTERN.getDefaultState(), 0, 0.02, 0, 0.8f, 0.25f, 0.8f, true);
 			}
-			case TROVAO -> {  // Tempestade: para-raios no chão e uma nuvem escura no alto
+			case TROVAO -> {  // Tempestade: para-raios no chão (a nuvem é só de partículas)
 				enfeite(mundo, Blocks.CUT_COPPER.getDefaultState(), 0, 0, 0, 0.8f, 0.4f, 0.8f, false);
 				enfeite(mundo, Blocks.LIGHTNING_ROD.getDefaultState(), 0, 0.4, 0, 1.2f, 1.6f, 1.2f, true);
-				double[][] nuvem = {
-						{0, 0, 0, 3.6, 1.4, 3.6}, {2.2, 0.2, 0.3, 2.6, 1.1, 2.6}, {-2.1, 0.1, -0.4, 2.8, 1.2, 2.8},
-						{0.4, 0.3, 2.2, 2.6, 1.0, 2.4}, {-0.5, 0.2, -2.3, 2.6, 1.1, 2.6}, {1.4, 0.9, -1.1, 2.2, 1.0, 2.2},
-						{-1.3, 0.9, 1.2, 2.2, 1.0, 2.2}, {0, 1.2, 0, 2.4, 0.9, 2.4}};
-				for (double[] n : nuvem) {
-					enfeite(mundo, (n[1] > 0.5 ? Blocks.GRAY_WOOL : Blocks.LIGHT_GRAY_WOOL).getDefaultState(),
-							n[0], 9 + n[1], n[2], (float) n[3], (float) n[4], (float) n[5], false);
-				}
 			}
 			case GELO -> {   // Nevasca: chão de neve e espinhos de gelo em volta
 				enfeite(mundo, Blocks.SNOW_BLOCK.getDefaultState(), 0, 0.01, 0, 5f, 0.08f, 5f, false);
@@ -533,14 +525,10 @@ public class InvocacaoEntity extends Entity {
 				}
 				if (age % 4 == 0) world.addImportantParticle(ParticleTypes.GUST, x + (random.nextDouble() - 0.5) * 4, y + random.nextDouble() * 9, z + (random.nextDouble() - 0.5) * 4, 0, 0, 0);
 			}
-			case TROVAO -> {   // tempestade: chuva caindo da nuvem, fumaça escura e relâmpagos dentro dela
-				for (int i = 0; i < 6; i++) {
-					double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * 3.8;
-					world.addImportantParticle(ParticleTypes.FALLING_WATER, x + Math.cos(a) * r, y + 8.6, z + Math.sin(a) * r, 0, 0, 0);
-				}
-				if (age % 2 == 0) {
-					double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * 3.5;
-					world.addImportantParticle(ParticleTypes.LARGE_SMOKE, x + Math.cos(a) * r, y + 8.6, z + Math.sin(a) * r, 0, -0.02, 0);
+			case TROVAO -> {   // tempestade: nuvem de fumaça escura com relâmpagos dentro dela
+				for (int i = 0; i < 3; i++) {   // nuvem de fumaça escura
+					double a = random.nextDouble() * Math.PI * 2, r = random.nextDouble() * 4;
+					world.addImportantParticle(ParticleTypes.LARGE_SMOKE, x + Math.cos(a) * r, y + 8.8 + random.nextDouble() * 0.8, z + Math.sin(a) * r, 0, 0, 0);
 				}
 				for (int i = 0; i < 2; i++) {
 					world.addImportantParticle(ParticleTypes.ELECTRIC_SPARK, x + (random.nextDouble() - 0.5) * 6, y + 8.5 + random.nextDouble() * 2, z + (random.nextDouble() - 0.5) * 6, 0, 0, 0);
