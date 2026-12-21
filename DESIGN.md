@@ -177,7 +177,7 @@ Evocador invocações duram o dobro + vexes; Ender Dragon áreas deixam nuvem pe
 | **Ar** | Lâmina de Vento: muito rápida | Vendaval: empurra sem parar | Rajada: lança para cima | Leveza: levitação |
 | **Necromancia** | Seta de Ossos: atravessa 3, fraqueza | Dreno de Vida: cura você | Névoa Pútrida: veneno | Maldição: +50% de dano recebido |
 
-Custos: Projétil 15 · Raio 12/s · Área 35 · Marca 20 de mana. O núcleo (essência) só age nos projéteis.
+Custos: Projétil 15 · Raio 12/s · Área 35 · Marca 20 de mana. **Shift + clique** lança a Marca em você mesmo (ex.: Leveza para flutuar, Encharcar para apagar o fogo). O núcleo (essência) só age nos projéteis.
 8. **Expansão**: resto da matriz, Invocação e Pessoal
 9. **Progressão**: estruturas, afinidade, níveis de feitiço
 10. **Polimento**: partículas, sons, balanceamento

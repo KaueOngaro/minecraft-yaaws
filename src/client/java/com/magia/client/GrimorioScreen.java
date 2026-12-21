@@ -224,6 +224,9 @@ public class GrimorioScreen extends Screen {
 		} else {
 			pequeno(ctx, Text.translatable("tela.magia.grimorio.nao_desvendado"), x, y + 18, 0xFF8A3A20);
 		}
+		if (f.manifestacao() == com.magia.feitico.Manifestacao.MARCA) {
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.em_si"), x, y + 27, DOURADO);
+		}
 
 		// Botão "Preparar"
 		int[] b = botaoPreparar();

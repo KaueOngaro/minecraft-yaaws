@@ -107,7 +107,8 @@ public class VarinhaItem extends Item {
 
 		LivingEntity alvo = null;
 		if (m == Manifestacao.MARCA) {
-			alvo = Conjuracao.mirar(jogador, 24);
+			// Agachado (Shift): lança a marca em você mesmo
+			alvo = jogador.isSneaking() ? jogador : Conjuracao.mirar(jogador, 24);
 			if (alvo == null) return avisar(servidor, varinha, Text.translatable("mensagem.magia.sem_alvo"));
 		}
 

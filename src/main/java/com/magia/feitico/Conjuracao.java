@@ -159,7 +159,9 @@ public class Conjuracao {
 			case NECROMANCIA -> alvo.addStatusEffect(new StatusEffectInstance(ModEfeitos.MALDICAO, 10 * ticks, 0), jogador);
 			default -> { }
 		}
-		linha(mundo, jogador.getEyePos().add(0, -0.2, 0), alvo.getPos().add(0, alvo.getHeight() / 2, 0), particula(e), 0.4);
+		if (alvo != jogador) {
+			linha(mundo, jogador.getEyePos().add(0, -0.2, 0), alvo.getPos().add(0, alvo.getHeight() / 2, 0), particula(e), 0.4);
+		}
 		mundo.spawnParticles(particula(e), alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 25, 0.3, 0.4, 0.3, 0.05);
 		mundo.spawnParticles(ParticleTypes.ENCHANT, alvo.getX(), alvo.getBodyY(1.0), alvo.getZ(), 20, 0.3, 0.3, 0.3, 0.5);
 		som(mundo, jogador, SoundEvents.ENTITY_EVOKER_CAST_SPELL, 0.7f, 1.4f);

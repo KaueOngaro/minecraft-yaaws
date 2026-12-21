@@ -191,5 +191,6 @@
 	"tooltip.magia.grimorio.preparado": "Preparado: %s",
 	"item.magia.grimorio_do_mestre": "Grimório do Mestre dos Magos",
 	"tooltip.magia.grimorio_do_mestre.debug": "Item de debug: já sabe todos os feitiços",
-	"tooltip.magia.grimorio_do_mestre.piada": "Aparece do nada, fala por enigmas e some bem quando você mais precisa."
+	"tooltip.magia.grimorio_do_mestre.piada": "Aparece do nada, fala por enigmas e some bem quando você mais precisa.",
+	"tela.magia.grimorio.em_si": "Shift + clique: em você mesmo"
 }
