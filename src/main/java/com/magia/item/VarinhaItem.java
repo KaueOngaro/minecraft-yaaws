@@ -112,10 +112,25 @@ public class VarinhaItem extends Item {
 			if (alvo == null) return avisar(servidor, varinha, Text.translatable("mensagem.magia.sem_alvo"));
 		}
 
+		// Requisitos: itens gastos a cada conjuração (no criativo, de graça)
+		var requisito = feitico.requisito();
+		boolean pagaRequisito = requisito != null && !jogador.isCreative();
+		if (pagaRequisito && jogador.getInventory().count(requisito.item()) < requisito.quantidade()) {
+			return avisar(servidor, varinha, Text.translatable("mensagem.magia.falta_requisito",
+					requisito.quantidade(), requisito.item().getName()));
+		}
+		if (feitico.elemento() == com.magia.Elemento.NECROMANCIA && m == Manifestacao.INVOCACAO
+				&& com.magia.feitico.Servos.servosDe(mundo, jogador.getUuid()).size() + 2 > com.magia.feitico.Servos.MAXIMO) {
+			return avisar(servidor, varinha, Text.translatable("mensagem.magia.servos_demais", com.magia.feitico.Servos.MAXIMO));
+		}
+
 		boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
 		if (!Mana.gastar(servidor, gratis ? 0f : custo(feitico.custoMana(), a))) {
 			falhar(world, servidor);
 			return TypedActionResult.fail(varinha);
+		}
+		if (pagaRequisito) {
+			jogador.getInventory().remove(st -> st.isOf(requisito.item()), requisito.quantidade(), jogador.playerScreenHandler.getCraftingInput());
 		}
 		Conjuracao.somDeConjurar(mundo, jogador, feitico.elemento());
 		if (gratis) {

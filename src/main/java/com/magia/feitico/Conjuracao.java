@@ -343,6 +343,10 @@ public class Conjuracao {
 
 	public static void invocacao(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean aosPes) {
 		Vec3d pos = aosPes ? jogador.getPos() : pontoMirado(jogador, 16);
+		if (e == Elemento.NECROMANCIA) {   // Servos: ficam até morrer
+			Servos.levantar(mundo, pos, jogador);
+			return;
+		}
 		int vida = Math.round((e == Elemento.VAZIO ? 160 : 400) * duracao(a));
 		InvocacaoEntity inv = new InvocacaoEntity(mundo, pos, jogador, e, dano(a, e), vida);
 		mundo.spawnEntity(inv);

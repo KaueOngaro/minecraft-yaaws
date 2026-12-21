@@ -215,7 +215,7 @@
 	"feitico.magia.ar.pessoal": "Impulso",
 	"feitico.magia.ar.pessoal.desc": "Um dash na direção em que você olha, sem dano de queda.",
 	"feitico.magia.necromancia.invocacao": "Servos",
-	"feitico.magia.necromancia.invocacao.desc": "Levanta 2 esqueletos que lutam por você. Somem depois de um tempo.",
+	"feitico.magia.necromancia.invocacao.desc": "Levanta 2 esqueletos que lutam por você e te seguem até morrer.",
 	"feitico.magia.necromancia.pessoal": "Pacto de Sangue",
 	"feitico.magia.necromancia.pessoal.desc": "Seus golpes roubam parte do dano como vida.",
 	"feitico.magia.terra.projetil": "Rocha",
@@ -297,5 +297,12 @@
 	"effect.magia.vampirismo": "Pacto de Sangue",
 	"effect.magia.pele_de_pedra": "Pele de Pedra",
 	"tela.magia.grimorio.aos_pes": "Shift + clique: aos seus pés",
-	"entity.magia.invocacao": "Invocação"
+	"entity.magia.invocacao": "Invocação",
+	"tela.magia.grimorio.duracao": "Duração: %s s",
+	"tela.magia.grimorio.duracao_instantaneo": "Duração: instantâneo",
+	"tela.magia.grimorio.duracao_segurar": "Duração: enquanto segurar",
+	"tela.magia.grimorio.duracao_ate_morrer": "Duração: até morrer",
+	"tela.magia.grimorio.requisito": "Gasta: %s× %s",
+	"mensagem.magia.falta_requisito": "Você precisa de %s× %s",
+	"mensagem.magia.servos_demais": "Você já tem servos demais (máximo %s)"
 }

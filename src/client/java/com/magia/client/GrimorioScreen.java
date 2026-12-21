@@ -203,19 +203,30 @@ public class GrimorioScreen extends Screen {
 		y += 6;
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.elemento", f.elemento().nome().getString()), x, y, TINTA_CLARA);
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.manifestacao", f.manifestacao().nome().getString()), x, y + 9, TINTA_CLARA);
-		if (f.desvendado()) {
-			int custo = Math.round(f.custoMana());
-			pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
-					: "tela.magia.grimorio.mana", custo), x, y + 18, TINTA_CLARA);
-		} else {
-			pequeno(ctx, Text.translatable("tela.magia.grimorio.nao_desvendado"), x, y + 18, 0xFF8A3A20);
+		int custo = Math.round(f.custoMana());
+		pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
+				: "tela.magia.grimorio.mana", custo), x, y + 18, TINTA_CLARA);
+		// Duração
+		int dur = f.duracaoBase();
+		Text duracao = dur == Feitico.ATE_MORRER ? Text.translatable("tela.magia.grimorio.duracao_ate_morrer")
+				: f.manifestacao().continuo() ? Text.translatable("tela.magia.grimorio.duracao_segurar")
+				: dur == 0 ? Text.translatable("tela.magia.grimorio.duracao_instantaneo")
+				: Text.translatable("tela.magia.grimorio.duracao", dur);
+		pequeno(ctx, duracao, x, y + 27, TINTA_CLARA);
+		int linha = y + 36;
+		// Requisito (itens gastos a cada vez)
+		var requisito = f.requisito();
+		if (requisito != null) {
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.requisito", requisito.quantidade(),
+					requisito.item().getName()), x, linha, 0xFF8A3A20);
+			linha += 9;
 		}
 		if (f.manifestacao() == com.magia.feitico.Manifestacao.MARCA) {
-			pequeno(ctx, Text.translatable("tela.magia.grimorio.em_si"), x, y + 27, DOURADO);
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.em_si"), x, linha, DOURADO);
 		} else if (f.manifestacao() == com.magia.feitico.Manifestacao.AREA) {
-			pequeno(ctx, Text.translatable("tela.magia.grimorio.em_volta"), x, y + 27, DOURADO);
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.em_volta"), x, linha, DOURADO);
 		} else if (f.manifestacao() == com.magia.feitico.Manifestacao.INVOCACAO) {
-			pequeno(ctx, Text.translatable("tela.magia.grimorio.aos_pes"), x, y + 27, DOURADO);
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.aos_pes"), x, linha, DOURADO);
 		}
 
 		// Botão "Preparar"

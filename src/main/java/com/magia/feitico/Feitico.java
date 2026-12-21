@@ -45,6 +45,59 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao) {
 		return manifestacao.custo * (controle() ? 0.7f : 1f);
 	}
 
+	/** Duração permanente (até morrer), para os Servos. */
+	public static final int ATE_MORRER = -1;
+
+	/**
+	 * Quanto o efeito dura, em segundos, numa varinha comum (os atributos de duração da varinha mudam isso).
+	 * 0 = instantâneo; ATE_MORRER = fica até ser destruído.
+	 */
+	public int duracaoBase() {
+		return switch (manifestacao) {
+			case RAIO -> 0;   // dura enquanto segurar
+			case PROJETIL -> switch (elemento) {
+				case FOGO, NECROMANCIA, NATUREZA -> 5;
+				case GELO -> 4;
+				default -> 0;
+			};
+			case AREA -> switch (elemento) {
+				case FOGO, GELO, NATUREZA, LUZ -> 4;
+				case AGUA -> 2;
+				case TERRA -> 3;
+				case NECROMANCIA -> 6;
+				default -> 0;
+			};
+			case MARCA -> switch (elemento) {
+				case FOGO, NATUREZA -> 6;
+				case AGUA -> 8;
+				case AR, TROVAO, GELO -> 3;
+				case NECROMANCIA, LUZ -> 10;
+				case TERRA -> 4;
+				default -> 0;
+			};
+			case INVOCACAO -> switch (elemento) {
+				case NECROMANCIA -> ATE_MORRER;
+				case VAZIO -> 8;
+				default -> 20;
+			};
+			case PESSOAL -> switch (elemento) {
+				case FOGO, GELO -> 30;
+				case AGUA -> 60;
+				case NECROMANCIA, TERRA, TROVAO -> 20;
+				case NATUREZA -> 10;
+				default -> 0;
+			};
+		};
+	}
+
+	/** Item gasto do inventário a cada conjuração (null = nenhum). */
+	public com.magia.altar.ReceitasDoAltar.Ingrediente requisito() {
+		if (elemento == Elemento.NECROMANCIA && manifestacao == Manifestacao.INVOCACAO) {
+			return new com.magia.altar.ReceitasDoAltar.Ingrediente(net.minecraft.item.Items.BONE, 2);
+		}
+		return null;
+	}
+
 	/** Se o feitiço já foi programado. Hoje todos os 60 estão prontos. */
 	public boolean desvendado() {
 		return true;

@@ -215,7 +215,7 @@
 	"feitico.magia.ar.pessoal": "Dash",
 	"feitico.magia.ar.pessoal.desc": "Dash where you are looking, with no fall damage.",
 	"feitico.magia.necromancia.invocacao": "Servants",
-	"feitico.magia.necromancia.invocacao.desc": "Raises 2 skeletons that fight for you. They vanish after a while.",
+	"feitico.magia.necromancia.invocacao.desc": "Raises 2 skeletons that fight for you and follow you until they die.",
 	"feitico.magia.necromancia.pessoal": "Blood Pact",
 	"feitico.magia.necromancia.pessoal.desc": "Your hits steal part of the damage as health.",
 	"feitico.magia.terra.projetil": "Boulder",
@@ -297,5 +297,12 @@
 	"effect.magia.vampirismo": "Blood Pact",
 	"effect.magia.pele_de_pedra": "Stoneskin",
 	"tela.magia.grimorio.aos_pes": "Shift + click: at your feet",
-	"entity.magia.invocacao": "Summon"
+	"entity.magia.invocacao": "Summon",
+	"tela.magia.grimorio.duracao": "Duration: %s s",
+	"tela.magia.grimorio.duracao_instantaneo": "Duration: instant",
+	"tela.magia.grimorio.duracao_segurar": "Duration: while held",
+	"tela.magia.grimorio.duracao_ate_morrer": "Duration: until they die",
+	"tela.magia.grimorio.requisito": "Consumes: %s× %s",
+	"mensagem.magia.falta_requisito": "You need %s× %s",
+	"mensagem.magia.servos_demais": "You already have too many servants (max %s)"
 }

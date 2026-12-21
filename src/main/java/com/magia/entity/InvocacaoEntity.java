@@ -6,10 +6,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -17,12 +15,9 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
@@ -47,7 +42,7 @@ import java.util.UUID;
 /**
  * Tudo o que a manifestação Invocação cria no mundo. É um ponto invisível (só partículas)
  * que faz algo a cada instante, conforme o elemento, e some depois de um tempo:
- * Torre de Fogo, Fonte, Redemoinho, Servos, Muralha, Totem de Raios, Bonecos de Neve,
+ * Torre de Fogo, Fonte, Redemoinho, Muralha, Totem de Raios, Bonecos de Neve,
  * Vinhas, Lanterna Sagrada e Fenda.
  */
 public class InvocacaoEntity extends Entity {
@@ -57,7 +52,7 @@ public class InvocacaoEntity extends Entity {
 	private int vida = 400;
 	private float dano = 4f;
 	private UUID dono;
-	private final List<UUID> invocados = new ArrayList<>();   // servos e bonecos de neve
+	private final List<UUID> invocados = new ArrayList<>();   // bonecos de neve
 	private final List<Long> blocos = new ArrayList<>();      // pedras da muralha
 
 	public InvocacaoEntity(EntityType<? extends InvocacaoEntity> tipo, World world) {
@@ -93,21 +88,6 @@ public class InvocacaoEntity extends Entity {
 		if (!(getWorld() instanceof ServerWorld mundo)) return;
 		LivingEntity d = dono();
 		switch (elemento()) {
-			case NECROMANCIA -> {
-				for (int i = 0; i < 2; i++) {
-					var esqueleto = EntityType.SKELETON.create(mundo);
-					if (esqueleto == null) continue;
-					esqueleto.refreshPositionAndAngles(getX() + (i == 0 ? 1 : -1), getY(), getZ(), getYaw(), 0);
-					esqueleto.initialize(mundo, mundo.getLocalDifficulty(getBlockPos()), SpawnReason.MOB_SUMMONED, null);
-					esqueleto.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));   // não queima no sol
-					for (EquipmentSlot s : EquipmentSlot.values()) esqueleto.setEquipmentDropChance(s, 0f);
-					esqueleto.addCommandTag(ModEfeitos.TAG_SERVO);
-					esqueleto.setPersistent();
-					mundo.spawnEntity(esqueleto);
-					mundo.spawnParticles(ParticleTypes.SOUL, esqueleto.getX(), esqueleto.getY() + 1, esqueleto.getZ(), 15, 0.3, 0.5, 0.3, 0.02);
-					invocados.add(esqueleto.getUuid());
-				}
-			}
 			case GELO -> {
 				for (int i = 0; i < 2; i++) {
 					SnowGolemEntity boneco = EntityType.SNOW_GOLEM.create(mundo);
@@ -180,9 +160,6 @@ public class InvocacaoEntity extends Entity {
 					e.fallDistance = 0;
 				}
 			}
-			case NECROMANCIA -> {
-				if (age % 5 == 0) comandarServos(mundo, d);
-			}
 			case TROVAO -> {   // Totem de Raios: um raio a cada 2 segundos
 				if (age % 40 == 0) {
 					inimigoMaisPerto(10, d).ifPresent(alvo -> {
@@ -241,25 +218,6 @@ public class InvocacaoEntity extends Entity {
 			mundo.spawnEntity(bola);
 			mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.5f, 1.4f);
 		});
-	}
-
-	/** Esqueletos invocados: atacam monstros por perto e seguem o dono. */
-	private void comandarServos(ServerWorld mundo, LivingEntity d) {
-		for (UUID id : invocados) {
-			if (!(mundo.getEntity(id) instanceof MobEntity servo) || !servo.isAlive()) continue;
-			LivingEntity alvo = servo.getTarget();
-			boolean alvoRuim = alvo == null || !alvo.isAlive() || alvo instanceof PlayerEntity
-					|| alvo.getCommandTags().contains(ModEfeitos.TAG_SERVO);
-			if (alvoRuim) {
-				LivingEntity novo = mundo.getEntitiesByClass(LivingEntity.class, servo.getBoundingBox().expand(16),
-								e -> e instanceof Monster && e.isAlive() && !e.getCommandTags().contains(ModEfeitos.TAG_SERVO))
-						.stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(servo))).orElse(null);
-				servo.setTarget(novo);
-				if (novo == null && d != null && servo.squaredDistanceTo(d) > 36) {
-					servo.getNavigation().startMovingTo(d, 1.1);
-				}
-			}
-		}
 	}
 
 	private List<LivingEntity> vivosPerto(double raio, LivingEntity ignorar) {
