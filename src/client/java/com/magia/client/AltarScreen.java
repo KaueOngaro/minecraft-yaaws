@@ -34,14 +34,11 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	private static final int LARGURA_PAINEL = 170;
 	private static final int ESPACO = 6;   // lombada do livro
 
-	private static final ItemStack ICONE_GRIMORIO = new ItemStack(ModItems.GRIMORIO);
-	private static final ItemStack ICONE_TINTA = new ItemStack(Items.LAPIS_LAZULI);
-	private static final ItemStack ICONE_REAGENTE = new ItemStack(Items.BLAZE_ROD);
 
 	private ButtonWidget botaoEscrever;
 	private final PaginaRolavel pagina = new PaginaRolavel();
 	/** Centro do círculo ritual (as posições dos espaços estão no AltarScreenHandler). */
-	private static final int CENTRO_X = 78, CENTRO_Y = 45;
+	private static final int CENTRO_X = 78, CENTRO_Y = 45, MODIFICADOR_X = 70, MODIFICADOR_Y = 14;
 
 	public AltarScreen(AltarScreenHandler handler, PlayerInventory inventario, Text titulo) {
 		super(handler, inventario, titulo);
@@ -73,14 +70,31 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 
 	@Override
 	protected void drawMouseoverTooltip(DrawContext ctx, int mouseX, int mouseY) {
+		// Espaço vazio: diz o que vai nele (sem ícone, como um círculo ritual de verdade)
 		if (focusedSlot != null && !focusedSlot.hasStack() && focusedSlot.id <= AltarScreenHandler.TINTA) {
-			String chave = focusedSlot.id == AltarScreenHandler.GRIMORIO ? "grimorio"
-					: focusedSlot.id == AltarScreenHandler.TINTA ? "tinta" : "reagente";
-			ctx.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(
-					Text.translatable("altar.magia.espaco." + chave), 160), mouseX, mouseY);
+			String chave = switch (focusedSlot.id) {
+				case AltarScreenHandler.GRIMORIO -> "grimorio";
+				case AltarScreenHandler.ELEMENTO -> "elemento";
+				case AltarScreenHandler.MANIFESTACAO -> "manifestacao";
+				default -> "tinta";
+			};
+			dica(ctx, chave, mouseX, mouseY);
+			return;
+		}
+		// Ponto do Modificador (trancado)
+		int mx = x + MODIFICADOR_X, my = y + MODIFICADOR_Y;
+		if (mouseX >= mx - 1 && mouseX < mx + 17 && mouseY >= my - 1 && mouseY < my + 17) {
+			dica(ctx, "modificador", mouseX, mouseY);
 			return;
 		}
 		super.drawMouseoverTooltip(ctx, mouseX, mouseY);
+	}
+
+	private void dica(DrawContext ctx, String chave, int mouseX, int mouseY) {
+		List<OrderedText> linhas = new java.util.ArrayList<>();
+		linhas.add(Text.translatable("altar.magia.espaco." + chave).formatted(Formatting.GOLD).asOrderedText());
+		linhas.addAll(textRenderer.wrapLines(Text.translatable("altar.magia.espaco." + chave + ".dica").formatted(Formatting.GRAY), 170));
+		ctx.drawOrderedTooltip(textRenderer, linhas, mouseX, mouseY);
 	}
 
 	@Override
@@ -113,13 +127,7 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		for (Slot slot : handler.slots) {
 			EstiloLivro.slot(ctx, x + slot.x - 1, y + slot.y - 1, 18, slot.id == AltarScreenHandler.GRIMORIO);
 		}
-		fantasma(ctx, AltarScreenHandler.GRIMORIO, ICONE_GRIMORIO);
-		fantasma(ctx, AltarScreenHandler.TINTA, ICONE_TINTA);
-		boolean semReagentes = true;
-		for (int i = AltarScreenHandler.INGREDIENTE_1; i <= AltarScreenHandler.INGREDIENTE_4; i++) {
-			if (handler.getSlot(i).hasStack()) semReagentes = false;
-		}
-		if (semReagentes) fantasma(ctx, AltarScreenHandler.INGREDIENTE_1, ICONE_REAGENTE);
+		modificadorTrancado(ctx);
 
 		desenharPainel(ctx);
 	}
@@ -165,6 +173,20 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		ctx.drawText(textRenderer, tinteiro, x + 141 - textRenderer.getWidth(tinteiro) / 2, y + 46, EstiloLivro.TINTA_CLARA, false);
 	}
 
+	/** O ponto de cima do círculo: o Modificador, ainda trancado. */
+	private void modificadorTrancado(DrawContext ctx) {
+		int sx = x + MODIFICADOR_X - 1, sy = y + MODIFICADOR_Y - 1;
+		EstiloLivro.slot(ctx, sx, sy, 18, false);
+		ctx.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0x60ECDCB0);   // apagado
+		// Cadeado a tinta
+		int cx = sx + 9, cy = sy + 9, cor = 0xB06E5A40;
+		ctx.fill(cx - 3, cy - 5, cx + 3, cy - 4, cor);
+		ctx.fill(cx - 3, cy - 5, cx - 2, cy - 1, cor);
+		ctx.fill(cx + 2, cy - 5, cx + 3, cy - 1, cor);
+		ctx.fill(cx - 4, cy - 1, cx + 4, cy + 5, cor);
+		ctx.fill(cx - 1, cy + 1, cx + 1, cy + 3, 0xFFECDCB0);
+	}
+
 	private static void anel(DrawContext ctx, int cx, int cy, int raio, int cor) {
 		int passos = raio * 7;
 		for (int i = 0; i < passos; i++) {
@@ -200,8 +222,8 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			}
 			ty[0] += 4;
 			escrever(ctx, Text.translatable("altar.magia.custo").formatted(Formatting.GRAY), tx, ty, larguraTexto);
-			for (Map.Entry<net.minecraft.item.Item, Integer> e : r.necessario().entrySet()) {
-				escrever(ctx, Text.literal(" • " + e.getValue() + "× ").append(e.getKey().getName()).formatted(Formatting.WHITE), tx, ty, larguraTexto);
+			for (Ingrediente ing : List.of(r.reagenteDoElemento(), r.reagenteDaManifestacao())) {
+				escrever(ctx, Text.literal(" • " + ing.quantidade() + "× ").append(ing.item().getName()).formatted(Formatting.WHITE), tx, ty, larguraTexto);
 			}
 			escrever(ctx, Text.literal(" • " + ReceitasDoAltar.TINTA_POR_FEITICO + "× ").append(ReceitasDoAltar.TINTA.getName()).formatted(Formatting.BLUE), tx, ty, larguraTexto);
 			ty[0] += 4;
@@ -233,13 +255,13 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			escrever(ctx, Text.translatable("altar.magia.receitas.dica").formatted(Formatting.DARK_GRAY), tx, ty, larguraTexto);
 			ty[0] += 3;
 			escrever(ctx, Text.translatable("altar.magia.elementos").formatted(Formatting.YELLOW), tx, ty, larguraTexto);
-			for (Map.Entry<Elemento, List<Ingrediente>> e : ReceitasDoAltar.ELEMENTOS.entrySet()) {
+			for (Map.Entry<Elemento, Ingrediente> e : ReceitasDoAltar.ELEMENTOS.entrySet()) {
 				escrever(ctx, Text.literal("").append(e.getKey().nome()).append(Text.literal(": ").formatted(Formatting.GRAY))
 						.append(listar(e.getValue())), tx, ty, larguraTexto);
 			}
 			ty[0] += 3;
 			escrever(ctx, Text.translatable("altar.magia.manifestacoes").formatted(Formatting.YELLOW), tx, ty, larguraTexto);
-			for (Map.Entry<Manifestacao, List<Ingrediente>> e : ReceitasDoAltar.MANIFESTACOES.entrySet()) {
+			for (Map.Entry<Manifestacao, Ingrediente> e : ReceitasDoAltar.MANIFESTACOES.entrySet()) {
 				escrever(ctx, Text.literal("").append(e.getKey().nome().formatted(Formatting.WHITE)).append(Text.literal(": ").formatted(Formatting.GRAY))
 						.append(listar(e.getValue())), tx, ty, larguraTexto);
 			}
@@ -249,14 +271,9 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 		return ty[0] - topo;
 	}
 
-	private static MutableText listar(List<Ingrediente> ingredientes) {
-		MutableText t = Text.empty();
-		for (int i = 0; i < ingredientes.size(); i++) {
-			if (i > 0) t.append(Text.literal(" + ").formatted(Formatting.GRAY));
-			Ingrediente ing = ingredientes.get(i);
-			t.append(Text.literal(ing.quantidade() + "× ").formatted(Formatting.GRAY)).append(ing.item().getName().copy().formatted(Formatting.GRAY));
-		}
-		return t;
+	private static MutableText listar(Ingrediente ing) {
+		return Text.literal(ing.quantidade() + "× ").formatted(Formatting.GRAY)
+				.append(ing.item().getName().copy().formatted(Formatting.GRAY));
 	}
 
 	/** Escreve com quebra de linha, em tinta. */
@@ -265,14 +282,6 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			ctx.drawText(textRenderer, linha, tx, ty[0], EstiloLivro.TINTA, false);
 			ty[0] += 10;
 		}
-	}
-
-	private void fantasma(DrawContext ctx, int indice, ItemStack icone) {
-		Slot slot = handler.getSlot(indice);
-		if (slot.hasStack()) return;
-		int sx = x + slot.x, sy = y + slot.y;
-		ctx.drawItem(icone, sx, sy);
-		EstiloLivro.veu(ctx, sx, sy);
 	}
 
 	@Override

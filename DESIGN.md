@@ -27,12 +27,15 @@ Princípio: *fácil de começar, difícil de dominar*.
   Nada fabricado, para parecer um ritual com reagentes e não um "ralo de itens"
 - O altar mostra uma prévia do feitiço, o custo e o que falta; sem nada colocado, mostra a tabela de reagentes
 
-| Elemento | Reagentes | Manifestação | Reagentes |
+Círculo ritual: grimório no centro, **Elemento** à esquerda, **Manifestação** à direita,
+**Modificador** em cima (trancado, para depois) e tinteiro ao lado. Um tipo de reagente por espaço.
+
+| Elemento | Reagente | Manifestação | Reagente |
 |---|---|---|---|
 | Fogo | 2 varas de blaze | Projétil | 6 pederneiras |
 | Água | 4 cristais de prismarinho | Raio | 4 barras de cobre |
-| Ar | 8 penas + 1 vara de breeze | Área | 6 pólvoras |
-| Necromancia | 8 ossos + 4 areias das almas | Marca | 3 olhos de aranha |
+| Ar | 2 varas de breeze | Área | 6 pólvoras |
+| Necromancia | 8 ossos | Marca | 3 olhos de aranha |
 
 Tinta: 3 lápis-lazúli por feitiço. Só materiais, sem custo de XP.
 
