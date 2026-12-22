@@ -13,6 +13,7 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 - **Varinhas montáveis**: 11 madeiras, 9 gemas e um núcleo de essência de mob, que mudam o poder da varinha
 - **Roupas de mago**: túnica, calça e botas de cada elemento, que reduzem o custo de mana
 - **Itens de cabeça**: um por elemento, cada um com poderes especiais
+- **Servo costurado**: monte um servo com partes de mobs; cada parte muda os status e o comportamento
 - **Sem dependências**: só precisa do Fabric Loader e da Fabric API
 
 ## Como instalar
@@ -155,6 +156,37 @@ Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 Lapis L
 | Split | 2 Quartz | Três projéteis, áreas ou alvos, ou duas invocações |
 | Ricochet | 4 Slimeballs | O projétil quica em até 2 alvos; o raio salta para mais 1 |
 | Quicken | 1 Phantom Membrane | Recarga pela metade e projéteis mais rápidos |
+
+## Stitched Servant (servo costurado)
+
+Monte seu próprio servo com partes de mobs na **Stitching Table** e dê vida a ele com qualquer feitiço de **Necromancy** (projétil, raio, área ou marca acertando o corpo). Cada jogador pode ter até **3** de pé.
+
+**Stitching Table**:
+
+| | | |
+|:-:|:-:|:-:|
+| String | Bone | String |
+| Planks (any) | Planks (any) | Planks (any) |
+| Planks (any) | · | Planks (any) |
+
+Na mesa, coloque um material em cada encaixe (**cabeça, tronco, braços e pernas**) e **4 String**, e clique em **Costurar**. O corpo fica deitado em cima da mesa esperando o feitiço.
+
+- **Clique direito** no servo (mão vazia): ficar / seguir
+- **Shift + clique direito** (mão vazia): descostura o servo e devolve parte dos materiais
+- **Rotten Flesh** na mão: cura o servo
+- Bater num corpo ainda deitado desmancha ele
+
+A **cabeça** decide o comportamento, o **tronco** a vida e a defesa, os **braços** o ataque e as **pernas** o movimento:
+
+| Material (por encaixe) | Cabeça | Tronco | Braços | Pernas |
+|---|---|---|---|---|
+| **8× Rotten Flesh** | Faminto: se cura a cada golpe | 15 ❤, regenera devagar | 5 de dano, dá fome | Lento |
+| **8× Bone** | Arqueiro: atira flechas de longe | 11 ❤, armadura alta | 4 de dano, bate duas vezes mais rápido | Rápido |
+| **4× Spider Eye** | Caçador: enxerga longe e faz o alvo brilhar | 13 ❤, imune a veneno | 4 de dano, envenena | Sobe paredes |
+| **6× Gunpowder** | Explode ao morrer (sem quebrar blocos) | 10 ❤, imune a explosões | 6 de dano, o golpe explode em volta | Dá saltos até o alvo |
+| **6× Iron Ingot** | Protetor: puxa para si os monstros que miram em você | 25 ❤, armadura muito alta, não é empurrado | 10 de dano, joga o alvo para cima | Muito lento, quase não é empurrado |
+| **3× Blaze Rod** | Atira bolas de fogo | 14 ❤, imune a fogo e lava | 6 de dano, põe fogo | Cai devagar, sem dano de queda |
+| **3× Ender Pearl** | Teleporta até o alvo quando ele está longe | 15 ❤, desvia de flechas teleportando | 7 de dano, teleporta o alvo para longe | O mais rápido |
 
 ## Os 60 feitiços
 

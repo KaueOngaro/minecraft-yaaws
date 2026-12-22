@@ -1,0 +1,20 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "magia:block/mesa_de_costura",
+			"y": 0
+		},
+		"facing=east": {
+			"model": "magia:block/mesa_de_costura",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "magia:block/mesa_de_costura",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "magia:block/mesa_de_costura",
+			"y": 270
+		}
+	}
+}

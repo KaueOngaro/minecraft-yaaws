@@ -48,7 +48,17 @@ public class ModEntities {
 					.trackingTickInterval(20)
 					.build("invocacao"));
 
+	public static final EntityType<com.magia.servo.ServoCosturadoEntity> SERVO_COSTURADO = Registry.register(
+			Registries.ENTITY_TYPE,
+			Magia.id("servo_costurado"),
+			EntityType.Builder.<com.magia.servo.ServoCosturadoEntity>create(com.magia.servo.ServoCosturadoEntity::new, SpawnGroup.MISC)
+					.dimensions(0.6f, 1.95f)
+					.eyeHeight(1.74f)
+					.maxTrackingRange(10)
+					.build("servo_costurado"));
+
 	public static void registrar() {
-		// Só carregar esta classe já registra as entidades acima
+		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(
+				SERVO_COSTURADO, com.magia.servo.ServoCosturadoEntity.atributos());
 	}
 }

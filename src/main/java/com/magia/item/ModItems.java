@@ -84,6 +84,7 @@ public class ModItems {
 						itens.add(ModBlocks.BANCADA);
 						itens.add(ModBlocks.ALTAR);
 						itens.add(ModBlocks.MESA_DE_RUNAS);
+						itens.add(ModBlocks.MESA_DE_COSTURA);
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);
 						CABECAS.values().forEach(itens::add);

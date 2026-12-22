@@ -24,6 +24,10 @@ public class ModTelas {
 			Registries.SCREEN_HANDLER, Magia.id("mesa_de_runas"),
 			new ScreenHandlerType<>(MesaDeRunasScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
 
+	public static final ScreenHandlerType<com.magia.servo.MesaDeCosturaScreenHandler> MESA_DE_COSTURA = Registry.register(
+			Registries.SCREEN_HANDLER, Magia.id("mesa_de_costura"),
+			new ScreenHandlerType<>(com.magia.servo.MesaDeCosturaScreenHandler::new, FeatureFlags.VANILLA_FEATURES));
+
 	public static void registrar() {
 		// Só carregar esta classe já registra as telas acima
 	}

@@ -1,4 +1,7 @@
 {
 	"replace": false,
-	"values": [ "magia:bancada_do_artifice" ]
+	"values": [
+		"magia:bancada_do_artifice",
+		"magia:mesa_de_costura"
+	]
 }

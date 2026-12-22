@@ -1,0 +1,83 @@
+package com.magia.client;
+
+import com.magia.Magia;
+import com.magia.servo.Material;
+import com.magia.servo.Material.Encaixe;
+import com.magia.servo.ServoCosturadoEntity;
+import net.minecraft.client.model.Dilation;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.LivingEntityRenderer;
+import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRendererContext;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
+
+/**
+ * Desenha o Servo Costurado: cada parte do corpo com a textura do seu material.
+ * O modelo é desenhado uma vez por encaixe, mostrando só as peças daquele encaixe.
+ * Dormente, ele fica deitado de costas em cima da mesa.
+ */
+public class ServoCosturadoRenderer extends MobEntityRenderer<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> {
+	public static final EntityModelLayer CAMADA = new EntityModelLayer(Magia.id("servo_costurado"), "main");
+	private static final Identifier VAZIO = Magia.id("textures/entity/servo/vazio.png");
+
+	public static TexturedModelData molde() {
+		return TexturedModelData.of(BipedEntityModel.getModelData(Dilation.NONE, 0f), 64, 32);
+	}
+
+	public ServoCosturadoRenderer(EntityRendererFactory.Context contexto) {
+		super(contexto, new BipedEntityModel<>(contexto.getPart(CAMADA)), 0.5f);
+		addFeature(new Partes(this));
+	}
+
+	@Override
+	public Identifier getTexture(ServoCosturadoEntity servo) {
+		return VAZIO;   // o corpo de verdade é desenhado pelas Partes
+	}
+
+	public static Identifier textura(Material m) {
+		return Magia.id("textures/entity/servo/" + m.id + ".png");
+	}
+
+	@Override
+	protected void setupTransforms(ServoCosturadoEntity servo, MatrixStack matrizes, float animacao, float giroDoCorpo, float tickDelta, float escala) {
+		super.setupTransforms(servo, matrizes, animacao, giroDoCorpo, tickDelta, escala);
+		if (servo.isDormente()) {
+			// deitado de costas, centralizado em cima da mesa
+			matrizes.translate(0, 0.2, -0.95);
+			matrizes.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
+		}
+	}
+
+	private static class Partes extends FeatureRenderer<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> {
+		Partes(FeatureRendererContext<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> contexto) {
+			super(contexto);
+		}
+
+		@Override
+		public void render(MatrixStack matrizes, VertexConsumerProvider consumidores, int luz, ServoCosturadoEntity servo,
+				float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+			BipedEntityModel<ServoCosturadoEntity> m = getContextModel();
+			int overlay = LivingEntityRenderer.getOverlay(servo, 0);
+			for (Encaixe e : Encaixe.values()) {
+				ModelPart[] pecas = switch (e) {
+					case CABECA -> new ModelPart[]{m.head, m.hat};
+					case TRONCO -> new ModelPart[]{m.body};
+					case BRACOS -> new ModelPart[]{m.rightArm, m.leftArm};
+					case PERNAS -> new ModelPart[]{m.rightLeg, m.leftLeg};
+				};
+				var consumidor = consumidores.getBuffer(RenderLayer.getEntityCutoutNoCull(textura(servo.parte(e))));
+				for (ModelPart p : pecas) p.render(matrizes, consumidor, luz, overlay == 0 ? OverlayTexture.DEFAULT_UV : overlay);
+			}
+		}
+	}
+}

@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SBS",
+		"PPP",
+		"P P"
+	],
+	"key": {
+		"S": {
+			"item": "minecraft:string"
+		},
+		"B": {
+			"item": "minecraft:bone"
+		},
+		"P": {
+			"tag": "minecraft:planks"
+		}
+	},
+	"result": {
+		"id": "magia:mesa_de_costura",
+		"count": 1
+	}
+}

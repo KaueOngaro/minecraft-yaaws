@@ -24,6 +24,9 @@ public class ModBlocks {
 	public static final Block MESA_DE_RUNAS = registrar("mesa_de_runas",
 			new MesaDeRunasBlock(AbstractBlock.Settings.copy(Blocks.DEEPSLATE_BRICKS).luminance(estado -> 5).nonOpaque()));
 
+	public static final Block MESA_DE_COSTURA = registrar("mesa_de_costura",
+			new com.magia.servo.MesaDeCosturaBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
+
 	private static Block registrar(String nome, Block bloco) {
 		Registry.register(Registries.ITEM, Magia.id(nome), new BlockItem(bloco, new Item.Settings()));
 		return Registry.register(Registries.BLOCK, Magia.id(nome), bloco);
