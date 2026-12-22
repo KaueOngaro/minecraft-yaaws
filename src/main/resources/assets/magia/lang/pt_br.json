@@ -511,7 +511,7 @@
 	"feitico.magia.arcano.area": "Luz",
 	"feitico.magia.arcano.projetil": "Rajada de Mana",
 	"feitico.magia.arcano.pessoal": "Refrescância",
-	"feitico.magia.arcano.area.desc": "Acende uma luz fraca onde você mira (Shift: onde você está). Some depois de um minuto.",
+	"feitico.magia.arcano.area.desc": "Acende uma luz fraca onde você mira (Shift: onde você está). Apaga depois de um minuto ou se você se afastar.",
 	"feitico.magia.arcano.projetil.desc": "Um projétil de mana pura, com o dano de uma espada de pedra.",
 	"feitico.magia.arcano.pessoal.desc": "Apaga o fogo e tira o veneno de você, mas gasta toda a sua mana e te deixa tonto.",
 	"tela.magia.grimorio.mana_toda": "Mana: toda",

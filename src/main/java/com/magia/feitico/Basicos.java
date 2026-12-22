@@ -37,8 +37,10 @@ public final class Basicos {
 	public static final int BRILHO = 8;
 	/** Quanto a luz dura numa varinha comum, em segundos. */
 	public static final int DURACAO_LUZ = 60;
+	/** Se quem acendeu se afastar mais que isso (em blocos), a luz apaga. */
+	public static final double DISTANCIA_LUZ = 16;
 
-	private record Luz(RegistryKey<World> mundo, BlockPos pos, long fim) {
+	private record Luz(RegistryKey<World> mundo, BlockPos pos, long fim, java.util.UUID dono) {
 	}
 
 	private static final List<Luz> LUZES = new ArrayList<>();
@@ -51,7 +53,9 @@ public final class Basicos {
 			if (mundo.getTime() % 10 != 0 || LUZES.isEmpty()) return;
 			LUZES.removeIf(l -> {
 				if (l.mundo() != mundo.getRegistryKey()) return false;
-				boolean acabou = mundo.getTime() >= l.fim();
+				PlayerEntity dono = mundo.getPlayerByUuid(l.dono());
+				boolean acabou = mundo.getTime() >= l.fim() || dono == null
+						|| dono.squaredDistanceTo(Vec3d.ofCenter(l.pos())) > DISTANCIA_LUZ * DISTANCIA_LUZ;
 				if (acabou || !mundo.getBlockState(l.pos()).isOf(Blocks.LIGHT)) {
 					if (mundo.getBlockState(l.pos()).isOf(Blocks.LIGHT)) mundo.removeBlock(l.pos(), false);
 					return true;
@@ -62,6 +66,14 @@ public final class Basicos {
 				}
 				return false;
 			});
+		});
+		// Ao fechar o jogo, apaga todas (assim nenhuma luz fica para sempre no mundo)
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPING.register(servidor -> {
+			for (Luz l : LUZES) {
+				ServerWorld mundo = servidor.getWorld(l.mundo());
+				if (mundo != null && mundo.getBlockState(l.pos()).isOf(Blocks.LIGHT)) mundo.removeBlock(l.pos(), false);
+			}
+			LUZES.clear();
 		});
 	}
 
@@ -97,7 +109,7 @@ public final class Basicos {
 		}
 		mundo.setBlockState(pos, Blocks.LIGHT.getDefaultState().with(LightBlock.LEVEL_15, BRILHO));
 		long ticks = Math.round(20 * DURACAO_LUZ * Conjuracao.duracao(a));
-		LUZES.add(new Luz(mundo.getRegistryKey(), pos.toImmutable(), mundo.getTime() + ticks));
+		LUZES.add(new Luz(mundo.getRegistryKey(), pos.toImmutable(), mundo.getTime() + ticks, jogador.getUuid()));
 		mundo.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 12, 0.2, 0.2, 0.2, 0.03);
 		mundo.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.8f);
 	}

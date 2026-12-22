@@ -511,7 +511,7 @@
 	"feitico.magia.arcano.area": "Light",
 	"feitico.magia.arcano.projetil": "Mana Blast",
 	"feitico.magia.arcano.pessoal": "Refreshness",
-	"feitico.magia.arcano.area.desc": "Lights a faint light where you aim (Shift: where you stand). Fades after a minute.",
+	"feitico.magia.arcano.area.desc": "Lights a faint light where you aim (Shift: where you stand). Goes out after a minute or if you walk away.",
 	"feitico.magia.arcano.projetil.desc": "A bolt of pure mana that hits like a stone sword.",
 	"feitico.magia.arcano.pessoal.desc": "Puts out fire and cures poison, but drains all your mana and leaves you dizzy.",
 	"tela.magia.grimorio.mana_toda": "Mana: all",
