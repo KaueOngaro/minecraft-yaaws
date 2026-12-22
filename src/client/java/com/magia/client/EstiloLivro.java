@@ -213,24 +213,6 @@ public class EstiloLivro {
 		ctx.setShaderColor(((clara >> 16) & 255) / 255f, ((clara >> 8) & 255) / 255f, (clara & 255) / 255f, 1f);
 		ctx.drawTexture(glifo, x + margem, y + margem, g, g, 0, 0, 16, 16, 16, 16);
 		ctx.setShaderColor(1f, 1f, 1f, 1f);
-		// Modificadores ligados: um losango colorido para cada, na borda de cima, da direita para a esquerda
-		int r = Math.max(1, tamanho / 9);
-		int cx = x + tamanho - r - 2, cy = y + r + 2;
-		for (com.magia.feitico.Modificador mod : f.ativos()) {
-			losango(ctx, cx, cy, r, 0xFF000000 | mod.cor);
-			cx -= 2 * r + 3;
-		}
-	}
-
-	private static void losango(DrawContext ctx, int cx, int cy, int r, int cor) {
-		for (int dy = -r - 1; dy <= r + 1; dy++) {   // contorno escuro
-			int w = r + 1 - Math.abs(dy);
-			ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, 0xFF1A0A04);
-		}
-		for (int dy = -r; dy <= r; dy++) {
-			int w = r - Math.abs(dy);
-			ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, cor);
-		}
 	}
 
 	/** Ícone de um modificador: moldura na cor dele e o símbolo claro por cima. */

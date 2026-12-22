@@ -259,26 +259,32 @@ public class GrimorioScreen extends Screen {
 			linha += 9;
 		}
 
-		// Modificadores escritos no altar: um ícone para cada; clique liga/desliga
+		// Modificadores escritos no altar: uma bandeja logo acima do botão, um encaixe para cada
+		// (clique liga/desliga; aceso com moldura dourada = ligado, apagado = desligado)
 		modificadorApontado = null;
 		iconesModificadores.clear();
 		if (!f.modificadores().isEmpty()) {
-			pequeno(ctx, Text.translatable("tela.magia.grimorio.modificadores"), x, linha + 2, TINTA_CLARA);
-		}
-		int mx = x;
-		for (com.magia.feitico.Modificador mod : f.modificadores()) {
-			int my = linha + 12;
-			boolean ligado = f.usa(mod);
-			if (ligado) ctx.fill(mx - 1, my - 1, mx + 19, my + 19, 0xFF000000 | OURO);   // moldura dourada = ligado
-			EstiloLivro.iconeModificador(ctx, mod, mx, my, 18);
-			if (!ligado) ctx.fill(mx, my, mx + 18, my + 18, 0xB0ECDCB0);   // apagado = desligado
-			if (mouseX >= mx && mouseX < mx + 18 && mouseY >= my && mouseY < my + 18) {
-				modificadorApontado = mod;
-				modificadorApontadoLigado = ligado;
-				ctx.fill(mx, my, mx + 18, my + 18, 0x30FFFFFF);
+			int topo = Math.max(linha + 2, by + A - 58), alt = 22;
+			ctx.fill(x, topo, x + largura, topo + alt, 0x22805020);           // fundo afundado
+			ctx.fill(x, topo, x + largura, topo + 1, 0x55603818);             // sombra em cima
+			ctx.fill(x, topo + alt - 1, x + largura, topo + alt, 0x40FFF4D8); // luz embaixo
+			int n = f.modificadores().size(), celula = largura / 5;
+			int inicio = x + (largura - n * celula) / 2;                       // centralizados
+			for (int k = 0; k < n; k++) {
+				com.magia.feitico.Modificador mod = f.modificadores().get(k);
+				int ix = inicio + k * celula + (celula - 14) / 2, iy = topo + 4;
+				boolean ligado = f.usa(mod);
+				boolean sob = mouseX >= ix - 1 && mouseX < ix + 15 && mouseY >= iy - 1 && mouseY < iy + 15;
+				if (ligado) ctx.fill(ix - 1, iy - 1, ix + 15, iy + 15, 0xFF000000 | OURO);
+				EstiloLivro.iconeModificador(ctx, mod, ix, iy, 14);
+				if (!ligado) ctx.fill(ix, iy, ix + 14, iy + 14, 0xB8E8D8B0);
+				if (sob) {
+					ctx.fill(ix, iy, ix + 14, iy + 14, 0x30FFFFFF);
+					modificadorApontado = mod;
+					modificadorApontadoLigado = ligado;
+				}
+				iconesModificadores.add(new int[]{mod.ordinal(), ix - 1, iy - 1});
 			}
-			iconesModificadores.add(new int[]{mod.ordinal(), mx, my});
-			mx += 22;
 		}
 
 		// Botão "Preparar"
@@ -360,7 +366,7 @@ public class GrimorioScreen extends Screen {
 		}
 		if (escolhido >= 0 && escolhido < d.feiticos().size()) {
 			for (int[] icone : iconesModificadores) {
-				if (mouseX >= icone[1] && mouseX < icone[1] + 18 && mouseY >= icone[2] && mouseY < icone[2] + 18) {
+				if (mouseX >= icone[1] && mouseX < icone[1] + 16 && mouseY >= icone[2] && mouseY < icone[2] + 16) {
 					var mod = com.magia.feitico.Modificador.values()[icone[0]];
 					ClientPlayNetworking.send(new com.magia.feitico.AlternarModificadorPayload(escolhido, mod));
 					boolean ligando = !d.feiticos().get(escolhido).usa(mod);
