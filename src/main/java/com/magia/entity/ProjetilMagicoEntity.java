@@ -169,12 +169,6 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 		super.onEntityHit(hit);
 		Entity alvo = hit.getEntity();
 		atingidos.add(alvo.getId());
-		if (elemento() == Elemento.NECROMANCIA && getWorld() instanceof net.minecraft.server.world.ServerWorld sw
-				&& getOwner() instanceof net.minecraft.entity.player.PlayerEntity dono
-				&& com.magia.servo.ServoCosturadoEntity.tentarDespertar(sw, dono, alvo)) {
-			discard();
-			return;
-		}
 		float danoFinal = dano * BolaDeFogoEntity.multiplicadorDoNucleo(efeito, random);
 		if (elemento() == Elemento.LUZ && alvo instanceof LivingEntity v && v.getType().isIn(EntityTypeTags.UNDEAD)) {
 			danoFinal *= 2;

@@ -13,7 +13,7 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 - **Varinhas montáveis**: 11 madeiras, 9 gemas e um núcleo de essência de mob, que mudam o poder da varinha
 - **Roupas de mago**: túnica, calça e botas de cada elemento, que reduzem o custo de mana
 - **Itens de cabeça**: um por elemento, cada um com poderes especiais
-- **Servo costurado**: monte um servo com partes de mobs; cada parte muda os status e o comportamento
+- **Tupilak**: monte uma criatura com partes de mobs; cada parte muda os status e o comportamento
 - **Sem dependências**: só precisa do Fabric Loader e da Fabric API
 
 ## Como instalar
@@ -157,9 +157,9 @@ Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 Lapis L
 | Ricochet | 4 Slimeballs | O projétil quica em até 2 alvos; o raio salta para mais 1 |
 | Quicken | 1 Phantom Membrane | Recarga pela metade e projéteis mais rápidos |
 
-## Stitched Servant (servo costurado)
+## Tupilak
 
-Monte seu próprio servo com partes de mobs na **Stitching Table** e dê vida a ele com qualquer feitiço de **Necromancy** (projétil, raio, área ou marca acertando o corpo). Cada jogador pode ter até **3** de pé.
+O **Tupilak** é uma criatura montada com partes de mobs na **Stitching Table**. Para dar vida a ela, lance o feitiço **Curse** (Necromancy + Mark) no corpo deitado na mesa. Cada jogador pode ter até **3** Tupilaks de pé.
 
 **Stitching Table** (uma laje de pedra de 2 blocos, como uma cama):
 
@@ -174,14 +174,14 @@ Como funciona, parecido com uma fornalha:
 1. Coloque um material em cada encaixe: **cabeça, tronco, braços e pernas**
 2. Encha os **três potes** no pé da mesa: **Rotten Flesh**, **Bone** e **String**. Eles são o combustível: cada parte construída gasta 2 Rotten Flesh, 2 Bone e 1 String
 3. A mesa costura **uma parte de cada vez**, sozinha, e cada parte pronta **aparece deitada em cima da mesa**
-4. Com as 4 partes prontas, o corpo inteiro fica deitado esperando o feitiço de Necromancy
+4. Com as 4 partes prontas, o corpo inteiro fica deitado esperando a **Curse**
 
 Depois de acordado:
 
-- **Clique direito** no servo (mão vazia): ficar / seguir
-- **Shift + clique direito** (mão vazia): descostura o servo e devolve parte dos materiais
-- **Rotten Flesh** na mão: cura o servo
-- Bater num corpo ainda deitado desmancha ele
+- **Clique direito** no Tupilak (mão vazia): ficar / seguir
+- **Shift + clique direito** (mão vazia): descostura o Tupilak e devolve parte dos materiais
+- **Rotten Flesh** na mão: cura o Tupilak
+- Bater com a mão ou arma num corpo ainda deitado desmancha ele
 
 A **cabeça** decide o comportamento, o **tronco** a vida e a defesa, os **braços** o ataque e as **pernas** o movimento:
 

@@ -123,11 +123,6 @@ public class Conjuracao {
 		float dur = duracao(a);
 
 		if (e == Elemento.NECROMANCIA) {
-			// corpos costurados dentro da névoa ganham vida
-			for (var corpo : mundo.getEntitiesByClass(com.magia.servo.ServoCosturadoEntity.class,
-					new net.minecraft.util.math.Box(centro, centro).expand(raio), com.magia.servo.ServoCosturadoEntity::isDormente)) {
-				com.magia.servo.ServoCosturadoEntity.tentarDespertar(mundo, jogador, corpo);
-			}
 			NuvemDoDragaoEntity nevoa = NuvemDoDragaoEntity.nevoa(mundo, centro.x, centro.y, centro.z, jogador, 3);
 			nevoa.setRadius((float) raio);
 			nevoa.setDuration(Math.round(120 * dur));
@@ -267,7 +262,7 @@ public class Conjuracao {
 	}
 
 	private static void marca(ServerWorld mundo, PlayerEntity jogador, LivingEntity alvo, Elemento e, Atributos a) {
-		if (e == Elemento.NECROMANCIA && com.magia.servo.ServoCosturadoEntity.tentarDespertar(mundo, jogador, alvo)) return;
+		if (e == Elemento.NECROMANCIA && com.magia.servo.ServoCosturadoEntity.tentarDespertar(mundo, jogador, alvo)) return;   // a Maldição dá vida ao Tupilak
 		int ticks = Math.round(20 * duracao(a));
 		switch (e) {
 			case FOGO -> {
@@ -337,7 +332,6 @@ public class Conjuracao {
 
 	/** O que um pulso do raio faz no alvo. */
 	private static void aplicarRaio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, LivingEntity alvo) {
-		if (e == Elemento.NECROMANCIA && com.magia.servo.ServoCosturadoEntity.tentarDespertar(mundo, jogador, alvo)) return;
 		float dano = dano(a, e);
 		Vec3d direcao = jogador.getRotationVec(1f);
 		switch (e) {

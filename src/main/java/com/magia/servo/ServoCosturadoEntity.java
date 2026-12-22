@@ -364,7 +364,8 @@ public class ServoCosturadoEntity extends TameableEntity {
 	public boolean damage(DamageSource fonte, float quantidade) {
 		if (isDormente()) {
 			// Um corpo dormente desmancha quando um jogador bate nele
-			if (!getWorld().isClient() && fonte.getAttacker() instanceof PlayerEntity) desmanchar();
+			// (feitiços não desmancham, só um golpe direto do jogador)
+			if (!getWorld().isClient() && fonte.isOf(net.minecraft.entity.damage.DamageTypes.PLAYER_ATTACK)) desmanchar();
 			return false;
 		}
 		if (parte(Encaixe.TRONCO) == Material.ENDER && fonte.isIn(DamageTypeTags.IS_PROJECTILE)
