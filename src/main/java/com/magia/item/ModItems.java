@@ -38,6 +38,7 @@ public class ModItems {
 
 	/** Itens de cabeça especializados, um por elemento (o poder de cada um está em PoderesDeCabeca). */
 	public static final java.util.Map<com.magia.Elemento, Item> CABECAS = new java.util.EnumMap<>(com.magia.Elemento.class);
+	public static final Item CETRO_DOS_MORTOS = registrar("cetro_dos_mortos", new com.magia.servo.CetroItem(new Item.Settings().maxCount(1)));
 	public static final Item CHAPEU_DO_NECROMANTE = cabeca("chapeu_do_necromante", com.magia.Elemento.NECROMANCIA);
 	public static final Item COROA_IGNEA = cabeca("coroa_ignea", com.magia.Elemento.FOGO);
 	public static final Item ELMO_DAS_MARES = cabeca("elmo_das_mares", com.magia.Elemento.AGUA);
@@ -85,6 +86,7 @@ public class ModItems {
 						itens.add(ModBlocks.ALTAR);
 						itens.add(ModBlocks.MESA_DE_RUNAS);
 						itens.add(ModBlocks.MESA_DE_COSTURA);
+						itens.add(CETRO_DOS_MORTOS);
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);
 						CABECAS.values().forEach(itens::add);

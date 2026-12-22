@@ -13,7 +13,8 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 - **Varinhas montáveis**: 11 madeiras, 9 gemas e um núcleo de essência de mob, que mudam o poder da varinha
 - **Roupas de mago**: túnica, calça e botas de cada elemento, que reduzem o custo de mana
 - **Itens de cabeça**: um por elemento, cada um com poderes especiais
-- **Tupilak**: monte uma criatura com partes de mobs; cada parte muda os status e o comportamento
+- **Tupilak**: monte uma criatura com partes de mobs; cada parte muda os status e o comportamento. Dê uma picareta e ele cava túneis, uma enxada e ele cuida da plantação, uma espada e ele luta melhor
+- **Scepter of the Dead**: selecione suas criaturas e mande atacar, cavar, ir até um lugar ou seguir você
 - **Sem dependências**: só precisa do Fabric Loader e da Fabric API
 
 ## Como instalar
@@ -37,6 +38,7 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 |---|---|
 | **R** | Abre o grimório |
 | **G** | Usa o poder do item de cabeça (Shift + G em alguns) |
+| **Clique direito com o Scepter of the Dead** | Comanda servos e Tupilaks (veja [Tupilak](#tupilak)) |
 | **Botão direito** com a varinha | Conjura o feitiço preparado (segure nos feitiços do tipo Beam) |
 
 ## Receitas
@@ -117,7 +119,7 @@ Todos usam a mesma forma de capacete: material nas bordas e o reagente no meio.
 
 | | Item | Elemento | M (bordas) | R (meio) | Poderes |
 |:-:|---|---|---|---|---|
-| <img src="docs/img/chapeu_do_necromante.png" width="32" alt=""> | **Necromancer's Hat** | Necromancy | Black Wool | Bone | G olhando um alvo: os servos atacam · G sem alvo: ficar / seguir; Shift + G: chamar · Servos mais fortes, resistentes e rápidos |
+| <img src="docs/img/chapeu_do_necromante.png" width="32" alt=""> | **Necromancer's Hat** | Necromancy | Black Wool | Bone | Necromancy custa 25% menos mana e dura 50% mais · Servos e Tupilaks por perto regeneram · Mostra vida e tarefa em cima dos seus Tupilaks · Servos mais fortes |
 | <img src="docs/img/coroa_ignea.png" width="32" alt=""> | **Ember Crown** | Fire | Gold Ingot | Blaze Rod | Imune a fogo e lava · Feitiços de fogo duram 50% mais |
 | <img src="docs/img/elmo_das_mares.png" width="32" alt=""> | **Tidal Helm** | Water | Prismarine Shard | Prismarine Crystals | Na água: respira, enxerga e minera rápido · Nada mais rápido |
 | <img src="docs/img/capuz_dos_ventos.png" width="32" alt=""> | **Hood of Winds** | Air | White Wool | Breeze Rod | Sem dano de queda · Pula mais alto |
@@ -172,16 +174,62 @@ O **Tupilak** é uma criatura montada com partes de mobs na **Stitching Table**.
 Como funciona, parecido com uma fornalha:
 
 1. Coloque um material em cada encaixe: **cabeça, tronco, braços e pernas**
-2. Encha os **três potes** no pé da mesa: **Rotten Flesh**, **Bone** e **String**. Eles são o combustível: cada parte construída gasta 2 Rotten Flesh, 2 Bone e 1 String
-3. A mesa costura **uma parte de cada vez**, sozinha, e cada parte pronta **aparece deitada em cima da mesa**
-4. Com as 4 partes prontas, o corpo inteiro fica deitado esperando a **Curse**
+2. Encha os **três frascos** nas laterais da mesa: **Rotten Flesh**, **Bone** e **String**. Eles são o combustível: cada parte construída gasta 2 Rotten Flesh, 2 Bone e 1 String
+3. *(Opcional)* Coloque um **modificador** no encaixe roxo. Ele é gasto quando o corpo fica pronto (veja a tabela abaixo)
+4. A mesa costura **uma parte de cada vez**, sozinha, e cada parte pronta **aparece deitada em cima da mesa**
+5. Com as 4 partes prontas, o corpo inteiro fica deitado esperando a **Curse**
 
-Depois de acordado:
+Depois de acordado, clique direito nele com:
 
-- **Clique direito** no Tupilak (mão vazia): ficar / seguir
-- **Shift + clique direito** (mão vazia): descostura o Tupilak e devolve parte dos materiais
-- **Rotten Flesh** na mão: cura o Tupilak
+- **Picareta** (qualquer uma), **enxada**, **espada** ou **machado**: ele segura (troca com o que já tinha)
+- **Mão vazia**: pega a ferramenta de volta; sem ferramenta, alterna ficar / seguir
+- **Chest**: ele carrega o baú nas costas (27 espaços). **Shift + mão vazia** abre o baú
+- **Lead**: amarra o Tupilak como um animal
+- **Rotten Flesh**: cura
+- **Shift + Shears**: descostura o Tupilak; caem as partes, a ferramenta, o baú e tudo dentro dele
 - Bater com a mão ou arma num corpo ainda deitado desmancha ele
+
+### Trabalho
+
+- **Picareta + Scepter na parede**: cava um **túnel 2×2** em linha reta até a picareta quebrar (ou achar água, lava ou bedrock). O que ele quebra vai para o baú nas costas; sem baú, cai no chão
+- **Enxada + Scepter no chão**: fica naquele lugar cuidando da plantação num raio de 6 blocos. Colhe o trigo, a cenoura, a batata e a beterraba maduros, replanta e guarda a colheita no baú. Com sementes no baú, também planta na terra arada vazia
+- **Espada ou machado**: soma o dano da arma ao ataque dele
+
+### Scepter of the Dead
+
+| | | |
+|:-:|:-:|:-:|
+| · | · | Soul Lantern |
+| · | Gold Ingot | · |
+| Bone | · | · |
+
+<img src="docs/img/cetro_dos_mortos.png" width="32" alt=""> Comanda os servos esqueletos e os Tupilaks (clique direito):
+
+1. **Numa criatura sua**: seleciona ela (fica brilhando). Clique em várias para formar um grupo; clique de novo para tirar
+2. **Num mob**: o grupo ataca
+3. **Numa parede**: os Tupilaks com picareta cavam um túnel ali; os outros vão até lá
+4. **No chão**: o grupo vai até lá e fica guardando o lugar (Tupilak com enxada cuida da plantação)
+5. **Shift**: o grupo (ou, sem seleção, todas as suas criaturas por perto) segue você
+6. **No céu**: desfaz a seleção
+
+Com o **Necromancer's Hat** na cabeça, aparece a vida e a tarefa em cima de cada Tupilak seu.
+
+### Modificadores do Tupilak
+
+Um item no encaixe roxo da Stitching Table dá um poder extra ao Tupilak (um por Tupilak):
+
+| Item | Modificador | Efeito |
+|---|---|---|
+| Magma Cream | Magma Skin | Imune a fogo e lava |
+| Slime Ball | Slime Blood | Imune a veneno e wither |
+| Gold Ingot | Golden Heart | +10 ❤ de vida |
+| Ghast Tear | Living Tear | Regenera vida sozinho |
+| Feather | Light Steps | 30% mais rápido, sem dano de queda |
+| Quartz | Quartz Fist | +4 de dano |
+| Prismarine Shard | Gills | Respira e nada rápido embaixo d'água |
+| Diamond | Diamond Hide | +6 de armadura |
+
+### Partes
 
 A **cabeça** decide o comportamento, o **tronco** a vida e a defesa, os **braços** o ataque e as **pernas** o movimento:
 

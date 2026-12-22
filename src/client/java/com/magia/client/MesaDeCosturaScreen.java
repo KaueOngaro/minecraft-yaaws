@@ -53,6 +53,11 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 			int sx = x + slot.x, sy = y + slot.y;
 			if (slot.id >= MesaDeCosturaBlockEntity.POTE_CARNE && slot.id <= MesaDeCosturaBlockEntity.POTE_LINHA) {
 				pote(ctx, sx, sy);
+			} else if (slot.id == MesaDeCosturaBlockEntity.ENCANTO) {
+				// encaixe do modificador: moldura roxa (opcional)
+				ctx.fill(sx - 2, sy - 2, sx + 18, sy + 18, 0xFF5A2E7A);
+				EstiloLivro.slot(ctx, sx - 1, sy - 1, 18, false);
+				if (!slot.hasStack()) ctx.drawText(textRenderer, "✦", sx + 5, sy + 4, 0x885A2E7A, false);
 			} else {
 				EstiloLivro.slot(ctx, sx - 1, sy - 1, 18, slot.id < 4);
 			}
@@ -144,6 +149,15 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 			}
 			ty += 2;
 		}
+		com.magia.servo.Encanto en = handler.encanto();
+		if (en != null) {
+			Text t = Text.empty().append(en.nome().copy().formatted(Formatting.DARK_PURPLE)).append(": ").append(en.efeito());
+			for (OrderedText linha : textRenderer.wrapLines(t, largura)) {
+				if (ty > y + backgroundHeight - 12) return;
+				ctx.drawText(textRenderer, linha, px, ty, EstiloLivro.TINTA, false);
+				ty += 9;
+			}
+		}
 		if (!alguma) {
 			for (OrderedText linha : textRenderer.wrapLines(Text.translatable("costura.magia.dica"), largura)) {
 				ctx.drawText(textRenderer, linha, px, ty, EstiloLivro.TINTA_CLARA, false);
@@ -163,7 +177,14 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 		if (focusedSlot != null && !focusedSlot.hasStack() && focusedSlot.id < MesaDeCosturaBlockEntity.TAMANHO) {
 			List<OrderedText> linhas = new ArrayList<>();
 			int id = focusedSlot.id;
-			if (id >= MesaDeCosturaBlockEntity.POTE_CARNE) {
+			if (id == MesaDeCosturaBlockEntity.ENCANTO) {
+				linhas.add(Text.translatable("costura.magia.encanto").formatted(Formatting.LIGHT_PURPLE).asOrderedText());
+				linhas.addAll(textRenderer.wrapLines(Text.translatable("costura.magia.encanto.dica").formatted(Formatting.GRAY), 170));
+				for (com.magia.servo.Encanto en : com.magia.servo.Encanto.values()) {
+					linhas.add(Text.literal(" • ").append(en.item.getName())
+							.append(Text.literal(": ").append(en.efeito()).formatted(Formatting.GRAY)).asOrderedText());
+				}
+			} else if (id >= MesaDeCosturaBlockEntity.POTE_CARNE) {
 				String pote = id == MesaDeCosturaBlockEntity.POTE_CARNE ? "carne" : id == MesaDeCosturaBlockEntity.POTE_OSSO ? "osso" : "linha";
 				int gasto = id == MesaDeCosturaBlockEntity.POTE_CARNE ? MesaDeCosturaBlockEntity.GASTO_CARNE
 						: id == MesaDeCosturaBlockEntity.POTE_OSSO ? MesaDeCosturaBlockEntity.GASTO_OSSO : MesaDeCosturaBlockEntity.GASTO_LINHA;

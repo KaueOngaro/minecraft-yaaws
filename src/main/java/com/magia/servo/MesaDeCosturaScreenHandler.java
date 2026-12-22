@@ -60,6 +60,7 @@ public class MesaDeCosturaScreenHandler extends ScreenHandler {
 		addSlot(new SlotFiltrado(inventario, POTE_CARNE, 98, 40, s -> s.isOf(Items.ROTTEN_FLESH)));
 		addSlot(new SlotFiltrado(inventario, POTE_OSSO, 122, 40, s -> s.isOf(Items.BONE)));
 		addSlot(new SlotFiltrado(inventario, POTE_LINHA, 146, 40, s -> s.isOf(Items.STRING)));
+		addSlot(new SlotFiltrado(inventario, ENCANTO, 17, 9, s -> Encanto.de(s) != null));
 
 		for (int linha = 0; linha < 3; linha++) {
 			for (int coluna = 0; coluna < 9; coluna++) {
@@ -86,6 +87,10 @@ public class MesaDeCosturaScreenHandler extends ScreenHandler {
 	public Material previsto(Encaixe e) {
 		Material p = pronta(e);
 		return p != null ? p : colocada(e);
+	}
+
+	public Encanto encanto() {
+		return Encanto.de(inventario.getStack(ENCANTO));
 	}
 
 	public int atual() {
@@ -139,6 +144,7 @@ public class MesaDeCosturaScreenHandler extends ScreenHandler {
 			if (stack.isOf(Items.ROTTEN_FLESH)) moveu = insertItem(stack, POTE_CARNE, POTE_CARNE + 1, false);
 			else if (stack.isOf(Items.BONE)) moveu = insertItem(stack, POTE_OSSO, POTE_OSSO + 1, false);
 			else if (stack.isOf(Items.STRING)) moveu = insertItem(stack, POTE_LINHA, POTE_LINHA + 1, false);
+			else if (Encanto.de(stack) != null) moveu = insertItem(stack, ENCANTO, ENCANTO + 1, false);
 			else if (Material.de(stack) != null) {
 				for (int i = 0; i < 4 && !stack.isEmpty(); i++) {
 					ItemStack ali = inventario.getStack(i);

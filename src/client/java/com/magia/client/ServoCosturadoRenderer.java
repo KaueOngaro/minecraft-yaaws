@@ -37,6 +37,58 @@ public class ServoCosturadoRenderer extends MobEntityRenderer<ServoCosturadoEnti
 	public ServoCosturadoRenderer(EntityRendererFactory.Context contexto) {
 		super(contexto, new BipedEntityModel<>(contexto.getPart(CAMADA)), 0.5f);
 		addFeature(new Partes(this, new PecasDoTupilak(contexto::getPart)));
+		addFeature(new net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer<>(this, contexto.getHeldItemRenderer()));
+		addFeature(new Bau(this));
+	}
+
+	/** Chapéu do Necromante na cabeça: mostra vida e tarefa em cima dos seus Tupilaks. */
+	@Override
+	protected boolean hasLabel(ServoCosturadoEntity servo) {
+		var jogador = net.minecraft.client.MinecraftClient.getInstance().player;
+		if (servo.isDormente() || jogador == null || !jogador.getUuid().equals(servo.getOwnerUuid())) return super.hasLabel(servo);
+		return com.magia.acessorio.ItemDeCabecaItem.usando(jogador, com.magia.Elemento.NECROMANCIA)
+				&& servo.squaredDistanceTo(jogador) < 24 * 24;
+	}
+
+	@Override
+	protected void renderLabelIfPresent(ServoCosturadoEntity servo, net.minecraft.text.Text texto, MatrixStack matrizes,
+			VertexConsumerProvider consumidores, int luz, float tickDelta) {
+		var jogador = net.minecraft.client.MinecraftClient.getInstance().player;
+		if (jogador != null && jogador.getUuid().equals(servo.getOwnerUuid())) {
+			String tarefa = servo.isSitting() ? "ficar" : servo.ordem().id;
+			if (servo.ordem() == ServoCosturadoEntity.Ordem.POSTO && servo.getMainHandStack().isIn(net.minecraft.registry.tag.ItemTags.HOES)) tarefa = "fazenda";
+			texto = net.minecraft.text.Text.literal("❤ " + Math.round(servo.getHealth()) + "/" + Math.round(servo.getMaxHealth()) + "  ")
+					.formatted(net.minecraft.util.Formatting.RED)
+					.append(net.minecraft.text.Text.translatable("tupilak.magia.tarefa." + tarefa).formatted(net.minecraft.util.Formatting.GRAY));
+			if (servo.encanto() != null) {
+				texto = texto.copy().append(net.minecraft.text.Text.literal("  ✦").formatted(net.minecraft.util.Formatting.LIGHT_PURPLE));
+			}
+		}
+		super.renderLabelIfPresent(servo, texto, matrizes, consumidores, luz, tickDelta);
+	}
+
+	/** O baú amarrado nas costas. */
+	private static class Bau extends FeatureRenderer<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> {
+		private static final net.minecraft.item.ItemStack BAU = new net.minecraft.item.ItemStack(net.minecraft.item.Items.CHEST);
+
+		Bau(FeatureRendererContext<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> contexto) {
+			super(contexto);
+		}
+
+		@Override
+		public void render(MatrixStack matrizes, VertexConsumerProvider consumidores, int luz, ServoCosturadoEntity servo,
+				float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
+			if (!servo.temBau()) return;
+			matrizes.push();
+			getContextModel().body.rotate(matrizes);
+			matrizes.translate(0, 0.42, 0.36);
+			matrizes.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
+			matrizes.scale(0.5f, -0.5f, -0.5f);
+			net.minecraft.client.MinecraftClient.getInstance().getItemRenderer().renderItem(BAU,
+					net.minecraft.client.render.model.json.ModelTransformationMode.NONE, luz, OverlayTexture.DEFAULT_UV,
+					matrizes, consumidores, servo.getWorld(), 0);
+			matrizes.pop();
+		}
 	}
 
 	@Override

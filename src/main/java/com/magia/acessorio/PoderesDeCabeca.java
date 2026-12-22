@@ -88,6 +88,7 @@ public class PoderesDeCabeca {
 					}
 				}
 			}
+			case NECROMANCIA -> auraDeCura(mundo, jogador);
 			case VAZIO -> {
 				for (EndermanEntity ender : mundo.getEntitiesByClass(EndermanEntity.class, jogador.getBoundingBox().expand(32),
 						x -> x.getTarget() == jogador)) {
@@ -96,6 +97,19 @@ public class PoderesDeCabeca {
 				}
 			}
 			default -> { }
+		}
+	}
+
+	/** Chapéu do Necromante: servos e Tupilaks do jogador por perto regeneram devagar. */
+	private static void auraDeCura(ServerWorld mundo, ServerPlayerEntity jogador) {
+		for (LivingEntity m : mundo.getEntitiesByClass(LivingEntity.class, jogador.getBoundingBox().expand(12),
+				x -> com.magia.servo.Comandos.criaturaDe(x, jogador))) {
+			if (m.getHealth() < m.getMaxHealth()) {
+				m.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 0, true, false));
+				if (mundo.getTime() % 40 == 0) {
+					mundo.spawnParticles(ParticleTypes.SOUL, m.getX(), m.getY() + m.getHeight() * 0.6, m.getZ(), 2, 0.2, 0.3, 0.2, 0.01);
+				}
+			}
 		}
 	}
 
@@ -134,7 +148,7 @@ public class PoderesDeCabeca {
 			return;
 		}
 		switch (item.elemento) {
-			case NECROMANCIA -> Servos.ordem(jogador, shift);
+			case NECROMANCIA -> jogador.sendMessage(Text.translatable("mensagem.magia.cabeca.necro.use_cetro").formatted(Formatting.DARK_PURPLE), true);
 			case VAZIO -> teleporteCurto(jogador, cabeca);
 			default -> jogador.sendMessage(Text.translatable("mensagem.magia.cabeca.sem_ativo").formatted(Formatting.GRAY), true);
 		}

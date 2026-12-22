@@ -68,12 +68,30 @@ public class ServoCosturadoEntity extends TameableEntity {
 	private static final TrackedData<Byte> BRACOS = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final TrackedData<Byte> PERNAS = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final TrackedData<Boolean> DORMENTE = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+	private static final TrackedData<Byte> ENCANTO = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BYTE);
+	private static final TrackedData<Byte> ORDEM = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BYTE);
+	private static final TrackedData<Boolean> BAU = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+
+	/** O que o Tupilak está fazendo (dado pelo Cetro dos Mortos). */
+	public enum Ordem {
+		SEGUIR("seguir"), POSTO("posto"), TUNEL("tunel");
+
+		public final String id;
+
+		Ordem(String id) {
+			this.id = id;
+		}
+	}
 
 	private int recargaCabeca, recargaPernas;
+	/** Baú nas costas: 27 espaços. */
+	public final net.minecraft.inventory.SimpleInventory mochila = new net.minecraft.inventory.SimpleInventory(27);
+	private final Trabalho trabalho = new Trabalho(this);
 
 	public ServoCosturadoEntity(EntityType<? extends ServoCosturadoEntity> tipo, World mundo) {
 		super(tipo, mundo);
 		setPersistent();
+		setEquipmentDropChance(net.minecraft.entity.EquipmentSlot.MAINHAND, 2f);   // a ferramenta sempre volta
 	}
 
 	public static DefaultAttributeContainer.Builder atributos() {
@@ -94,6 +112,9 @@ public class ServoCosturadoEntity extends TameableEntity {
 		construtor.add(BRACOS, (byte) 0);
 		construtor.add(PERNAS, (byte) 0);
 		construtor.add(DORMENTE, true);
+		construtor.add(ENCANTO, (byte) -1);
+		construtor.add(ORDEM, (byte) 0);
+		construtor.add(BAU, false);
 	}
 
 	// ---------- Partes ----------
@@ -124,6 +145,73 @@ public class ServoCosturadoEntity extends TameableEntity {
 		return dataTracker.get(DORMENTE);
 	}
 
+	public Encanto encanto() {
+		int i = dataTracker.get(ENCANTO);
+		return i < 0 || i >= Encanto.values().length ? null : Encanto.values()[i];
+	}
+
+	public void setEncanto(Encanto e) {
+		dataTracker.set(ENCANTO, (byte) (e == null ? -1 : e.ordinal()));
+		aplicarCorpo(true);
+	}
+
+	public Ordem ordem() {
+		int i = dataTracker.get(ORDEM);
+		return Ordem.values()[Math.max(0, Math.min(Ordem.values().length - 1, i))];
+	}
+
+	void setOrdem(Ordem o) {
+		dataTracker.set(ORDEM, (byte) o.ordinal());
+	}
+
+	public boolean temBau() {
+		return dataTracker.get(BAU);
+	}
+
+	/** Guarda no baú; o que não couber (ou sem baú) cai no chão. */
+	void guardar(ItemStack stack) {
+		ItemStack sobra = temBau() ? mochila.addStack(stack) : stack;
+		if (!sobra.isEmpty()) dropStack(sobra);
+	}
+
+	// ---------- Ordens do Cetro ----------
+
+	public void seguir() {
+		trabalho.parar();
+		setOrdem(Ordem.SEGUIR);
+		clearPositionTarget();
+		setSitting(false);
+		setInSittingPose(false);
+		setTarget(null);
+	}
+
+	public void irPara(net.minecraft.util.math.BlockPos lugar) {
+		trabalho.parar();
+		setOrdem(Ordem.POSTO);
+		trabalho.posto = lugar;
+		setPositionTarget(lugar, 8);
+		setSitting(false);
+		setInSittingPose(false);
+		setTarget(null);
+		getNavigation().startMovingTo(lugar.getX() + 0.5, lugar.getY(), lugar.getZ() + 0.5, 1.0);
+	}
+
+	/** Começa um túnel 2x2 na parede. Só com picareta na mão; devolve false se não tem. */
+	public boolean cavar(net.minecraft.util.math.BlockPos parede, net.minecraft.util.math.Direction face) {
+		if (!getMainHandStack().isIn(net.minecraft.registry.tag.ItemTags.PICKAXES)) return false;
+		irPara(parede.offset(face));
+		setOrdem(Ordem.TUNEL);
+		clearPositionTarget();
+		trabalho.comecarTunel(parede, face.getOpposite());
+		return true;
+	}
+
+	public void atacar(LivingEntity alvo) {
+		setSitting(false);
+		setInSittingPose(false);
+		setTarget(alvo);
+	}
+
 	private void base(RegistryEntry<EntityAttribute> atributo, double valor) {
 		EntityAttributeInstance a = getAttributeInstance(atributo);
 		if (a != null) a.setBaseValue(valor);
@@ -138,6 +226,11 @@ public class ServoCosturadoEntity extends TameableEntity {
 		base(EntityAttributes.GENERIC_MOVEMENT_SPEED, pernas.velocidade);
 		base(EntityAttributes.GENERIC_FOLLOW_RANGE, parte(Encaixe.CABECA) == Material.ARANHA ? 40 : 24);
 		base(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, tronco == Material.FERRO ? 1 : pernas == Material.FERRO ? 0.5 : 0);
+		Encanto en = encanto();
+		if (en == Encanto.VIDA) base(EntityAttributes.GENERIC_MAX_HEALTH, tronco.vida + 20);
+		if (en == Encanto.ARMADURA) base(EntityAttributes.GENERIC_ARMOR, tronco.armadura + 6);
+		if (en == Encanto.FORCA) base(EntityAttributes.GENERIC_ATTACK_DAMAGE, parte(Encaixe.BRACOS).dano + 4);
+		if (en == Encanto.VELOCIDADE) base(EntityAttributes.GENERIC_MOVEMENT_SPEED, pernas.velocidade * 1.3);
 		if (curar) setHealth(getMaxHealth());
 		else if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
 	}
@@ -197,8 +290,23 @@ public class ServoCosturadoEntity extends TameableEntity {
 		goalSelector.add(1, new SwimGoal(this));
 		goalSelector.add(2, new SitGoal(this));
 		goalSelector.add(3, new Ataque());
-		goalSelector.add(5, new FollowOwnerGoal(this, 1.1, 8f, 3f));
-		goalSelector.add(7, new WanderAroundFarGoal(this, 0.8));
+		goalSelector.add(5, new FollowOwnerGoal(this, 1.1, 8f, 3f) {
+			@Override
+			public boolean canStart() {
+				return ordem() == Ordem.SEGUIR && !isLeashed() && super.canStart();
+			}
+
+			@Override
+			public boolean shouldContinue() {
+				return ordem() == Ordem.SEGUIR && !isLeashed() && super.shouldContinue();
+			}
+		});
+		goalSelector.add(7, new WanderAroundFarGoal(this, 0.8) {
+			@Override
+			public boolean canStart() {
+				return !trabalho.ocupado() && ordem() != Ordem.TUNEL && super.canStart();
+			}
+		});
 		goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
 		goalSelector.add(9, new LookAroundGoal(this));
 		targetSelector.add(1, new TrackOwnerAttackerGoal(this));
@@ -239,6 +347,12 @@ public class ServoCosturadoEntity extends TameableEntity {
 		Material cabeca = parte(Encaixe.CABECA), pernas = parte(Encaixe.PERNAS);
 
 		if (parte(Encaixe.TRONCO) == Material.CARNE && age % 80 == 0) heal(1);
+		if (encanto() == Encanto.REGENERACAO && age % 40 == 0) heal(1);
+		if (encanto() == Encanto.AGUA) {   // respira e nada rápido embaixo d'água
+			setAir(getMaxAir());
+			if (isTouchingWater() && age % 20 == 0) addStatusEffect(new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 40, 0, false, false));
+		}
+		if (getTarget() == null && !isSitting()) trabalho.tick(mundo);
 		if (cabeca == Material.FERRO && age % 40 == 0) provocar(mundo);
 		if (pernas == Material.BLAZE && fallDistance > 2) {
 			addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 30, 0, false, false));
@@ -387,12 +501,14 @@ public class ServoCosturadoEntity extends TameableEntity {
 	@Override
 	public boolean canHaveStatusEffect(StatusEffectInstance efeito) {
 		if (parte(Encaixe.TRONCO) == Material.ARANHA && efeito.getEffectType() == StatusEffects.POISON) return false;
+		if (dataTracker != null && encanto() == Encanto.VENENO
+				&& (efeito.getEffectType() == StatusEffects.POISON || efeito.getEffectType() == StatusEffects.WITHER)) return false;
 		return super.canHaveStatusEffect(efeito);
 	}
 
 	@Override
 	public boolean isFireImmune() {
-		return (dataTracker != null && parte(Encaixe.TRONCO) == Material.BLAZE) || super.isFireImmune();
+		return (dataTracker != null && (parte(Encaixe.TRONCO) == Material.BLAZE || encanto() == Encanto.FOGO)) || super.isFireImmune();
 	}
 
 	@Override
@@ -402,8 +518,21 @@ public class ServoCosturadoEntity extends TameableEntity {
 
 	@Override
 	public boolean handleFallDamage(float distancia, float multiplicador, DamageSource fonte) {
-		if (parte(Encaixe.PERNAS) == Material.BLAZE) return false;
+		if (parte(Encaixe.PERNAS) == Material.BLAZE || encanto() == Encanto.VELOCIDADE) return false;
 		return super.handleFallDamage(distancia, multiplicador, fonte);
+	}
+
+	@Override
+	public boolean canBeLeashed() {
+		return !isDormente() && super.canBeLeashed();
+	}
+
+	@Override
+	protected void dropInventory() {
+		super.dropInventory();
+		for (ItemStack s : mochila.clearToList()) dropStack(s);
+		if (temBau()) dropStack(new ItemStack(Items.CHEST));
+		dataTracker.set(BAU, false);
 	}
 
 	@Override
@@ -417,6 +546,7 @@ public class ServoCosturadoEntity extends TameableEntity {
 	public ActionResult interactMob(PlayerEntity jogador, Hand mao) {
 		if (isDormente() || !isOwner(jogador)) return ActionResult.PASS;
 		ItemStack stack = jogador.getStackInHand(mao);
+		if (stack.getItem() instanceof CetroItem) return ActionResult.PASS;   // o cetro cuida disso
 		boolean cliente = getWorld().isClient();
 		if (stack.isOf(Items.ROTTEN_FLESH) && getHealth() < getMaxHealth()) {
 			if (!cliente) {
@@ -427,11 +557,50 @@ public class ServoCosturadoEntity extends TameableEntity {
 			}
 			return ActionResult.success(cliente);
 		}
+		// Shift + tesoura: descostura (devolve partes, ferramenta e o baú com tudo)
+		if (stack.isOf(Items.SHEARS) && jogador.isSneaking()) {
+			if (!cliente) {
+				dropInventory();
+				ItemStack ferramenta = getMainHandStack();
+				if (!ferramenta.isEmpty()) dropStack(ferramenta.copy());
+				equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+				desmanchar();
+				jogador.sendMessage(Text.translatable("mensagem.magia.costurado.desmanchado").formatted(Formatting.GRAY), true);
+			}
+			return ActionResult.success(cliente);
+		}
+		// Baú: vira a mochila nas costas
+		if (stack.isOf(Items.CHEST) && !temBau()) {
+			if (!cliente) {
+				dataTracker.set(BAU, true);
+				stack.decrementUnlessCreative(1, jogador);
+				playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1f, 0.8f);
+				jogador.sendMessage(Text.translatable("mensagem.magia.costurado.bau").formatted(Formatting.GRAY), true);
+			}
+			return ActionResult.success(cliente);
+		}
+		// Ferramentas e espadas: troca com a que ele está segurando
+		if (ferramenta(stack)) {
+			if (!cliente) {
+				ItemStack antiga = getMainHandStack().copy();
+				equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, stack.copyWithCount(1));
+				stack.decrementUnlessCreative(1, jogador);
+				if (!antiga.isEmpty() && !jogador.giveItemStack(antiga)) dropStack(antiga);
+				playSound(SoundEvents.ITEM_ARMOR_EQUIP_IRON.value(), 1f, 0.9f);
+			}
+			return ActionResult.success(cliente);
+		}
 		if (stack.isEmpty()) {
 			if (!cliente) {
-				if (jogador.isSneaking()) {
-					desmanchar();
-					jogador.sendMessage(Text.translatable("mensagem.magia.costurado.desmanchado").formatted(Formatting.GRAY), true);
+				if (jogador.isSneaking() && temBau()) {
+					jogador.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
+							(id, inv, j) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x3(id, inv, mochila),
+							Text.translatable("tela.magia.mochila", getDisplayName())));
+				} else if (!getMainHandStack().isEmpty()) {
+					// mão vazia: pega a ferramenta de volta
+					jogador.setStackInHand(mao, getMainHandStack().copy());
+					equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+					trabalho.parar();
 				} else {
 					boolean ficar = !isSitting();
 					setSitting(ficar);
@@ -445,6 +614,11 @@ public class ServoCosturadoEntity extends TameableEntity {
 			return ActionResult.success(cliente);
 		}
 		return ActionResult.PASS;
+	}
+
+	public static boolean ferramenta(ItemStack s) {
+		return s.isIn(net.minecraft.registry.tag.ItemTags.PICKAXES) || s.isIn(net.minecraft.registry.tag.ItemTags.HOES)
+				|| s.isIn(net.minecraft.registry.tag.ItemTags.SWORDS) || s.isIn(net.minecraft.registry.tag.ItemTags.AXES);
 	}
 
 	@Override
@@ -486,6 +660,11 @@ public class ServoCosturadoEntity extends TameableEntity {
 		super.writeCustomDataToNbt(nbt);
 		for (Encaixe e : Encaixe.values()) nbt.putString("Parte_" + e.id, parte(e).id);
 		nbt.putBoolean("Dormente", isDormente());
+		if (encanto() != null) nbt.putString("Encanto", encanto().id);
+		nbt.putString("Ordem", ordem().id);
+		nbt.putBoolean("Bau", temBau());
+		nbt.put("Mochila", mochila.toNbtList(getRegistryManager()));
+		trabalho.salvar(nbt);
 	}
 
 	@Override
@@ -496,6 +675,12 @@ public class ServoCosturadoEntity extends TameableEntity {
 			for (Material m : Material.values()) if (m.id.equals(id)) dataTracker.set(dado(e), (byte) m.ordinal());
 		}
 		dataTracker.set(DORMENTE, nbt.getBoolean("Dormente"));
+		for (Encanto e : Encanto.values()) if (e.id.equals(nbt.getString("Encanto"))) dataTracker.set(ENCANTO, (byte) e.ordinal());
+		for (Ordem o : Ordem.values()) if (o.id.equals(nbt.getString("Ordem"))) setOrdem(o);
+		dataTracker.set(BAU, nbt.getBoolean("Bau"));
+		mochila.readNbtList(nbt.getList("Mochila", net.minecraft.nbt.NbtElement.COMPOUND_TYPE), getRegistryManager());
+		trabalho.carregar(nbt);
+		if (ordem() == Ordem.POSTO && trabalho.posto != null) setPositionTarget(trabalho.posto, 8);
 		aplicarCorpo(false);
 	}
 }

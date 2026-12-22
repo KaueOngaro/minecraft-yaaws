@@ -40,7 +40,7 @@ import net.minecraft.world.World;
  * esperando um feitiço de Necromancia.
  */
 public class MesaDeCosturaBlockEntity extends BlockEntity implements NamedScreenHandlerFactory {
-	public static final int POTE_CARNE = 4, POTE_OSSO = 5, POTE_LINHA = 6, TAMANHO = 7;
+	public static final int POTE_CARNE = 4, POTE_OSSO = 5, POTE_LINHA = 6, ENCANTO = 7, TAMANHO = 8;
 	/** Quanto cada parte gasta dos potes. */
 	public static final int GASTO_CARNE = 2, GASTO_OSSO = 2, GASTO_LINHA = 1;
 	/** Quanto tempo leva para construir uma parte (em ticks; 20 = 1 segundo). */
@@ -189,6 +189,13 @@ public class MesaDeCosturaBlockEntity extends BlockEntity implements NamedScreen
 		ServoCosturadoEntity corpo = ModEntities.SERVO_COSTURADO.create(mundo);
 		if (corpo == null) return;
 		corpo.montar(pronta(Encaixe.CABECA), pronta(Encaixe.TRONCO), pronta(Encaixe.BRACOS), pronta(Encaixe.PERNAS));
+		// modificador opcional: gasto quando o corpo fica pronto
+		Encanto encanto = Encanto.de(inventario.getStack(ENCANTO));
+		if (encanto != null) {
+			inventario.getStack(ENCANTO).decrement(1);
+			corpo.setEncanto(encanto);
+			mundo.spawnParticles(ParticleTypes.ENCHANT, meio().x, meio().y + 0.5, meio().z, 40, 0.4, 0.3, 0.8, 0.5);
+		}
 		Vec3d m = meio();
 		corpo.refreshPositionAndAngles(m.x, m.y, m.z, giro(), 0);
 		corpo.setBodyYaw(giro());

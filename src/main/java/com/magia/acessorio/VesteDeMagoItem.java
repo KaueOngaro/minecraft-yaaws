@@ -91,7 +91,10 @@ public class VesteDeMagoItem extends ArmorItem {
 			if (s.getItem() instanceof VesteDeMagoItem && elementoDe(s) == e) pecas++;
 			else if (s.getItem() instanceof ItemDeCabecaItem c && c.elemento == e) pecas++;
 		}
-		return 1f - DESCONTO_POR_PECA * pecas;
+		float fator = 1f - DESCONTO_POR_PECA * pecas;
+		// Chapéu do Necromante: Necromancia custa 25% a menos (além do desconto de peça)
+		if (e == com.magia.Elemento.NECROMANCIA && ItemDeCabecaItem.usando(jogador, e)) fator *= 0.75f;
+		return fator;
 	}
 
 	@Override

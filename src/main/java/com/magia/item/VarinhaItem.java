@@ -127,6 +127,9 @@ public class VarinhaItem extends Item {
 			return avisar(servidor, varinha, Text.translatable("mensagem.magia.servos_demais", com.magia.feitico.Servos.MAXIMO));
 		}
 
+		// Chapéu do Necromante: efeitos de Necromancia duram 50% a mais
+		if (feitico.elemento() == com.magia.Elemento.NECROMANCIA
+				&& com.magia.acessorio.ItemDeCabecaItem.usando(jogador, com.magia.Elemento.NECROMANCIA)) a.duracao += 0.5f;
 		boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
 		if (!Mana.gastar(servidor, gratis ? 0f : custo(feitico.custoMana() * com.magia.acessorio.VesteDeMagoItem.fatorDeMana(servidor, feitico.elemento()), a))) {
 			falhar(world, servidor);

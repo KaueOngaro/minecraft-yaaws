@@ -142,6 +142,26 @@ public class Servos {
 		return null;
 	}
 
+	/** Cetro: o servo vai até o lugar e fica guardando ele. */
+	public static void irPara(MobEntity servo, BlockPos lugar) {
+		tirarGuarda(servo);
+		servo.addCommandTag(PREFIXO_GUARDA + lugar.getX() + ":" + lugar.getY() + ":" + lugar.getZ());
+		servo.setTarget(null);
+		servo.getNavigation().startMovingTo(lugar.getX() + 0.5, lugar.getY(), lugar.getZ() + 0.5, 1.1);
+	}
+
+	/** Cetro: o servo volta a seguir o dono. */
+	public static void seguir(MobEntity servo) {
+		tirarGuarda(servo);
+		servo.setTarget(null);
+	}
+
+	/** O servo é deste jogador? */
+	public static boolean servoDe(Entity e, PlayerEntity jogador) {
+		return e instanceof MobEntity m && m.getCommandTags().contains(ModEfeitos.TAG_SERVO)
+				&& m.getCommandTags().contains(PREFIXO_DONO + jogador.getUuidAsString());
+	}
+
 	private static void tirarGuarda(MobEntity servo) {
 		servo.getCommandTags().removeIf(t -> t.startsWith(PREFIXO_GUARDA));
 	}
