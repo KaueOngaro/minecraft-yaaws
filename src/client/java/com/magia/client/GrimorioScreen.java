@@ -30,7 +30,9 @@ import java.util.Map;
  */
 public class GrimorioScreen extends Screen {
 	private static final Identifier LIVRO = Magia.id("textures/gui/grimorio.png");
-	private static final int L = 256, A = 200, LINHA = 22;
+	private static final int L = 256, A = 200, LINHA = 22, VISIVEIS = 6;
+	/** Primeira linha mostrada na lista (rola com a roda do mouse). */
+	private int rolagem = 0;
 	private static final int TINTA = 0xFF2A1A0A, TINTA_CLARA = 0xFF6E5A40, DOURADO = 0xFF9A6A10, OURO = 0xFFF2C14E;
 
 	private static final Map<Elemento, Integer> CORES = EstiloLivro.CORES;
@@ -68,6 +70,7 @@ public class GrimorioScreen extends Screen {
 			d.atual().ifPresent(f -> {
 				elemento = f.elemento();
 				escolhido = d.indiceAtual();
+				mostrar(doElemento(d, elemento), escolhido);
 			});
 		}
 	}
@@ -155,20 +158,32 @@ public class GrimorioScreen extends Screen {
 				y += 10;
 			}
 		}
-		for (int k = 0; k < lista.size(); k++) {
+		rolagem = Math.max(0, Math.min(rolagem, lista.size() - VISIVEIS));
+		for (int k = rolagem; k < Math.min(lista.size(), rolagem + VISIVEIS); k++) {
 			int i = lista.get(k);
 			Feitico f = d.feiticos().get(i);
-			int y = by + 42 + k * LINHA;
+			int y = by + 42 + (k - rolagem) * LINHA;
 			if (i == escolhido) ctx.fill(x - 3, y - 1, x + largura + 1, y + 21, 0x35805020);
-			else if (dentro(mouseX, mouseY, linhaDaLista(k))) ctx.fill(x - 3, y - 1, x + largura + 1, y + 21, 0x18805020);
+			else if (dentro(mouseX, mouseY, linhaDaLista(k - rolagem))) ctx.fill(x - 3, y - 1, x + largura + 1, y + 21, 0x18805020);
 			iconeFeitico(ctx, f, x, y, 20);
 			String nome = textRenderer.trimToWidth(f.nome().getString(), largura - 26);
 			ctx.drawText(textRenderer, nome, x + 25, y + 2, i == d.indiceAtual() ? DOURADO : TINTA, false);
-			Text sub = Text.literal(f.manifestacao().nome().getString());
+			Text sub = Text.literal(f.manifestacao().nome().getString()
+					+ (f.modificadores().isEmpty() ? "" : "  +" + f.modificadores().size()));
 			pequeno(ctx, sub, x + 25, y + 12, TINTA_CLARA);
 			if (i == d.indiceAtual()) {
 				ctx.fill(x + largura - 4, y + 6, x + largura, y + 10, 0xFF000000 | OURO);   // marca de preparado
 			}
+		}
+
+		// Barra de rolagem de couro, quando a lista não cabe
+		if (lista.size() > VISIVEIS) {
+			int topo = by + 42, altura = VISIVEIS * LINHA - 2, bx0 = x + largura + 3;
+			ctx.fill(bx0, topo, bx0 + 3, topo + altura, 0x30805020);
+			int alturaPolegar = Math.max(10, altura * VISIVEIS / lista.size());
+			int pos = topo + (altura - alturaPolegar) * rolagem / (lista.size() - VISIVEIS);
+			ctx.fill(bx0, pos, bx0 + 3, pos + alturaPolegar, 0xFF5A2E14);
+			ctx.fill(bx0, pos, bx0 + 1, pos + alturaPolegar, 0xFF7A4420);
 		}
 
 		Text total = Text.translatable("tooltip.magia.grimorio.paginas", d.feiticos().size());
@@ -314,14 +329,15 @@ public class GrimorioScreen extends Screen {
 					elemento = e;
 					List<Integer> lista = doElemento(d, e);
 					escolhido = lista.contains(d.indiceAtual()) ? d.indiceAtual() : (lista.isEmpty() ? -1 : lista.get(0));
+					mostrar(lista, escolhido);
 					som(1.0f);
 				}
 				return true;
 			}
 		}
 		List<Integer> lista = doElemento(d, elemento);
-		for (int k = 0; k < lista.size(); k++) {
-			if (dentro(mouseX, mouseY, linhaDaLista(k))) {
+		for (int k = rolagem; k < Math.min(lista.size(), rolagem + VISIVEIS); k++) {
+			if (dentro(mouseX, mouseY, linhaDaLista(k - rolagem))) {
 				escolhido = lista.get(k);
 				som(1.4f);
 				return true;
@@ -334,6 +350,21 @@ public class GrimorioScreen extends Screen {
 			return true;
 		}
 		return super.mouseClicked(mouseX, mouseY, botao);
+	}
+
+	/** Rola a lista até a linha do feitiço "indice" aparecer. */
+	private void mostrar(List<Integer> lista, int indice) {
+		int k = lista.indexOf(indice);
+		rolagem = k < 0 ? 0 : Math.max(0, k - VISIVEIS / 2);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+		if (mouseX < bx + L / 2.0) {   // página da esquerda
+			rolagem -= (int) Math.signum(vertical);
+			return true;
+		}
+		return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
 	}
 
 	private void som(float tom) {
