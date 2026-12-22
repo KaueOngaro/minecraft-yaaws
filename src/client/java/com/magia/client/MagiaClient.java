@@ -23,7 +23,7 @@ public class MagiaClient implements ClientModInitializer {
 		// Túnica de Mago com saia, mangas largas e capuz
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new TunicaRenderer(), com.magia.item.ModItems.TUNICA_DE_MAGO);
 		// Itens de cabeça com modelos 3D próprios
-		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("capuz_do_cultista", ModelosDeCabeca::capuzDoCultista), com.magia.item.ModItems.CAPUZ_DO_CULTISTA);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("chapeu_do_necromante", ModelosDeCabeca::chapeuDoNecromante), com.magia.item.ModItems.CHAPEU_DO_NECROMANTE);
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("coroa_ignea", ModelosDeCabeca::coroaIgnea), com.magia.item.ModItems.COROA_IGNEA);
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("elmo_das_mares", ModelosDeCabeca::elmoDasMares), com.magia.item.ModItems.ELMO_DAS_MARES);
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("capuz_dos_ventos", ModelosDeCabeca::capuzDosVentos), com.magia.item.ModItems.CAPUZ_DOS_VENTOS);

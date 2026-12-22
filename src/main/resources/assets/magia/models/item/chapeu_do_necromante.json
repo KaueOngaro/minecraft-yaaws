@@ -1,6 +1,6 @@
 {
 	"parent": "minecraft:item/generated",
 	"textures": {
-		"layer0": "magia:item/capuz_do_cultista"
+		"layer0": "magia:item/chapeu_do_necromante"
 	}
 }

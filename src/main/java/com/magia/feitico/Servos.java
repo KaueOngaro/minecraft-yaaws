@@ -55,7 +55,7 @@ public class Servos {
 				(mensagem, contexto) -> com.magia.acessorio.PoderesDeCabeca.ativar(contexto.player(), mensagem.chamar()));
 	}
 
-	// ---------- Ordens do Capuz do Cultista ----------
+	// ---------- Ordens do Chapéu do Necromante ----------
 
 	/** Tecla G: ataca o que está na mira; sem alvo, alterna ficar/seguir. Com Shift: chama todos de volta. */
 	public static void ordem(ServerPlayerEntity jogador, boolean chamar) {
@@ -201,7 +201,7 @@ public class Servos {
 
 	/**
 	 * Ataca o monstro mais perto; sem monstros, segue o dono (ou volta ao lugar que guarda).
-	 * Nunca mira em jogadores nem em outros servos. Com o Capuz do Cultista na cabeça do dono, ficam mais fortes.
+	 * Nunca mira em jogadores nem em outros servos. Com o Chapéu do Necromante na cabeça do dono, ficam mais fortes.
 	 */
 	private static void comandar(ServerWorld mundo, MobEntity servo) {
 		PlayerEntity dono = dono(mundo, servo);

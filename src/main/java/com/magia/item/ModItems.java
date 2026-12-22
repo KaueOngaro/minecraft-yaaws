@@ -38,7 +38,7 @@ public class ModItems {
 
 	/** Itens de cabeça especializados, um por elemento (o poder de cada um está em PoderesDeCabeca). */
 	public static final java.util.Map<com.magia.Elemento, Item> CABECAS = new java.util.EnumMap<>(com.magia.Elemento.class);
-	public static final Item CAPUZ_DO_CULTISTA = cabeca("capuz_do_cultista", com.magia.Elemento.NECROMANCIA);
+	public static final Item CHAPEU_DO_NECROMANTE = cabeca("chapeu_do_necromante", com.magia.Elemento.NECROMANCIA);
 	public static final Item COROA_IGNEA = cabeca("coroa_ignea", com.magia.Elemento.FOGO);
 	public static final Item ELMO_DAS_MARES = cabeca("elmo_das_mares", com.magia.Elemento.AGUA);
 	public static final Item CAPUZ_DOS_VENTOS = cabeca("capuz_dos_ventos", com.magia.Elemento.AR);

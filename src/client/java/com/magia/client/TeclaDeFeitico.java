@@ -24,7 +24,7 @@ public class TeclaDeFeitico {
 	public static void registrar() {
 		roda = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.magia.abrir_grimorio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.magia"));
-		// Tecla G: poder do item de cabeça (Capuz do Cultista comanda os servos, Capuz do Vazio teleporta)
+		// Tecla G: poder do item de cabeça (Chapéu do Necromante comanda os servos, Capuz do Vazio teleporta)
 		comandar = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.magia.comandar_servos", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.magia"));
 		ClientTickEvents.END_CLIENT_TICK.register(cliente -> {
