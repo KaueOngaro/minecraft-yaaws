@@ -86,8 +86,10 @@ public class AltarScreenHandler extends ScreenHandler {
 		Feitico feitico = r.feitico();
 
 		// Gasta os reagentes e a tinta
-		entradas.getStack(ELEMENTO).decrement(r.reagenteDoElemento().quantidade());
-		entradas.getStack(MANIFESTACAO).decrement(r.reagenteDaManifestacao().quantidade());
+		if (r.escreveNovo()) {   // acrescentar modificador não gasta os reagentes do feitiço
+			entradas.getStack(ELEMENTO).decrement(r.reagenteDoElemento().quantidade());
+			entradas.getStack(MANIFESTACAO).decrement(r.reagenteDaManifestacao().quantidade());
+		}
 		if (r.reagenteDoModificador() != null) entradas.getStack(MODIFICADOR).decrement(r.reagenteDoModificador().quantidade());
 		entradas.getStack(TINTA).decrement(ReceitasDoAltar.TINTA_POR_FEITICO);
 

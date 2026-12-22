@@ -59,11 +59,6 @@ public enum Modificador implements StringIdentifiable {
 		return Text.translatable("modificador.magia." + id).formatted(Formatting.GOLD);
 	}
 
-	/** Como ele aparece depois do nome do feitiço, ex.: "Amplificado(a)" → usamos substantivos: "Potência". */
-	public MutableText sufixo() {
-		return Text.translatable("modificador.magia." + id + ".sufixo");
-	}
-
 	/** Mexe nos atributos da varinha só para esta conjuração. */
 	public void aplicar(Atributos a) {
 		switch (this) {

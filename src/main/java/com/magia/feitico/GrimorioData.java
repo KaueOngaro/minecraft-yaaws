@@ -40,13 +40,28 @@ public record GrimorioData(List<Feitico> feiticos, int selecionado) {
 		return feiticos.isEmpty() ? 0 : Math.floorMod(selecionado, feiticos.size());
 	}
 
+	/** Se o grimório já tem este Elemento × Manifestação (com ou sem modificadores). */
 	public boolean conhece(Feitico feitico) {
-		return feiticos.contains(feitico);
+		return versaoDe(feitico).isPresent();
 	}
 
-	/** Escreve um feitiço novo (e já deixa ele selecionado). */
+	/** A versão escrita neste grimório do mesmo Elemento × Manifestação. */
+	public Optional<Feitico> versaoDe(Feitico feitico) {
+		return feiticos.stream().filter(f -> f.mesmaBase(feitico)).findFirst();
+	}
+
+	/**
+	 * Escreve um feitiço (e já deixa ele selecionado). Se já existe o mesmo Elemento × Manifestação,
+	 * a versão nova substitui a antiga no mesmo lugar (é assim que os modificadores são adicionados).
+	 */
 	public GrimorioData com(Feitico feitico) {
 		List<Feitico> nova = new ArrayList<>(feiticos);
+		for (int i = 0; i < nova.size(); i++) {
+			if (nova.get(i).mesmaBase(feitico)) {
+				nova.set(i, feitico);
+				return new GrimorioData(nova, i);
+			}
+		}
 		nova.add(feitico);
 		return new GrimorioData(nova, nova.size() - 1);
 	}

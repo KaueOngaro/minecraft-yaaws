@@ -213,21 +213,40 @@ public class EstiloLivro {
 		ctx.setShaderColor(((clara >> 16) & 255) / 255f, ((clara >> 8) & 255) / 255f, (clara & 255) / 255f, 1f);
 		ctx.drawTexture(glifo, x + margem, y + margem, g, g, 0, 0, 16, 16, 16, 16);
 		ctx.setShaderColor(1f, 1f, 1f, 1f);
-		// Modificador: um losango colorido no canto de cima à direita
-		if (f.modificador() != com.magia.feitico.Modificador.NENHUM) {
-			int r = Math.max(2, tamanho / 6);
-			int cx = x + tamanho - r - 1, cy = y + r + 1;
-			int corMod = 0xFF000000 | f.modificador().cor;
-			for (int dy = -r - 1; dy <= r + 1; dy++) {   // contorno escuro
-				int w = r + 1 - Math.abs(dy);
-				ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, 0xFF1A0A04);
-			}
-			for (int dy = -r; dy <= r; dy++) {
-				int w = r - Math.abs(dy);
-				ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, corMod);
-			}
-			ctx.fill(cx, cy - r + 1, cx + 1, cy - r + 2, 0xFFFFFFFF);   // brilho
+		// Modificadores: um losango colorido para cada, na borda de cima, da direita para a esquerda
+		int r = Math.max(1, tamanho / 9);
+		int cx = x + tamanho - r - 2, cy = y + r + 2;
+		for (com.magia.feitico.Modificador mod : f.modificadores()) {
+			losango(ctx, cx, cy, r, 0xFF000000 | mod.cor);
+			cx -= 2 * r + 3;
 		}
+	}
+
+	private static void losango(DrawContext ctx, int cx, int cy, int r, int cor) {
+		for (int dy = -r - 1; dy <= r + 1; dy++) {   // contorno escuro
+			int w = r + 1 - Math.abs(dy);
+			ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, 0xFF1A0A04);
+		}
+		for (int dy = -r; dy <= r; dy++) {
+			int w = r - Math.abs(dy);
+			ctx.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, cor);
+		}
+	}
+
+	/** Ícone de um modificador: moldura na cor dele e o símbolo claro por cima. */
+	public static void iconeModificador(DrawContext ctx, com.magia.feitico.Modificador mod, int x, int y, int tamanho) {
+		int cor = mod.cor;
+		ctx.fill(x, y, x + tamanho, y + tamanho, 0xFF1A0A04);
+		ctx.fill(x + 1, y + 1, x + tamanho - 1, y + tamanho - 1, 0xFF000000 | misturar(cor, 0xFFFFFF, 0.3f));
+		ctx.fill(x + 2, y + 2, x + tamanho - 1, y + tamanho - 1, 0xFF000000 | misturar(cor, 0x000000, 0.55f));
+		Identifier glifo = Magia.id("textures/gui/modificador/" + mod.id + ".png");
+		int m = Math.max(1, tamanho / 8), g = tamanho - 2 * m;
+		ctx.setShaderColor(0f, 0f, 0f, 0.6f);
+		ctx.drawTexture(glifo, x + m + 1, y + m + 1, g, g, 0, 0, 16, 16, 16, 16);
+		int clara = misturar(cor, 0xFFF8E8, 0.75f);
+		ctx.setShaderColor(((clara >> 16) & 255) / 255f, ((clara >> 8) & 255) / 255f, (clara & 255) / 255f, 1f);
+		ctx.drawTexture(glifo, x + m, y + m, g, g, 0, 0, 16, 16, 16, 16);
+		ctx.setShaderColor(1f, 1f, 1f, 1f);
 	}
 
 	public static int misturar(int a, int b, float t) {

@@ -195,7 +195,7 @@ Custos: Projétil 15 · Raio 12/s · Área 35 · Marca 20 de mana. **Controle** 
 
 ## Modificadores (espaço de cima do altar, opcional)
 
-Um modificador por feitiço. A versão modificada é um feitiço separado no grimório, ex.: "Bola de Fogo (Divisão)".
+Os modificadores se acumulam no próprio feitiço (cada um no máximo uma vez) e aparecem como ícones na página dele no grimório. Para acrescentar um modificador a um feitiço que já está no grimório, os reagentes de Elemento e Manifestação só indicam qual é o feitiço e não são gastos; paga-se o reagente do modificador e a tinta. Os custos de mana se multiplicam.
 
 | Modificador | Reagente | Efeito | Mana | Serve em |
 |---|---|---|---|---|

@@ -212,8 +212,8 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			ty[0] += 2;
 			escrever(ctx, f.nome(), tx + 27, ty, larguraTexto - 27);
 			escrever(ctx, f.combinacao().formatted(Formatting.GRAY), tx + 27, ty, larguraTexto - 27);
-			if (f.modificador() != Modificador.NENHUM) {
-				escrever(ctx, Text.literal("+ ").append(f.modificador().nome()), tx + 27, ty, larguraTexto - 27);
+			for (Modificador mod : f.modificadores()) {
+				escrever(ctx, Text.literal("+ ").append(mod.nome()), tx + 27, ty, larguraTexto - 27);
 			}
 			ty[0] = Math.max(ty[0], topoIcone + 25);
 			EstiloLivro.ornamento(ctx, tx, ty[0], larguraTexto);
@@ -223,9 +223,7 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			}
 			ty[0] += 4;
 			escrever(ctx, Text.translatable("altar.magia.custo").formatted(Formatting.GRAY), tx, ty, larguraTexto);
-			List<Ingrediente> custo = new java.util.ArrayList<>(List.of(r.reagenteDoElemento(), r.reagenteDaManifestacao()));
-			if (r.reagenteDoModificador() != null) custo.add(r.reagenteDoModificador());
-			for (Ingrediente ing : custo) {
+			for (Ingrediente ing : r.custo()) {
 				escrever(ctx, Text.literal(" • " + ing.quantidade() + "× ").append(ing.item().getName()).formatted(Formatting.WHITE), tx, ty, larguraTexto);
 			}
 			escrever(ctx, Text.literal(" • " + ReceitasDoAltar.TINTA_POR_FEITICO + "× ").append(ReceitasDoAltar.TINTA.getName()).formatted(Formatting.BLUE), tx, ty, larguraTexto);
@@ -236,6 +234,10 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			Formatting cor = r.situacao() == Situacao.PRONTO ? Formatting.GREEN : Formatting.RED;
 			MutableText msg = r.situacao() == Situacao.NAO_COMBINA
 					? Text.translatable(r.situacao().chave(), r.modificador().nome(), r.manifestacao().nome()).formatted(cor)
+					: r.situacao() == Situacao.JA_TEM_MODIFICADOR
+					? Text.translatable(r.situacao().chave(), r.feitico().nome(), r.modificador().nome()).formatted(cor)
+					: r.situacao() == Situacao.PRONTO && !r.escreveNovo()
+					? Text.translatable("altar.magia.situacao.pronto_modificador", r.modificador().nome()).formatted(cor)
 					: Text.translatable(r.situacao().chave(),
 					r.elemento() != null ? r.elemento().nome() : Text.empty(),
 					r.manifestacao() != null ? r.manifestacao().nome() : Text.empty()).formatted(cor);

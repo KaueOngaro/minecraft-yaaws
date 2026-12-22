@@ -5,16 +5,36 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 
 
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+
 /**
- * Um feitiço = um Elemento × uma Manifestação (uma casa da matriz), com um Modificador opcional.
+ * Um feitiço = um Elemento × uma Manifestação (uma casa da matriz), mais os Modificadores
+ * que foram sendo adicionados no altar (cada um no máximo uma vez, sempre em ordem).
  */
-public record Feitico(Elemento elemento, Manifestacao manifestacao, Modificador modificador) {
+public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modificador> modificadores) {
+	public Feitico {
+		// sem repetidos, sem NENHUM, em ordem fixa (assim dois feitiços iguais são sempre "equals")
+		EnumSet<Modificador> conjunto = EnumSet.noneOf(Modificador.class);
+		for (Modificador m : modificadores) if (m != Modificador.NENHUM) conjunto.add(m);
+		modificadores = List.copyOf(conjunto);
+	}
+
 	public Feitico(Elemento elemento, Manifestacao manifestacao) {
-		this(elemento, manifestacao, Modificador.NENHUM);
+		this(elemento, manifestacao, List.of());
+	}
+
+	/** Lê também o formato antigo, que tinha um único "modificador". */
+	private static Feitico ler(Elemento e, Manifestacao m, Modificador antigo, List<Modificador> lista) {
+		List<Modificador> todos = new ArrayList<>(lista);
+		todos.add(antigo);
+		return new Feitico(e, m, todos);
 	}
 
 	public static final Feitico BOLA_DE_FOGO = new Feitico(Elemento.FOGO, Manifestacao.PROJETIL);
@@ -22,28 +42,41 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, Modificador 
 	public static final Codec<Feitico> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Elemento.CODEC.fieldOf("elemento").forGetter(Feitico::elemento),
 			Manifestacao.CODEC.fieldOf("manifestacao").forGetter(Feitico::manifestacao),
-			// opcional: grimórios antigos não têm modificador
-			Modificador.CODEC.optionalFieldOf("modificador", Modificador.NENHUM).forGetter(Feitico::modificador)
-	).apply(i, Feitico::new));
+			// formato antigo (um modificador só); nunca é mais escrito
+			Modificador.CODEC.optionalFieldOf("modificador", Modificador.NENHUM).forGetter(f -> Modificador.NENHUM),
+			Modificador.CODEC.listOf().optionalFieldOf("modificadores", List.of()).forGetter(Feitico::modificadores)
+	).apply(i, Feitico::ler));
 
 	public static final PacketCodec<ByteBuf, Feitico> PACKET_CODEC = PacketCodec.tuple(
 			Elemento.PACKET_CODEC, Feitico::elemento,
 			Manifestacao.PACKET_CODEC, Feitico::manifestacao,
-			Modificador.PACKET_CODEC, Feitico::modificador,
+			Modificador.PACKET_CODEC.collect(PacketCodecs.toList()), Feitico::modificadores,
 			Feitico::new);
 
-	/** Nome do feitiço, ex.: "Bola de Fogo" ou "Bola de Fogo (Divisão)", na cor do elemento. */
+	/** Nome do feitiço, ex.: "Bola de Fogo", na cor do elemento. Os modificadores aparecem como ícones. */
 	public MutableText nome() {
-		MutableText base = Text.translatable("feitico.magia." + elemento.id + "." + manifestacao.id);
-		if (modificador != Modificador.NENHUM) {
-			base = Text.translatable("feitico.magia.com_modificador", base, modificador.sufixo());
-		}
-		return base.formatted(elemento.cor);
+		return Text.translatable("feitico.magia." + elemento.id + "." + manifestacao.id).formatted(elemento.cor);
 	}
 
-	/** O mesmo feitiço sem modificador (para descrição, duração base etc.). */
+	/** O mesmo feitiço sem modificadores. */
 	public Feitico base() {
-		return modificador == Modificador.NENHUM ? this : new Feitico(elemento, manifestacao);
+		return modificadores.isEmpty() ? this : new Feitico(elemento, manifestacao);
+	}
+
+	/** Mesmo Elemento × Manifestação (ignora modificadores). */
+	public boolean mesmaBase(Feitico outro) {
+		return elemento == outro.elemento && manifestacao == outro.manifestacao;
+	}
+
+	public boolean tem(Modificador m) {
+		return modificadores.contains(m);
+	}
+
+	/** Este feitiço com mais um modificador. */
+	public Feitico com(Modificador m) {
+		List<Modificador> nova = new ArrayList<>(modificadores);
+		nova.add(m);
+		return new Feitico(elemento, manifestacao, nova);
 	}
 
 	/** "Fogo × Projétil" */
@@ -58,7 +91,9 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, Modificador 
 
 	/** Mana que o feitiço gasta (no Raio: por segundo). */
 	public float custoMana() {
-		return manifestacao.custo * (controle() ? 0.7f : 1f) * modificador.custo;
+		float custo = manifestacao.custo * (controle() ? 0.7f : 1f);
+		for (Modificador m : modificadores) custo *= m.custo;
+		return custo;
 	}
 
 	/** Duração permanente (até morrer), para os Servos. */
@@ -70,7 +105,7 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, Modificador 
 	 */
 	public int duracaoBase() {
 		int d = duracaoSemModificador();
-		return modificador == Modificador.PROLONGAR && d > 0 ? d * 2 : d;
+		return tem(Modificador.PROLONGAR) && d > 0 ? d * 2 : d;
 	}
 
 	private int duracaoSemModificador() {

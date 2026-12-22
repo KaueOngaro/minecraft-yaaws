@@ -79,6 +79,8 @@ public class GrimorioScreen extends Screen {
 
 	// ---------- Desenho ----------
 
+	private com.magia.feitico.Modificador modificadorApontado = null;
+
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
 		GrimorioData d = dados();
@@ -93,6 +95,13 @@ public class GrimorioScreen extends Screen {
 		paginaEsquerda(ctx, d, mouseX, mouseY);
 		paginaDireita(ctx, d, mouseX, mouseY);
 
+		if (modificadorApontado != null) {
+			List<OrderedText> linhas = new java.util.ArrayList<>();
+			linhas.add(modificadorApontado.nome().asOrderedText());
+			linhas.addAll(textRenderer.wrapLines(Text.translatable("modificador.magia." + modificadorApontado.id + ".desc")
+					.formatted(net.minecraft.util.Formatting.GRAY), 160));
+			ctx.drawOrderedTooltip(textRenderer, linhas, mouseX, mouseY);
+		}
 		if (tabApontada != null) {
 			int n = doElemento(d, tabApontada).size();
 			ctx.drawTooltip(textRenderer, List.of(tabApontada.nome(),
@@ -200,13 +209,6 @@ public class GrimorioScreen extends Screen {
 			ctx.drawText(textRenderer, linha, x, y, TINTA, false);
 			y += 10;
 		}
-		if (f.modificador() != com.magia.feitico.Modificador.NENHUM) {
-			for (OrderedText linha : textRenderer.wrapLines(Text.literal("+ ").append(Text.translatable(
-					"modificador.magia." + f.modificador().id + ".desc")), largura)) {
-				ctx.drawText(textRenderer, linha, x, y, DOURADO, false);
-				y += 10;
-			}
-		}
 		y += 6;
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.elemento", f.elemento().nome().getString()), x, y, TINTA_CLARA);
 		pequeno(ctx, Text.translatable("tela.magia.grimorio.manifestacao", f.manifestacao().nome().getString()), x, y + 9, TINTA_CLARA);
@@ -234,6 +236,19 @@ public class GrimorioScreen extends Screen {
 			pequeno(ctx, Text.translatable("tela.magia.grimorio.em_volta"), x, linha, DOURADO);
 		} else if (f.manifestacao() == com.magia.feitico.Manifestacao.INVOCACAO) {
 			pequeno(ctx, Text.translatable("tela.magia.grimorio.aos_pes"), x, linha, DOURADO);
+		}
+		if (f.manifestacao() == com.magia.feitico.Manifestacao.MARCA || f.manifestacao() == com.magia.feitico.Manifestacao.AREA
+				|| f.manifestacao() == com.magia.feitico.Manifestacao.INVOCACAO) {
+			linha += 9;
+		}
+
+		// Modificadores acrescentados no altar: um ícone para cada (passe o mouse para ver o que fazem)
+		modificadorApontado = null;
+		int mx = x;
+		for (com.magia.feitico.Modificador mod : f.modificadores()) {
+			EstiloLivro.iconeModificador(ctx, mod, mx, linha + 3, 18);
+			if (mouseX >= mx && mouseX < mx + 18 && mouseY >= linha + 3 && mouseY < linha + 21) modificadorApontado = mod;
+			mx += 21;
 		}
 
 		// Botão "Preparar"

@@ -44,9 +44,9 @@ public class Conjuracao {
 
 	// ---------- Projétil ----------
 
-	public static void projetil(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Efeito nucleo, Modificador mod) {
-		int ricochetes = mod == Modificador.RICOCHETEAR ? 2 : 0;
-		if (mod == Modificador.DIVIDIR) {   // três projéteis em leque
+	public static void projetil(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Efeito nucleo, java.util.List<Modificador> mods) {
+		int ricochetes = mods.contains(Modificador.RICOCHETEAR) ? 2 : 0;
+		if (mods.contains(Modificador.DIVIDIR)) {   // três projéteis em leque
 			for (float desvio : new float[]{-12f, 0f, 12f}) lancar(mundo, jogador, e, a, nucleo, jogador.getYaw() + desvio, ricochetes);
 		} else {
 			lancar(mundo, jogador, e, a, nucleo, jogador.getYaw(), ricochetes);
@@ -93,9 +93,9 @@ public class Conjuracao {
 		return chao.getType() == HitResult.Type.MISS ? fim : chao.getPos();
 	}
 
-	public static void area(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d centro, Modificador mod) {
+	public static void area(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d centro, java.util.List<Modificador> mods) {
 		area(mundo, jogador, e, a, centro);
-		if (mod == Modificador.DIVIDIR) {   // mais duas áreas, uma de cada lado
+		if (mods.contains(Modificador.DIVIDIR)) {   // mais duas áreas, uma de cada lado
 			Vec3d lado = ladoDe(jogador).multiply(5);
 			area(mundo, jogador, e, a, noChao(mundo, centro.add(lado)));
 			area(mundo, jogador, e, a, noChao(mundo, centro.subtract(lado)));
@@ -251,9 +251,9 @@ public class Conjuracao {
 		return r != null && r.getEntity() instanceof LivingEntity vivo ? vivo : null;
 	}
 
-	public static void marca(ServerWorld mundo, PlayerEntity jogador, LivingEntity alvo, Elemento e, Atributos a, Modificador mod) {
+	public static void marca(ServerWorld mundo, PlayerEntity jogador, LivingEntity alvo, Elemento e, Atributos a, java.util.List<Modificador> mods) {
 		marca(mundo, jogador, alvo, e, a);
-		if (mod == Modificador.DIVIDIR && alvo != jogador) {   // mais 2 alvos perto do primeiro
+		if (mods.contains(Modificador.DIVIDIR) && alvo != jogador) {   // mais 2 alvos perto do primeiro
 			mundo.getEntitiesByClass(LivingEntity.class, alvo.getBoundingBox().expand(8),
 							x -> x != alvo && x != jogador && x.isAlive() && !(x instanceof PlayerEntity))
 					.stream().sorted(java.util.Comparator.comparingDouble(x -> x.squaredDistanceTo(alvo)))
@@ -303,7 +303,7 @@ public class Conjuracao {
 
 	// ---------- Raio (contínuo, chamado várias vezes por segundo) ----------
 
-	public static void raio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean pulso, Modificador mod) {
+	public static void raio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean pulso, java.util.List<Modificador> mods) {
 		Vec3d inicio = jogador.getEyePos().add(0, -0.25, 0);
 		Vec3d fim = fimDoRaio(jogador, ALCANCE_RAIO);
 		EntityHitResult acerto = raioDeVisao(jogador, ALCANCE_RAIO);
@@ -312,7 +312,7 @@ public class Conjuracao {
 		linha(mundo, inicio.add(jogador.getRotationVec(1f).multiply(0.6)), fim, particula(e), 0.35);
 		// Ricochetear: o raio salta do alvo para o vizinho mais perto
 		LivingEntity segundo = null;
-		if (mod == Modificador.RICOCHETEAR && acerto != null && acerto.getEntity() instanceof LivingEntity primeiro) {
+		if (mods.contains(Modificador.RICOCHETEAR) && acerto != null && acerto.getEntity() instanceof LivingEntity primeiro) {
 			segundo = mundo.getEntitiesByClass(LivingEntity.class, primeiro.getBoundingBox().expand(6),
 							x -> x != primeiro && x != jogador && x.isAlive())
 					.stream().min(java.util.Comparator.comparingDouble(x -> x.squaredDistanceTo(primeiro))).orElse(null);
@@ -401,9 +401,9 @@ public class Conjuracao {
 
 	// ---------- Invocação (onde a mira aponta; agachado, aos seus pés) ----------
 
-	public static void invocacao(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean aosPes, Modificador mod) {
+	public static void invocacao(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean aosPes, java.util.List<Modificador> mods) {
 		Vec3d pos = aosPes ? jogador.getPos() : pontoMirado(jogador, 16);
-		if (mod == Modificador.DIVIDIR) {   // duas invocações, uma de cada lado
+		if (mods.contains(Modificador.DIVIDIR)) {   // duas invocações, uma de cada lado
 			Vec3d lado = ladoDe(jogador).multiply(e == Elemento.TERRA ? 3 : 4);
 			invocar(mundo, jogador, e, a, noChao(mundo, pos.add(lado)));
 			invocar(mundo, jogador, e, a, noChao(mundo, pos.subtract(lado)));
