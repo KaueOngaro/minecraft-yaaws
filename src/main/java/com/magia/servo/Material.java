@@ -13,13 +13,13 @@ import net.minecraft.util.StringIdentifiable;
  */
 public enum Material implements StringIdentifiable {
 	//            item                quantidade  vida armadura dano  velocidade
-	CARNE("carne", Items.ROTTEN_FLESH, 8,       30,  2,       5,    0.23),
-	OSSO("osso", Items.BONE, 8,                 22,  6,       4,    0.30),
-	ARANHA("aranha", Items.SPIDER_EYE, 4,       26,  2,       4,    0.28),
-	POLVORA("polvora", Items.GUNPOWDER, 6,      20,  0,       6,    0.26),
-	FERRO("ferro", Items.IRON_INGOT, 6,         50,  10,      10,   0.20),
-	BLAZE("blaze", Items.BLAZE_ROD, 3,          28,  4,       6,    0.25),
-	ENDER("ender", Items.ENDER_PEARL, 3,        30,  2,       7,    0.32);
+	CARNE("carne", Items.ROTTEN_FLESH, 4,       30,  2,       5,    0.23),
+	OSSO("osso", Items.BONE, 4,                 22,  6,       4,    0.30),
+	ARANHA("aranha", Items.SPIDER_EYE, 2,       26,  2,       4,    0.28),
+	POLVORA("polvora", Items.GUNPOWDER, 3,      20,  0,       6,    0.26),
+	FERRO("ferro", Items.IRON_INGOT, 3,         50,  10,      10,   0.20),
+	BLAZE("blaze", Items.BLAZE_ROD, 2,          28,  4,       6,    0.25),
+	ENDER("ender", Items.ENDER_PEARL, 2,        30,  2,       7,    0.32);
 
 	public static final com.mojang.serialization.Codec<Material> CODEC = StringIdentifiable.createCodec(Material::values);
 

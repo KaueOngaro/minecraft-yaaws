@@ -161,15 +161,22 @@ Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 Lapis L
 
 Monte seu próprio servo com partes de mobs na **Stitching Table** e dê vida a ele com qualquer feitiço de **Necromancy** (projétil, raio, área ou marca acertando o corpo). Cada jogador pode ter até **3** de pé.
 
-**Stitching Table**:
+**Stitching Table** (uma laje de pedra de 2 blocos, como uma cama):
 
 | | | |
 |:-:|:-:|:-:|
-| String | Bone | String |
-| Planks (any) | Planks (any) | Planks (any) |
-| Planks (any) | · | Planks (any) |
+| Glass Bottle | Bone | Glass Bottle |
+| Polished Deepslate | Polished Deepslate | Polished Deepslate |
+| Polished Deepslate | · | Polished Deepslate |
 
-Na mesa, coloque um material em cada encaixe (**cabeça, tronco, braços e pernas**) e **4 String**, e clique em **Costurar**. O corpo fica deitado em cima da mesa esperando o feitiço.
+Como funciona, parecido com uma fornalha:
+
+1. Coloque um material em cada encaixe: **cabeça, tronco, braços e pernas**
+2. Encha os **três potes** no pé da mesa: **Rotten Flesh**, **Bone** e **String**. Eles são o combustível: cada parte construída gasta 2 Rotten Flesh, 2 Bone e 1 String
+3. A mesa costura **uma parte de cada vez**, sozinha, e cada parte pronta **aparece deitada em cima da mesa**
+4. Com as 4 partes prontas, o corpo inteiro fica deitado esperando o feitiço de Necromancy
+
+Depois de acordado:
 
 - **Clique direito** no servo (mão vazia): ficar / seguir
 - **Shift + clique direito** (mão vazia): descostura o servo e devolve parte dos materiais
@@ -180,13 +187,13 @@ A **cabeça** decide o comportamento, o **tronco** a vida e a defesa, os **braç
 
 | Material (por encaixe) | Cabeça | Tronco | Braços | Pernas |
 |---|---|---|---|---|
-| **8× Rotten Flesh** | Faminto: se cura a cada golpe | 15 ❤, regenera devagar | 5 de dano, dá fome | Lento |
-| **8× Bone** | Arqueiro: atira flechas de longe | 11 ❤, armadura alta | 4 de dano, bate duas vezes mais rápido | Rápido |
-| **4× Spider Eye** | Caçador: enxerga longe e faz o alvo brilhar | 13 ❤, imune a veneno | 4 de dano, envenena | Sobe paredes |
-| **6× Gunpowder** | Explode ao morrer (sem quebrar blocos) | 10 ❤, imune a explosões | 6 de dano, o golpe explode em volta | Dá saltos até o alvo |
-| **6× Iron Ingot** | Protetor: puxa para si os monstros que miram em você | 25 ❤, armadura muito alta, não é empurrado | 10 de dano, joga o alvo para cima | Muito lento, quase não é empurrado |
-| **3× Blaze Rod** | Atira bolas de fogo | 14 ❤, imune a fogo e lava | 6 de dano, põe fogo | Cai devagar, sem dano de queda |
-| **3× Ender Pearl** | Teleporta até o alvo quando ele está longe | 15 ❤, desvia de flechas teleportando | 7 de dano, teleporta o alvo para longe | O mais rápido |
+| **4× Rotten Flesh** | Faminto: se cura a cada golpe | 15 ❤, regenera devagar | 5 de dano, dá fome | Lento |
+| **4× Bone** | Arqueiro: atira flechas de longe | 11 ❤, armadura alta | 4 de dano, bate duas vezes mais rápido | Rápido |
+| **2× Spider Eye** | Caçador: enxerga longe e faz o alvo brilhar | 13 ❤, imune a veneno | 4 de dano, envenena | Sobe paredes |
+| **3× Gunpowder** | Explode ao morrer (sem quebrar blocos) | 10 ❤, imune a explosões | 6 de dano, o golpe explode em volta | Dá saltos até o alvo |
+| **3× Iron Ingot** | Protetor: puxa para si os monstros que miram em você | 25 ❤, armadura muito alta, não é empurrado | 10 de dano, joga o alvo para cima | Muito lento, quase não é empurrado |
+| **2× Blaze Rod** | Atira bolas de fogo | 14 ❤, imune a fogo e lava | 6 de dano, põe fogo | Cai devagar, sem dano de queda |
+| **2× Ender Pearl** | Teleporta até o alvo quando ele está longe | 15 ❤, desvia de flechas teleportando | 7 de dano, teleporta o alvo para longe | O mais rápido |
 
 ## Os 60 feitiços
 

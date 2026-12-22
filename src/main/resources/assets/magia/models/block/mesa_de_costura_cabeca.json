@@ -1,0 +1,68 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"particle": "magia:block/costura_pedra_lado",
+		"topo": "magia:block/costura_pedra_topo",
+		"lado": "magia:block/costura_pedra_lado",
+		"vidro": "magia:block/costura_vidro",
+		"rolha": "magia:block/costura_rolha"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				10,
+				16
+			],
+			"faces": {
+				"up": {
+					"texture": "#topo"
+				},
+				"down": {
+					"texture": "#lado"
+				},
+				"north": {
+					"texture": "#lado",
+					"uv": [
+						0,
+						6,
+						16,
+						16
+					]
+				},
+				"south": {
+					"texture": "#lado",
+					"uv": [
+						0,
+						6,
+						16,
+						16
+					]
+				},
+				"east": {
+					"texture": "#lado",
+					"uv": [
+						0,
+						6,
+						16,
+						16
+					]
+				},
+				"west": {
+					"texture": "#lado",
+					"uv": [
+						0,
+						6,
+						16,
+						16
+					]
+				}
+			}
+		}
+	]
+}

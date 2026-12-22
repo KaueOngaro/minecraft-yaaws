@@ -1,19 +1,33 @@
 {
 	"variants": {
-		"facing=north": {
-			"model": "magia:block/mesa_de_costura",
-			"y": 0
+		"facing=north,part=head": {
+			"model": "magia:block/mesa_de_costura_cabeca"
 		},
-		"facing=east": {
-			"model": "magia:block/mesa_de_costura",
+		"facing=north,part=foot": {
+			"model": "magia:block/mesa_de_costura_pe"
+		},
+		"facing=east,part=head": {
+			"model": "magia:block/mesa_de_costura_cabeca",
 			"y": 90
 		},
-		"facing=south": {
-			"model": "magia:block/mesa_de_costura",
+		"facing=east,part=foot": {
+			"model": "magia:block/mesa_de_costura_pe",
+			"y": 90
+		},
+		"facing=south,part=head": {
+			"model": "magia:block/mesa_de_costura_cabeca",
 			"y": 180
 		},
-		"facing=west": {
-			"model": "magia:block/mesa_de_costura",
+		"facing=south,part=foot": {
+			"model": "magia:block/mesa_de_costura_pe",
+			"y": 180
+		},
+		"facing=west,part=head": {
+			"model": "magia:block/mesa_de_costura_cabeca",
+			"y": 270
+		},
+		"facing=west,part=foot": {
+			"model": "magia:block/mesa_de_costura_pe",
 			"y": 270
 		}
 	}

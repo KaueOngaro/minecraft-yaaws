@@ -2,11 +2,13 @@ package com.magia.client;
 
 import com.magia.servo.Material;
 import com.magia.servo.Material.Encaixe;
+import com.magia.servo.MesaDeCosturaBlockEntity;
 import com.magia.servo.MesaDeCosturaScreenHandler;
 import com.magia.servo.MesaDeCosturaScreenHandler.Situacao;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
@@ -16,12 +18,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tela da Mesa de Costura no estilo de livro: os encaixes em forma de corpo na página esquerda;
- * na direita, os status do servo que vai sair e o que cada parte faz.
+ * Tela da Mesa de Costura no estilo de livro: encaixes em forma de corpo e os três potes
+ * (carne podre, ossos e linha) na página esquerda; na direita, os status do servo e o que cada parte faz.
  */
 public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandler> {
 	private static final int LARGURA_PAINEL = 170, ESPACO = 6;
-	private EstiloLivro.BotaoDeCouro botaoCosturar;
 
 	public MesaDeCosturaScreen(MesaDeCosturaScreenHandler handler, PlayerInventory inventario, Text titulo) {
 		super(handler, inventario, titulo);
@@ -34,15 +35,6 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 	protected void init() {
 		super.init();
 		x = (width - (backgroundWidth + ESPACO + LARGURA_PAINEL)) / 2;
-		botaoCosturar = addDrawableChild(new EstiloLivro.BotaoDeCouro(x + 100, y + 30, 66, 16,
-				Text.translatable("costura.magia.costurar"),
-				b -> client.interactionManager.clickButton(handler.syncId, MesaDeCosturaScreenHandler.BOTAO_COSTURAR)));
-	}
-
-	@Override
-	protected void handledScreenTick() {
-		super.handledScreenTick();
-		botaoCosturar.active = handler.avaliar() == Situacao.PRONTO;
 	}
 
 	@Override
@@ -54,27 +46,67 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 	@Override
 	protected void drawBackground(DrawContext ctx, float delta, int mouseX, int mouseY) {
 		EstiloLivro.livro(ctx, x, y, backgroundWidth, ESPACO, LARGURA_PAINEL, backgroundHeight);
-		// linhas pontilhadas ligando os encaixes, como uma costura
 		costura(ctx, x + 47, y + 26, x + 47, y + 31);
 		costura(ctx, x + 47, y + 48, x + 47, y + 53);
 		costura(ctx, x + 34, y + 39, x + 39, y + 39);
 		for (Slot slot : handler.slots) {
-			if (slot.id > MesaDeCosturaScreenHandler.LINHA) {
-				EstiloLivro.slot(ctx, x + slot.x - 1, y + slot.y - 1, 18, false);
+			int sx = x + slot.x, sy = y + slot.y;
+			if (slot.id >= MesaDeCosturaBlockEntity.POTE_CARNE && slot.id <= MesaDeCosturaBlockEntity.POTE_LINHA) {
+				pote(ctx, sx, sy);
 			} else {
-				EstiloLivro.slot(ctx, x + slot.x - 1, y + slot.y - 1, 18, slot.id != MesaDeCosturaScreenHandler.LINHA);
+				EstiloLivro.slot(ctx, sx - 1, sy - 1, 18, slot.id < 4);
 			}
 		}
-		// situação embaixo do botão
+		// Partes: pronta (moldura dourada e o material apagado), em construção (barra de progresso)
+		for (Encaixe e : Encaixe.values()) {
+			Slot s = handler.slots.get(e.ordinal());
+			int sx = x + s.x, sy = y + s.y;
+			Material pronta = handler.pronta(e);
+			if (pronta != null) {
+				ctx.fill(sx - 2, sy - 2, sx + 18, sy - 1, EstiloLivro.OURO);
+				ctx.fill(sx - 2, sy + 17, sx + 18, sy + 18, EstiloLivro.OURO);
+				ctx.fill(sx - 2, sy - 2, sx - 1, sy + 18, EstiloLivro.OURO);
+				ctx.fill(sx + 17, sy - 2, sx + 18, sy + 18, EstiloLivro.OURO);
+				if (!s.hasStack()) {
+					ctx.drawItem(new ItemStack(pronta.item), sx, sy);
+					ctx.fill(sx, sy, sx + 16, sy + 16, 200, 0x88E8D8B0);
+				}
+			}
+			if (handler.atual() == e.ordinal()) {
+				int w = Math.round(16 * handler.fracao());
+				ctx.fill(sx, sy + 17, sx + 16, sy + 19, 0xFF5A2E14);
+				ctx.fill(sx, sy + 17, sx + w, sy + 19, EstiloLivro.OURO);
+			}
+		}
+		// rótulos dos potes
+		pequeno(ctx, Text.translatable("costura.magia.potes"), x + 98, y + 22);
 		Situacao s = handler.avaliar();
-		int ty = y + 50;
-		for (OrderedText linha : textRenderer.wrapLines(Text.translatable(s.chave())
-				.formatted(s == Situacao.PRONTO ? Formatting.DARK_GREEN : Formatting.DARK_RED), 74)) {
-			if (ty > y + 66) break;
-			ctx.drawText(textRenderer, linha, x + 96, ty, EstiloLivro.TINTA, false);
+		Text msg = s == Situacao.CONSTRUINDO && handler.atual() >= 0
+				? Text.translatable(s.chave(), Encaixe.values()[handler.atual()].nome())
+				: Text.translatable(s.chave());
+		Formatting cor = s == Situacao.CONSTRUINDO || s == Situacao.PRONTA ? Formatting.DARK_GREEN
+				: s == Situacao.OCUPADA ? Formatting.DARK_PURPLE : Formatting.DARK_RED;
+		int ty = y + 62;
+		for (OrderedText linha : textRenderer.wrapLines(msg.copy().formatted(cor), 78)) {
+			if (ty > y + 72) break;
+			ctx.drawText(textRenderer, linha, x + 94, ty, EstiloLivro.TINTA, false);
 			ty += 9;
 		}
 		painel(ctx);
+	}
+
+	/** Um pote de vidro em volta do espaço. */
+	private void pote(DrawContext ctx, int sx, int sy) {
+		ctx.fill(sx - 1, sy - 9, sx + 17, sy + 19, 0x55C8E0E8);          // vidro
+		ctx.fill(sx - 2, sy - 9, sx - 1, sy + 19, 0xAA6E8890);
+		ctx.fill(sx + 17, sy - 9, sx + 18, sy + 19, 0xAA6E8890);
+		ctx.fill(sx - 2, sy + 19, sx + 18, sy + 20, 0xAA6E8890);
+		ctx.fill(sx - 1, sy - 12, sx + 17, sy - 9, 0xFF6A4A2A);           // tampa de rolha
+		ctx.fill(sx + 1, sy - 7, sx + 2, sy + 15, 0x66FFFFFF);            // brilho
+	}
+
+	private void pequeno(DrawContext ctx, Text t, int px, int py) {
+		ctx.drawText(textRenderer, t, px, py, EstiloLivro.TINTA_CLARA, false);
 	}
 
 	private void costura(DrawContext ctx, int x0, int y0, int x1, int y1) {
@@ -85,13 +117,13 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 		}
 	}
 
-	/** Página direita: status e habilidades do servo com as partes colocadas. */
+	/** Página direita: status e habilidades do servo com as partes prontas ou colocadas. */
 	private void painel(DrawContext ctx) {
-		int px = x + backgroundWidth + ESPACO + 8, largura = 152, ty = y + 9;
-		ctx.drawText(textRenderer, Text.translatable("costura.magia.previa"), px, ty, EstiloLivro.TINTA, false);
+		int px = x + backgroundWidth + ESPACO + 8, largura = 152, ty;
+		ctx.drawText(textRenderer, Text.translatable("costura.magia.previa"), px, y + 9, EstiloLivro.TINTA, false);
 		EstiloLivro.ornamento(ctx, px, y + 20, largura);
 		ty = y + 26;
-		Material tronco = handler.parte(Encaixe.TRONCO), bracos = handler.parte(Encaixe.BRACOS), pernas = handler.parte(Encaixe.PERNAS);
+		Material tronco = handler.previsto(Encaixe.TRONCO), bracos = handler.previsto(Encaixe.BRACOS), pernas = handler.previsto(Encaixe.PERNAS);
 		String vida = tronco == null ? "?" : String.valueOf((int) tronco.vida / 2);
 		String armadura = tronco == null ? "?" : String.valueOf((int) tronco.armadura);
 		String dano = bracos == null ? "?" : String.valueOf((int) bracos.dano);
@@ -99,9 +131,11 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 		ctx.drawText(textRenderer, Text.translatable("costura.magia.status", vida, armadura), px, ty, EstiloLivro.TINTA, false);
 		ctx.drawText(textRenderer, Text.translatable("costura.magia.status2", dano, vel), px, ty + 10, EstiloLivro.TINTA, false);
 		ty += 24;
+		boolean alguma = false;
 		for (Encaixe e : Encaixe.values()) {
-			Material m = handler.parte(e);
+			Material m = handler.previsto(e);
 			if (m == null) continue;
+			alguma = true;
 			Text t = Text.empty().append(e.nome().copy().formatted(Formatting.DARK_GRAY)).append(": ").append(m.efeito(e));
 			for (OrderedText linha : textRenderer.wrapLines(t, largura)) {
 				if (ty > y + backgroundHeight - 12) return;
@@ -110,7 +144,7 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 			}
 			ty += 2;
 		}
-		if (handler.avaliar() == Situacao.FALTA_PARTE && ty < y + 60) {
+		if (!alguma) {
 			for (OrderedText linha : textRenderer.wrapLines(Text.translatable("costura.magia.dica"), largura)) {
 				ctx.drawText(textRenderer, linha, px, ty, EstiloLivro.TINTA_CLARA, false);
 				ty += 9;
@@ -120,20 +154,23 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 
 	@Override
 	protected void drawForeground(DrawContext ctx, int mouseX, int mouseY) {
-		ctx.drawText(textRenderer, title, titleX + 90, titleY, EstiloLivro.TINTA, false);
+		ctx.drawText(textRenderer, title, titleX + 86, titleY, EstiloLivro.TINTA, false);
 		ctx.drawText(textRenderer, playerInventoryTitle, playerInventoryTitleX, playerInventoryTitleY, EstiloLivro.TINTA_CLARA, false);
 	}
 
 	@Override
 	protected void drawMouseoverTooltip(DrawContext ctx, int mouseX, int mouseY) {
-		if (focusedSlot != null && !focusedSlot.hasStack() && focusedSlot.id <= MesaDeCosturaScreenHandler.LINHA) {
+		if (focusedSlot != null && !focusedSlot.hasStack() && focusedSlot.id < MesaDeCosturaBlockEntity.TAMANHO) {
 			List<OrderedText> linhas = new ArrayList<>();
-			if (focusedSlot.id == MesaDeCosturaScreenHandler.LINHA) {
-				linhas.add(Text.translatable("costura.magia.encaixe.linha").formatted(Formatting.GOLD).asOrderedText());
-				linhas.addAll(textRenderer.wrapLines(Text.translatable("costura.magia.encaixe.linha.dica",
-						MesaDeCosturaScreenHandler.LINHA_POR_CORPO).formatted(Formatting.GRAY), 170));
+			int id = focusedSlot.id;
+			if (id >= MesaDeCosturaBlockEntity.POTE_CARNE) {
+				String pote = id == MesaDeCosturaBlockEntity.POTE_CARNE ? "carne" : id == MesaDeCosturaBlockEntity.POTE_OSSO ? "osso" : "linha";
+				int gasto = id == MesaDeCosturaBlockEntity.POTE_CARNE ? MesaDeCosturaBlockEntity.GASTO_CARNE
+						: id == MesaDeCosturaBlockEntity.POTE_OSSO ? MesaDeCosturaBlockEntity.GASTO_OSSO : MesaDeCosturaBlockEntity.GASTO_LINHA;
+				linhas.add(Text.translatable("costura.magia.pote." + pote).formatted(Formatting.GOLD).asOrderedText());
+				linhas.addAll(textRenderer.wrapLines(Text.translatable("costura.magia.pote.dica", gasto).formatted(Formatting.GRAY), 170));
 			} else {
-				Encaixe e = Encaixe.values()[focusedSlot.id];
+				Encaixe e = Encaixe.values()[id];
 				linhas.add(e.nome().copy().formatted(Formatting.GOLD).asOrderedText());
 				linhas.addAll(textRenderer.wrapLines(Text.translatable("costura.magia.encaixe." + e.id + ".dica").formatted(Formatting.GRAY), 170));
 				for (Material m : Material.values()) {

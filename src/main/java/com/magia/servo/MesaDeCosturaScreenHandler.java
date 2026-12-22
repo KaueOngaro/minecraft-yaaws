@@ -1,136 +1,128 @@
 package com.magia.servo;
 
 import com.magia.bloco.ModBlocks;
-import com.magia.entity.ModEntities;
 import com.magia.servo.Material.Encaixe;
 import com.magia.tela.ModTelas;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.screen.ArrayPropertyDelegate;
+import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.screen.slot.Slot;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.Box;
 
 import java.util.Locale;
 import java.util.function.Predicate;
 
+import static com.magia.servo.MesaDeCosturaBlockEntity.*;
+
 /**
- * A lógica da Mesa de Costura: cabeça + tronco + braços + pernas (drops de mobs) + linha
- * → um corpo costurado deitado em cima da mesa.
+ * A tela da Mesa de Costura: 4 encaixes de partes (em forma de corpo) e 3 potes de combustível.
+ * A mesa trabalha sozinha; a tela só mostra o andamento.
  */
 public class MesaDeCosturaScreenHandler extends ScreenHandler {
-	public static final int CABECA = 0, TRONCO = 1, BRACOS = 2, PERNAS = 3, LINHA = 4;
-	public static final int LINHA_POR_CORPO = 4;
-	private static final int INVENTARIO_INICIO = 5, INVENTARIO_FIM = 41, BARRA_INICIO = 32;
-	public static final int BOTAO_COSTURAR = 0;
+	private static final int INVENTARIO_INICIO = TAMANHO, INVENTARIO_FIM = TAMANHO + 36, BARRA_INICIO = TAMANHO + 27;
 
 	public enum Situacao {
-		FALTA_PARTE, POUCO_MATERIAL, SEM_LINHA, PRONTO;
+		CONSTRUINDO, OCUPADA, PRONTA, SEM_COMBUSTIVEL, FALTA_PARTE, POUCO_MATERIAL;
 
 		public String chave() {
 			return "costura.magia.situacao." + name().toLowerCase(Locale.ROOT);
 		}
 	}
 
+	private final Inventory inventario;
+	private final PropertyDelegate propriedades;
 	private final ScreenHandlerContext contexto;
-	private final SimpleInventory entradas = new SimpleInventory(5) {
-		@Override
-		public void markDirty() {
-			super.markDirty();
-			onContentChanged(this);
-		}
-	};
 
-	public MesaDeCosturaScreenHandler(int syncId, PlayerInventory inventario) {
-		this(syncId, inventario, ScreenHandlerContext.EMPTY);
+	public MesaDeCosturaScreenHandler(int syncId, PlayerInventory jogador) {
+		this(syncId, jogador, new SimpleInventory(TAMANHO), new ArrayPropertyDelegate(N_PROPRIEDADES), ScreenHandlerContext.EMPTY);
 	}
 
-	public MesaDeCosturaScreenHandler(int syncId, PlayerInventory inventario, ScreenHandlerContext contexto) {
+	public MesaDeCosturaScreenHandler(int syncId, PlayerInventory jogador, Inventory inventario, PropertyDelegate propriedades,
+			ScreenHandlerContext contexto) {
 		super(ModTelas.MESA_DE_COSTURA, syncId);
+		this.inventario = inventario;
+		this.propriedades = propriedades;
 		this.contexto = contexto;
+		addProperties(propriedades);
+
 		Predicate<ItemStack> parte = s -> Material.de(s) != null;
-		addSlot(new SlotFiltrado(entradas, CABECA, 39, 9, parte));
-		addSlot(new SlotFiltrado(entradas, TRONCO, 39, 31, parte));
-		addSlot(new SlotFiltrado(entradas, BRACOS, 17, 31, parte));
-		addSlot(new SlotFiltrado(entradas, PERNAS, 39, 53, parte));
-		addSlot(new SlotFiltrado(entradas, LINHA, 72, 53, s -> s.isOf(Items.STRING)));
+		addSlot(new SlotFiltrado(inventario, Encaixe.CABECA.ordinal(), 39, 9, parte));
+		addSlot(new SlotFiltrado(inventario, Encaixe.TRONCO.ordinal(), 39, 31, parte));
+		addSlot(new SlotFiltrado(inventario, Encaixe.BRACOS.ordinal(), 17, 31, parte));
+		addSlot(new SlotFiltrado(inventario, Encaixe.PERNAS.ordinal(), 39, 53, parte));
+		addSlot(new SlotFiltrado(inventario, POTE_CARNE, 98, 40, s -> s.isOf(Items.ROTTEN_FLESH)));
+		addSlot(new SlotFiltrado(inventario, POTE_OSSO, 122, 40, s -> s.isOf(Items.BONE)));
+		addSlot(new SlotFiltrado(inventario, POTE_LINHA, 146, 40, s -> s.isOf(Items.STRING)));
 
 		for (int linha = 0; linha < 3; linha++) {
 			for (int coluna = 0; coluna < 9; coluna++) {
-				addSlot(new Slot(inventario, coluna + linha * 9 + 9, 8 + coluna * 18, 84 + linha * 18));
+				addSlot(new Slot(jogador, coluna + linha * 9 + 9, 8 + coluna * 18, 84 + linha * 18));
 			}
 		}
 		for (int coluna = 0; coluna < 9; coluna++) {
-			addSlot(new Slot(inventario, coluna, 8 + coluna * 18, 142));
+			addSlot(new Slot(jogador, coluna, 8 + coluna * 18, 142));
 		}
 	}
 
-	public static int slotDe(Encaixe e) {
-		return e.ordinal();
+	/** Material colocado no encaixe (null se vazio). */
+	public Material colocada(Encaixe e) {
+		return Material.de(inventario.getStack(e.ordinal()));
 	}
 
-	/** O material colocado num encaixe (null se vazio). */
-	public Material parte(Encaixe e) {
-		return Material.de(entradas.getStack(slotDe(e)));
+	/** Material da parte já construída (null se ainda não). */
+	public Material pronta(Encaixe e) {
+		int v = propriedades.get(P_PRONTA + e.ordinal());
+		return v <= 0 || v > Material.values().length ? null : Material.values()[v - 1];
+	}
+
+	/** O que vai sair nesse encaixe: a parte pronta ou, se não, a que foi colocada. */
+	public Material previsto(Encaixe e) {
+		Material p = pronta(e);
+		return p != null ? p : colocada(e);
+	}
+
+	public int atual() {
+		return propriedades.get(P_ATUAL);
+	}
+
+	public float fracao() {
+		return propriedades.get(P_PROGRESSO) / (float) TEMPO;
 	}
 
 	public Situacao avaliar() {
+		if (atual() >= 0) return Situacao.CONSTRUINDO;
+		if (propriedades.get(P_OCUPADA) == 1) return Situacao.OCUPADA;
+		boolean todas = true;
+		for (Encaixe e : Encaixe.values()) if (pronta(e) == null) todas = false;
+		if (todas) return Situacao.PRONTA;
+		boolean algumaColocada = false;
 		for (Encaixe e : Encaixe.values()) {
-			if (parte(e) == null) return Situacao.FALTA_PARTE;
+			if (pronta(e) != null) continue;
+			Material m = colocada(e);
+			if (m == null) continue;
+			algumaColocada = true;
+			if (inventario.getStack(e.ordinal()).getCount() >= m.quantidade) {
+				return temCombustivel() ? Situacao.CONSTRUINDO : Situacao.SEM_COMBUSTIVEL;
+			}
 		}
-		for (Encaixe e : Encaixe.values()) {
-			if (entradas.getStack(slotDe(e)).getCount() < parte(e).quantidade) return Situacao.POUCO_MATERIAL;
-		}
-		if (entradas.getStack(LINHA).getCount() < LINHA_POR_CORPO) return Situacao.SEM_LINHA;
-		return Situacao.PRONTO;
+		return algumaColocada ? Situacao.POUCO_MATERIAL : Situacao.FALTA_PARTE;
 	}
 
-	@Override
-	public boolean onButtonClick(PlayerEntity jogador, int botao) {
-		if (botao != BOTAO_COSTURAR || avaliar() != Situacao.PRONTO) return false;
-		if (jogador.getWorld().isClient()) return true;
-		final boolean[] feito = {false};
-		contexto.run((world, pos) -> {
-			if (!(world instanceof ServerWorld mundo)) return;
-			Box emCima = new Box(pos.up()).expand(0.2, 0.5, 0.2);
-			if (!mundo.getEntitiesByClass(ServoCosturadoEntity.class, emCima, ServoCosturadoEntity::isDormente).isEmpty()) {
-				jogador.sendMessage(Text.translatable("costura.magia.ocupada").formatted(Formatting.RED), true);
-				return;
-			}
-			ServoCosturadoEntity corpo = ModEntities.SERVO_COSTURADO.create(mundo);
-			if (corpo == null) return;
-			Material[] m = new Material[4];
-			for (Encaixe e : Encaixe.values()) {
-				m[e.ordinal()] = parte(e);
-				entradas.getStack(slotDe(e)).decrement(parte(e).quantidade);
-			}
-			entradas.getStack(LINHA).decrement(LINHA_POR_CORPO);
-			corpo.montar(m[0], m[1], m[2], m[3]);
-			float giro = world.getBlockState(pos).getOrEmpty(MesaDeCosturaBlock.FACING)
-					.map(d -> d.rotateYClockwise().asRotation()).orElse(0f);
-			corpo.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, giro, 0);
-			corpo.setBodyYaw(giro);
-			corpo.setHeadYaw(giro);
-			mundo.spawnEntity(corpo);
-			mundo.spawnParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 30, 0.5, 0.2, 0.5, 0.2);
-			mundo.spawnParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 15, 0.4, 0.1, 0.4, 0.01);
-			mundo.playSound(null, pos, SoundEvents.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 1f, 0.6f);
-			mundo.playSound(null, pos, SoundEvents.ENTITY_ZOMBIE_INFECT, SoundCategory.BLOCKS, 0.6f, 0.8f);
-			jogador.sendMessage(Text.translatable("costura.magia.costurado").formatted(Formatting.DARK_GRAY), true);
-			feito[0] = true;
-		});
-		if (feito[0]) entradas.markDirty();
-		return feito[0];
+	private boolean temCombustivel() {
+		return conta(POTE_CARNE, Items.ROTTEN_FLESH) >= GASTO_CARNE && conta(POTE_OSSO, Items.BONE) >= GASTO_OSSO
+				&& conta(POTE_LINHA, Items.STRING) >= GASTO_LINHA;
+	}
+
+	private int conta(int slot, Item item) {
+		ItemStack s = inventario.getStack(slot);
+		return s.isOf(item) ? s.getCount() : 0;
 	}
 
 	@Override
@@ -140,14 +132,16 @@ public class MesaDeCosturaScreenHandler extends ScreenHandler {
 		ItemStack stack = slot.getStack();
 		ItemStack copia = stack.copy();
 		if (indice < INVENTARIO_INICIO) {
-			if (!insertItem(stack, INVENTARIO_INICIO, INVENTARIO_FIM, false)) return ItemStack.EMPTY;
+			if (!insertItem(stack, INVENTARIO_INICIO, INVENTARIO_FIM, true)) return ItemStack.EMPTY;
 		} else {
 			boolean moveu = false;
-			if (stack.isOf(Items.STRING)) moveu = insertItem(stack, LINHA, LINHA + 1, false);
+			// Primeiro os potes (carne podre e osso também servem como parte, mas o pote vem antes)
+			if (stack.isOf(Items.ROTTEN_FLESH)) moveu = insertItem(stack, POTE_CARNE, POTE_CARNE + 1, false);
+			else if (stack.isOf(Items.BONE)) moveu = insertItem(stack, POTE_OSSO, POTE_OSSO + 1, false);
+			else if (stack.isOf(Items.STRING)) moveu = insertItem(stack, POTE_LINHA, POTE_LINHA + 1, false);
 			else if (Material.de(stack) != null) {
-				// vai para o primeiro encaixe vazio (ou que já tenha o mesmo material)
-				for (int i = CABECA; i <= PERNAS && !stack.isEmpty(); i++) {
-					ItemStack ali = entradas.getStack(i);
+				for (int i = 0; i < 4 && !stack.isEmpty(); i++) {
+					ItemStack ali = inventario.getStack(i);
 					if (ali.isEmpty() || ItemStack.areItemsEqual(ali, stack)) moveu |= insertItem(stack, i, i + 1, false);
 				}
 			}
@@ -164,12 +158,6 @@ public class MesaDeCosturaScreenHandler extends ScreenHandler {
 		if (stack.getCount() == copia.getCount()) return ItemStack.EMPTY;
 		slot.onTakeItem(jogador, stack);
 		return copia;
-	}
-
-	@Override
-	public void onClosed(PlayerEntity jogador) {
-		super.onClosed(jogador);
-		contexto.run((world, pos) -> dropInventory(jogador, entradas));
 	}
 
 	@Override

@@ -2,19 +2,19 @@
 	"type": "minecraft:crafting_shaped",
 	"category": "misc",
 	"pattern": [
-		"SBS",
-		"PPP",
-		"P P"
+		"GBG",
+		"SSS",
+		"S S"
 	],
 	"key": {
-		"S": {
-			"item": "minecraft:string"
+		"G": {
+			"item": "minecraft:glass_bottle"
 		},
 		"B": {
 			"item": "minecraft:bone"
 		},
-		"P": {
-			"tag": "minecraft:planks"
+		"S": {
+			"item": "minecraft:polished_deepslate"
 		}
 	},
 	"result": {
