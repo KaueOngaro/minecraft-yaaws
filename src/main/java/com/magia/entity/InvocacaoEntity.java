@@ -289,24 +289,84 @@ public class InvocacaoEntity extends Entity {
 		return lista;
 	}
 
-	/** Terra: uma camada da parede de pedra de 5 × 3, virada para quem conjurou. Só ocupa espaços vazios. */
+	/** Pedras que a muralha pode ter (para tirar só elas quando acabar). */
+	private static final java.util.Set<net.minecraft.block.Block> PEDRAS = java.util.Set.of(
+			Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE_STAIRS, Blocks.MOSSY_COBBLESTONE_STAIRS,
+			Blocks.COBBLESTONE_SLAB, Blocks.MOSSY_COBBLESTONE_SLAB, Blocks.COBBLESTONE_WALL, Blocks.MOSSY_COBBLESTONE_WALL);
+
+	/** Sorteio fixo desta muralha (o mesmo em todas as camadas). */
+	private java.util.Random sorteio(int l, int camada) {
+		return new java.util.Random(getUuid().getLeastSignificantBits() * 31 + l * 1013L + camada * 7919L);
+	}
+
+	/** Altura de cada coluna: mais alta no meio, irregular nas pontas. */
+	private int altura(int l) {
+		java.util.Random r = sorteio(l, -1);
+		int base = Math.abs(l) == 2 ? 2 : 3;
+		return base + (r.nextInt(3) == 0 ? 1 : 0) - (Math.abs(l) == 2 && r.nextInt(3) == 0 ? 1 : 0);
+	}
+
+	private static BlockState pedra(java.util.Random r) {
+		return (r.nextFloat() < 0.4f ? Blocks.MOSSY_COBBLESTONE : Blocks.COBBLESTONE).getDefaultState();
+	}
+
+	private static BlockState degrau(java.util.Random r, Direction virado) {
+		return (r.nextFloat() < 0.4f ? Blocks.MOSSY_COBBLESTONE_STAIRS : Blocks.COBBLESTONE_STAIRS).getDefaultState()
+				.with(net.minecraft.block.StairsBlock.FACING, virado);
+	}
+
+	/**
+	 * Terra: uma camada da muralha, virada para quem conjurou. Pedra e pedra musgosa misturadas,
+	 * colunas de alturas diferentes, escadas e lajes no topo e ameias aqui e ali. Só ocupa espaços vazios.
+	 */
 	private void erguerMuralha(ServerWorld mundo, int camada) {
 		if (frenteMuralha == null) return;
 		Direction lado = frenteMuralha.rotateYClockwise();
 		BlockPos base = getBlockPos();
-		var terra = new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.COBBLESTONE.getDefaultState());
+		boolean algum = false;
 		for (int l = -2; l <= 2; l++) {
+			java.util.Random r = sorteio(l, camada);
+			int alt = altura(l);
 			BlockPos pos = base.offset(lado, l).up(camada);
-			BlockState atual = mundo.getBlockState(pos);
-			if (atual.isAir() || atual.isReplaceable()) {
-				mundo.setBlockState(pos, Blocks.COBBLESTONE.getDefaultState());
-				blocos.add(pos.asLong());
-				mundo.spawnParticles(terra, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 12, 0.4, 0.2, 0.4, 0.15);
+			BlockState bloco = null;
+			if (camada < alt - 1) {
+				bloco = pedra(r);
+			} else if (camada == alt - 1) {
+				float x = r.nextFloat();
+				if (Math.abs(l) == 2 && x < 0.6f) {
+					bloco = degrau(r, l < 0 ? lado : lado.getOpposite());   // sobe em direção ao meio
+				} else if (x < 0.3f) {
+					bloco = degrau(r, r.nextBoolean() ? frenteMuralha : frenteMuralha.getOpposite());
+				} else if (x < 0.45f) {
+					bloco = (r.nextBoolean() ? Blocks.MOSSY_COBBLESTONE_SLAB : Blocks.COBBLESTONE_SLAB).getDefaultState();
+				} else {
+					bloco = pedra(r);
+				}
+			} else if (camada == alt && Math.abs(l) <= 1 && r.nextFloat() < 0.35f) {
+				bloco = (r.nextBoolean() ? Blocks.MOSSY_COBBLESTONE_WALL : Blocks.COBBLESTONE_WALL).getDefaultState();   // ameia
+			}
+			if (bloco != null && colocar(mundo, pos, bloco)) algum = true;
+			// escombros na base: um degrau encostado na frente ou atrás da muralha
+			if (camada == 0 && r.nextFloat() < 0.35f) {
+				Direction d = r.nextBoolean() ? frenteMuralha : frenteMuralha.getOpposite();
+				BlockPos p = pos.offset(d);
+				if (mundo.getBlockState(p.down()).isSolidBlock(mundo, p.down())) colocar(mundo, p, degrau(r, d.getOpposite()));
 			}
 		}
+		if (!algum && camada > 0) return;
 		mundo.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + camada + 0.5, getZ(), 6, 1.6, 0.2, 1.6, 0.01);
 		mundo.playSound(null, base, SoundEvents.BLOCK_STONE_PLACE, SoundCategory.BLOCKS, 1.4f, 0.5f + camada * 0.15f);
 		if (camada == 0) mundo.playSound(null, base, SoundEvents.ENTITY_WARDEN_DIG, SoundCategory.BLOCKS, 1f, 1.2f);
+	}
+
+	private boolean colocar(ServerWorld mundo, BlockPos pos, BlockState bloco) {
+		BlockState atual = mundo.getBlockState(pos);
+		if (!atual.isAir() && !atual.isReplaceable()) return false;
+		mundo.setBlockState(pos, bloco);
+		blocos.add(pos.asLong());
+		mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, bloco),
+				pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 12, 0.4, 0.2, 0.4, 0.15);
+		return true;
 	}
 
 	@Override
@@ -332,6 +392,8 @@ public class InvocacaoEntity extends Entity {
 			case TERRA -> {
 				if (age == 5) erguerMuralha(mundo, 1);
 				if (age == 10) erguerMuralha(mundo, 2);
+				if (age == 15) erguerMuralha(mundo, 3);
+				if (age == 20) erguerMuralha(mundo, 4);
 			}
 			case FOGO -> {   // Torre de Fogo: quem está dentro da coluna queima e é jogado para cima
 				if (age % 10 == 0) {
@@ -458,7 +520,7 @@ public class InvocacaoEntity extends Entity {
 		}
 		for (long l : blocos) {
 			BlockPos pos = BlockPos.fromLong(l);
-			if (mundo.getBlockState(pos).isOf(Blocks.COBBLESTONE)) {
+			if (PEDRAS.contains(mundo.getBlockState(pos).getBlock())) {
 				mundo.removeBlock(pos, false);
 				mundo.spawnParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, 0.3, 0.3, 0.3, 0.01);
 			}
