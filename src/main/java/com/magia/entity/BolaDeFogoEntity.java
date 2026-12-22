@@ -89,6 +89,7 @@ public class BolaDeFogoEntity extends ThrownItemEntity {
 
 	@Override
 	public void tick() {
+		Vec3d antes = getPos();
 		super.tick();
 		World world = getWorld();
 		if (world.isClient()) {
@@ -103,6 +104,13 @@ public class BolaDeFogoEntity extends ThrownItemEntity {
 			world.addParticle(ParticleTypes.SMOKE, getX(), getY(), getZ(), 0, 0, 0);
 		} else if (age > VIDA_MAXIMA) {
 			discard();
+		} else if (!isRemoved()) {
+			Vec3d agua = com.magia.feitico.Reacoes.superficieCruzada(this, antes);
+			if (agua != null) {   // a água apaga a bola de fogo
+				((ServerWorld) world).spawnParticles(ParticleTypes.CLOUD, agua.x, agua.y + 0.2, agua.z, 20, 0.3, 0.2, 0.3, 0.04);
+				world.playSound(null, agua.x, agua.y, agua.z, SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.8f, 1f);
+				discard();
+			}
 		}
 	}
 
@@ -175,6 +183,7 @@ public class BolaDeFogoEntity extends ThrownItemEntity {
 		super.onCollision(hit);
 		if (!getWorld().isClient()) {
 			explodir();
+			com.magia.feitico.Reacoes.reagir((ServerWorld) getWorld(), getOwner(), com.magia.Elemento.FOGO, hit.getPos(), 1.6, 0.5f);
 			if (hit.getType() == HitResult.Type.ENTITY && ricochetes > 0) {
 				Entity atingido = ((net.minecraft.util.hit.EntityHitResult) hit).getEntity();
 				atingidos.add(atingido.getId());

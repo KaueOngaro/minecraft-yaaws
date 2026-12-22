@@ -92,6 +92,7 @@ public class InvocacaoEntity extends Entity {
 	public void aoSurgir(Direction frente) {
 		if (!(getWorld() instanceof ServerWorld mundo)) return;
 		LivingEntity d = dono();
+		com.magia.feitico.Reacoes.reagir(mundo, d, elemento(), getPos(), elemento() == com.magia.Elemento.FOGO ? 3 : 4, 0.5f);
 		erguerCorpo(mundo);
 		switch (elemento()) {
 			case GELO -> {
@@ -405,6 +406,7 @@ public class InvocacaoEntity extends Entity {
 						e.velocityModified = true;
 					}
 				}
+				if (age % 40 == 0) com.magia.feitico.Reacoes.reagir(mundo, d, elemento(), getPos(), 2.5, 0.3f);
 				if (age % 5 == 0) {   // destroços voando para fora da base
 					mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.BLACKSTONE.getDefaultState()),
 							getX(), getY() + 0.5, getZ(), 6, 1, 0.5, 1, 0.4);
@@ -412,6 +414,7 @@ public class InvocacaoEntity extends Entity {
 			}
 			case AGUA -> {   // Fonte: cura e apaga fogo
 				if (age % 20 == 0) {
+					com.magia.feitico.Reacoes.reagir(mundo, d, elemento(), getPos(), 4, 1);
 					for (LivingEntity e : vivosPerto(4, null)) {
 						e.extinguish();
 						if (e instanceof PlayerEntity) e.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 50, 0));

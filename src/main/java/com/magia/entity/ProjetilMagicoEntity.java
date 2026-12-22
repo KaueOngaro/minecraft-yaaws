@@ -2,7 +2,7 @@ package com.magia.entity;
 
 import com.magia.Elemento;
 import com.magia.essencia.Efeito;
-import net.minecraft.block.AbstractFireBlock;
+import com.magia.feitico.Reacoes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -134,6 +134,7 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 
 	@Override
 	public void tick() {
+		Vec3d antes = getPos();
 		super.tick();
 		World world = getWorld();
 		if (world.isClient()) {
@@ -175,6 +176,14 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 			}
 		} else if (age > VIDA_MAXIMA) {
 			discard();
+		} else if (elemento() == Elemento.GELO && !isRemoved()) {
+			Vec3d agua = Reacoes.superficieCruzada(this, antes);
+			if (agua != null) {   // o gelo para na superfície e a congela
+				setPosition(agua);
+				reagir(agua);
+				impacto();
+				discard();
+			}
 		}
 	}
 
@@ -243,6 +252,7 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 	protected void onCollision(HitResult hit) {
 		super.onCollision(hit);
 		if (getWorld().isClient()) return;
+		reagir(hit.getPos());
 		boolean continua = hit.getType() == HitResult.Type.ENTITY && atravessar-- > 1;
 		if (continua) return;
 		if (hit.getType() == HitResult.Type.ENTITY && ricochetes > 0) {
@@ -260,13 +270,16 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 		discard();
 	}
 
+	private void reagir(Vec3d onde) {
+		if (getWorld() instanceof ServerWorld mundo) Reacoes.reagir(mundo, getOwner(), elemento(), onde, 2, 1);
+	}
+
 	private void impacto() {
 		if (!(getWorld() instanceof ServerWorld mundo)) return;
 		switch (elemento()) {
 			case AGUA -> {
 				mundo.spawnParticles(ParticleTypes.SPLASH, getX(), getY(), getZ(), 30, 0.4, 0.3, 0.4, 0.1);
 				mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_GENERIC_SPLASH, SoundCategory.PLAYERS, 0.8f, 1.2f);
-				apagarFogo(mundo, getBlockPos(), 1);
 			}
 			case AR -> {
 				mundo.spawnParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 8, 0.3, 0.3, 0.3, 0.05);
@@ -359,15 +372,6 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 					mundo.playSound(null, x0, y0, z0, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.8f, 1f);
 				}
 				return;
-			}
-		}
-	}
-
-	/** Apaga o fogo dos blocos em volta. */
-	public static void apagarFogo(World world, BlockPos centro, int raio) {
-		for (BlockPos pos : BlockPos.iterate(centro.add(-raio, -raio, -raio), centro.add(raio, raio, raio))) {
-			if (world.getBlockState(pos).getBlock() instanceof AbstractFireBlock) {
-				world.removeBlock(pos, false);
 			}
 		}
 	}

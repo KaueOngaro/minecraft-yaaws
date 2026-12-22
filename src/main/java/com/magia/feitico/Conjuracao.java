@@ -85,11 +85,18 @@ public class Conjuracao {
 
 	/** Onde a área cai: no alvo/bloco da mira; mirando no nada, desce até o chão. */
 	public static Vec3d pontoMirado(PlayerEntity jogador, double alcance) {
+		return pontoMirado(jogador, alcance, null);
+	}
+
+	/** Com o Gelo, a superfície da água conta como chão. */
+	public static Vec3d pontoMirado(PlayerEntity jogador, double alcance, Elemento e) {
+		RaycastContext.FluidHandling agua = e == Elemento.GELO && !jogador.isSubmergedInWater()
+				? RaycastContext.FluidHandling.SOURCE_ONLY : RaycastContext.FluidHandling.NONE;
 		EntityHitResult r = raioDeVisao(jogador, alcance);
 		if (r != null) return r.getEntity().getPos();
-		Vec3d fim = fimDoRaio(jogador, alcance).subtract(jogador.getRotationVec(1f).multiply(0.1));
+		Vec3d fim = fimDoRaio(jogador, alcance, agua).subtract(jogador.getRotationVec(1f).multiply(0.1));
 		HitResult chao = jogador.getWorld().raycast(new RaycastContext(fim, fim.add(0, -8, 0),
-				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, jogador));
+				RaycastContext.ShapeType.COLLIDER, agua, jogador));
 		return chao.getType() == HitResult.Type.MISS ? fim : chao.getPos();
 	}
 
@@ -97,8 +104,8 @@ public class Conjuracao {
 		area(mundo, jogador, e, a, centro);
 		if (mods.contains(Modificador.DIVIDIR)) {   // mais duas áreas, uma de cada lado
 			Vec3d lado = ladoDe(jogador).multiply(5);
-			area(mundo, jogador, e, a, noChao(mundo, centro.add(lado)));
-			area(mundo, jogador, e, a, noChao(mundo, centro.subtract(lado)));
+			area(mundo, jogador, e, a, noChao(mundo, centro.add(lado), e));
+			area(mundo, jogador, e, a, noChao(mundo, centro.subtract(lado), e));
 		}
 	}
 
@@ -111,9 +118,9 @@ public class Conjuracao {
 	}
 
 	/** Acerta a altura de um ponto: sobe se estiver dentro de um bloco, desce até o chão se estiver no ar. */
-	private static Vec3d noChao(ServerWorld mundo, Vec3d p) {
+	private static Vec3d noChao(ServerWorld mundo, Vec3d p, Elemento e) {
 		HitResult chao = mundo.raycast(new RaycastContext(p.add(0, 3, 0), p.add(0, -6, 0),
-				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent()));
+				RaycastContext.ShapeType.COLLIDER, e == Elemento.GELO ? RaycastContext.FluidHandling.SOURCE_ONLY : RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent()));
 		return chao.getType() == HitResult.Type.MISS ? p : chao.getPos();
 	}
 
@@ -192,6 +199,8 @@ public class Conjuracao {
 			}
 		}
 
+		Reacoes.reagir(mundo, jogador, e, centro, raio, 0.35f);
+
 		// Visual e som
 		ParticleEffect particula = particula(e);
 		for (int i = 0; i < 48; i++) {
@@ -206,7 +215,6 @@ public class Conjuracao {
 			}
 			case AGUA -> {
 				mundo.spawnParticles(ParticleTypes.SPLASH, centro.x, centro.y + 0.5, centro.z, 120, raio / 2, 0.3, raio / 2, 0.2);
-				ProjetilMagicoEntity.apagarFogo(mundo, net.minecraft.util.math.BlockPos.ofFloored(centro), (int) raio);
 				som(mundo, centro, SoundEvents.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 1f, 0.8f);
 			}
 			case AR -> {
@@ -310,7 +318,9 @@ public class Conjuracao {
 	// ---------- Raio (contínuo, chamado várias vezes por segundo) ----------
 
 	public static void raio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean pulso, java.util.List<Modificador> mods) {
-		Vec3d fim = fimDoRaio(jogador, ALCANCE_RAIO);
+		// O sopro de gelo para na superfície da água (para congelá-la); os outros atravessam
+		Vec3d fim = fimDoRaio(jogador, ALCANCE_RAIO, e == Elemento.GELO && !jogador.isSubmergedInWater()
+				? RaycastContext.FluidHandling.SOURCE_ONLY : RaycastContext.FluidHandling.NONE);
 		EntityHitResult acerto = raioDeVisao(jogador, ALCANCE_RAIO);
 		if (acerto != null) fim = acerto.getPos();
 
@@ -334,7 +344,7 @@ public class Conjuracao {
 		if (!pulso) return;
 
 		if (e == Elemento.FOGO) som(mundo, jogador, SoundEvents.BLOCK_FIRE_AMBIENT, 0.8f, 1.5f);
-		if (e == Elemento.AGUA) ProjetilMagicoEntity.apagarFogo(mundo, net.minecraft.util.math.BlockPos.ofFloored(fim), 1);
+		if (fim.distanceTo(jogador.getEyePos()) < ALCANCE_RAIO - 0.01) Reacoes.reagir(mundo, jogador, e, fim, e == Elemento.FOGO ? 1 : 1.5, 0.2f);
 		if (acerto == null || !(acerto.getEntity() instanceof LivingEntity alvo)) return;
 		aplicarRaio(mundo, jogador, e, a, alvo);
 		if (segundo != null) aplicarRaio(mundo, jogador, e, a, segundo);
@@ -413,11 +423,11 @@ public class Conjuracao {
 	// ---------- Invocação (onde a mira aponta; agachado, aos seus pés) ----------
 
 	public static void invocacao(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean aosPes, java.util.List<Modificador> mods) {
-		Vec3d pos = aosPes ? jogador.getPos() : pontoMirado(jogador, 16);
+		Vec3d pos = aosPes ? jogador.getPos() : pontoMirado(jogador, 16, e);
 		if (mods.contains(Modificador.DIVIDIR)) {   // duas invocações, uma de cada lado
 			Vec3d lado = ladoDe(jogador).multiply(e == Elemento.TERRA ? 3 : 4);
-			invocar(mundo, jogador, e, a, noChao(mundo, pos.add(lado)));
-			invocar(mundo, jogador, e, a, noChao(mundo, pos.subtract(lado)));
+			invocar(mundo, jogador, e, a, noChao(mundo, pos.add(lado), e));
+			invocar(mundo, jogador, e, a, noChao(mundo, pos.subtract(lado), e));
 		} else {
 			invocar(mundo, jogador, e, a, pos);
 		}
@@ -562,10 +572,14 @@ public class Conjuracao {
 
 	/** Até onde a visão vai antes de bater num bloco. */
 	private static Vec3d fimDoRaio(PlayerEntity jogador, double alcance) {
+		return fimDoRaio(jogador, alcance, RaycastContext.FluidHandling.NONE);
+	}
+
+	private static Vec3d fimDoRaio(PlayerEntity jogador, double alcance, RaycastContext.FluidHandling liquidos) {
 		Vec3d olho = jogador.getEyePos();
 		Vec3d longe = olho.add(jogador.getRotationVec(1f).multiply(alcance));
 		HitResult bloco = jogador.getWorld().raycast(new RaycastContext(olho, longe,
-				RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, jogador));
+				RaycastContext.ShapeType.COLLIDER, liquidos, jogador));
 		return bloco.getType() == HitResult.Type.MISS ? longe : bloco.getPos();
 	}
 

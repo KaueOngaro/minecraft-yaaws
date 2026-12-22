@@ -195,6 +195,16 @@ Um feitiço = **reagente do elemento** + **reagente da manifestação** + **3 La
 | Necromancy | 8 Bones | |  |  |
 | Void | 4 Ender Pearls | |  |  |
 
+### Magias que mexem com o mundo
+
+Valem para **Projectile**, **Beam**, **Area** e **Summon**:
+
+- **Fire**: põe fogo no que queima (madeira, folhas, mato...), acende fogueiras e velas e derrete gelo e neve. Blue Ice e Packed Ice derretem aos poucos, um estágio por vez
+- **Ice**: congela a superfície da água parada (dá para fazer um caminho de gelo com o Beam) e abafa o fogo
+- **Water**: apaga fogo, fogueiras, velas e quem estiver em chamas. A bola de fogo também se apaga se cair na água
+
+> **Cuidado com a sua casa:** o fogo se espalha como no jogo normal. Para as magias não porem fogo em blocos, use `/gamerule doFireTick false`.
+
 ### Modificadores na Rune Table
 
 Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 Lapis Lazuli** e clique em **Gravar**. Depois, na página do feitiço no grimório, você liga e desliga cada modificador gravado.
