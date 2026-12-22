@@ -24,6 +24,7 @@ public class MagiaClient implements ClientModInitializer {
 
 		HandledScreens.register(ModTelas.BANCADA, BancadaScreen::new);
 		HandledScreens.register(ModTelas.ALTAR, AltarScreen::new);
+		HandledScreens.register(ModTelas.MESA_DE_RUNAS, MesaDeRunasScreen::new);
 		CoresDosItens.registrar();
 		ManaCliente.registrar();
 		ManaHud.registrar();

@@ -195,7 +195,7 @@ Custos: Projétil 15 · Raio 12/s · Área 35 · Marca 20 de mana. **Controle** 
 
 ## Modificadores (espaço de cima do altar, opcional)
 
-Os modificadores escritos ficam no próprio feitiço (cada um no máximo uma vez) e aparecem como ícones na página dele no grimório; clicando, o jogador liga ou desliga cada um. Só os ligados valem ao conjurar e entram no custo. Para acrescentar um modificador a um feitiço que já está no grimório, os reagentes de Elemento e Manifestação só indicam qual é o feitiço e não são gastos; paga-se o reagente do modificador e a tinta. Os custos de mana se multiplicam.
+Os modificadores escritos ficam no próprio feitiço (cada um no máximo uma vez) e aparecem como ícones na página dele no grimório; clicando, o jogador liga ou desliga cada um. Só os ligados valem ao conjurar e entram no custo. Modificadores são gravados na **Mesa de Runas** (bloco separado do altar): coloca-se o grimório, escolhe-se o feitiço na lista e paga-se o reagente do modificador mais a tinta. O Altar Arcano só escreve feitiços novos. Os custos de mana se multiplicam.
 
 | Modificador | Reagente | Efeito | Mana | Serve em |
 |---|---|---|---|---|

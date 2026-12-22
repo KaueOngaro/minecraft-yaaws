@@ -50,6 +50,7 @@ public class ModItems {
 					.entries((contexto, itens) -> {
 						itens.add(ModBlocks.BANCADA);
 						itens.add(ModBlocks.ALTAR);
+						itens.add(ModBlocks.MESA_DE_RUNAS);
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);
 						// Bastões de todas as madeiras

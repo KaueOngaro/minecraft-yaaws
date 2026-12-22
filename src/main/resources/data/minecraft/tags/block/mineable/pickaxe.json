@@ -1,6 +1,7 @@
 {
 	"replace": false,
 	"values": [
-		"magia:altar_arcano"
+		"magia:altar_arcano",
+		"magia:mesa_de_runas"
 	]
 }

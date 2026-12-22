@@ -1,0 +1,27 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"ACA",
+		"CBC",
+		"DDD"
+	],
+	"key": {
+		"A": {
+			"item": "minecraft:amethyst_shard"
+		},
+		"C": {
+			"item": "minecraft:copper_ingot"
+		},
+		"B": {
+			"item": "minecraft:book"
+		},
+		"D": {
+			"item": "minecraft:deepslate_bricks"
+		}
+	},
+	"result": {
+		"id": "magia:mesa_de_runas",
+		"count": 1
+	}
+}

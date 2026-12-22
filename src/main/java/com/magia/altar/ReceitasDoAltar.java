@@ -15,8 +15,8 @@ import java.util.Map;
 
 /**
  * Quanto custa escrever cada feitiço no altar.
- * Feitiço = 1 reagente do Elemento + 1 reagente da Manifestação + tinta (lápis-lazúli),
- * e opcionalmente 1 reagente de Modificador.
+ * Feitiço = 1 reagente do Elemento + 1 reagente da Manifestação + tinta (lápis-lazúli).
+ * (Os reagentes de Modificador ficam aqui também, mas são usados na Mesa de Runas.)
  * Todos os reagentes são materiais primários, nunca itens fabricados.
  */
 public class ReceitasDoAltar {
@@ -83,7 +83,7 @@ public class ReceitasDoAltar {
 	/** O que o altar acha do que foi colocado nele. */
 	public enum Situacao {
 		VAZIO, PRONTO, FALTA_MANIFESTACAO, FALTA_ELEMENTO,
-		FALTAM_INGREDIENTES, SEM_GRIMORIO, JA_CONHECE, SEM_TINTA, NAO_COMBINA, JA_TEM_MODIFICADOR;
+		FALTAM_INGREDIENTES, SEM_GRIMORIO, JA_CONHECE, SEM_TINTA;
 
 		public String chave() {
 			return "altar.magia.situacao." + name().toLowerCase(Locale.ROOT);
@@ -91,21 +91,12 @@ public class ReceitasDoAltar {
 	}
 
 	/**
-	 * Resultado da avaliação.
-	 * - feitico: como o feitiço vai ficar no grimório (null se ainda não dá para saber);
-	 * - modificador: o do espaço de cima (null se vazio);
-	 * - escreveNovo: true se o feitiço ainda não está no grimório. Se já está, os reagentes de
-	 *   Elemento e Manifestação só apontam qual feitiço receber o modificador e não são gastos.
+	 * Resultado da avaliação. "feitico" é o feitiço que vai ser escrito (null se ainda não dá para saber).
+	 * Modificadores não são mais escritos aqui: isso é na Mesa de Runas.
 	 */
-	public record Resultado(Situacao situacao, Elemento elemento, Manifestacao manifestacao,
-			Modificador modificador, Feitico feitico, boolean escreveNovo) {
-		public Resultado(Situacao situacao, Elemento elemento, Manifestacao manifestacao) {
-			this(situacao, elemento, manifestacao, null,
-					elemento != null && manifestacao != null ? new Feitico(elemento, manifestacao) : null, true);
-		}
-
-		public Ingrediente reagenteDoModificador() {
-			return modificador == null ? null : MODIFICADORES.get(modificador);
+	public record Resultado(Situacao situacao, Elemento elemento, Manifestacao manifestacao) {
+		public Feitico feitico() {
+			return elemento != null && manifestacao != null ? new Feitico(elemento, manifestacao) : null;
 		}
 
 		public Ingrediente reagenteDoElemento() {
@@ -118,44 +109,23 @@ public class ReceitasDoAltar {
 
 		/** O que será gasto (fora a tinta). */
 		public java.util.List<Ingrediente> custo() {
-			java.util.List<Ingrediente> lista = new java.util.ArrayList<>();
-			if (escreveNovo) {
-				lista.add(reagenteDoElemento());
-				lista.add(reagenteDaManifestacao());
-			}
-			if (modificador != null) lista.add(reagenteDoModificador());
-			return lista;
+			return java.util.List.of(reagenteDoElemento(), reagenteDaManifestacao());
 		}
 	}
 
-	public static Resultado avaliar(ItemStack grimorio, ItemStack reagenteElemento, ItemStack reagenteManifestacao,
-			ItemStack reagenteModificador, ItemStack tinta) {
+	public static Resultado avaliar(ItemStack grimorio, ItemStack reagenteElemento, ItemStack reagenteManifestacao, ItemStack tinta) {
 		Elemento e = elementoDe(reagenteElemento);
 		Manifestacao m = manifestacaoDe(reagenteManifestacao);
-		Modificador mod = modificadorDe(reagenteModificador);
 		if (e == null && m == null) return new Resultado(Situacao.VAZIO, null, null);
 		if (m == null) return new Resultado(Situacao.FALTA_MANIFESTACAO, e, null);
 		if (e == null) return new Resultado(Situacao.FALTA_ELEMENTO, null, m);
 
-		Feitico feitico = new Feitico(e, m);
-		if (mod != null && !mod.serveEm(m)) return new Resultado(Situacao.NAO_COMBINA, e, m, mod, feitico, true);
-
-		// Já está no grimório? Então o modificador é acrescentado à versão que já existe.
 		boolean temGrimorio = grimorio.getItem() instanceof GrimorioItem;
-		var existente = temGrimorio ? GrimorioItem.dados(grimorio).versaoDe(feitico) : java.util.Optional.<Feitico>empty();
-		boolean novo = existente.isEmpty();
-		if (!novo) feitico = existente.get();
-		boolean jaTem = mod != null && feitico.tem(mod);
-		if (mod != null && !jaTem) feitico = feitico.com(mod);
-
 		Situacao s;
-		if (jaTem) {
-			s = Situacao.JA_TEM_MODIFICADOR;
-		} else if (!novo && mod == null) {
+		if (temGrimorio && GrimorioItem.dados(grimorio).conhece(new Feitico(e, m))) {
 			s = Situacao.JA_CONHECE;
-		} else if ((novo && (reagenteElemento.getCount() < ELEMENTOS.get(e).quantidade()
-				|| reagenteManifestacao.getCount() < MANIFESTACOES.get(m).quantidade()))
-				|| (mod != null && reagenteModificador.getCount() < MODIFICADORES.get(mod).quantidade())) {
+		} else if (reagenteElemento.getCount() < ELEMENTOS.get(e).quantidade()
+				|| reagenteManifestacao.getCount() < MANIFESTACOES.get(m).quantidade()) {
 			s = Situacao.FALTAM_INGREDIENTES;
 		} else if (!temGrimorio) {
 			s = Situacao.SEM_GRIMORIO;
@@ -164,6 +134,6 @@ public class ReceitasDoAltar {
 		} else {
 			s = Situacao.PRONTO;
 		}
-		return new Resultado(s, e, m, mod, feitico, novo);
+		return new Resultado(s, e, m);
 	}
 }

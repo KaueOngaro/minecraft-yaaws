@@ -72,12 +72,11 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 	@Override
 	protected void drawMouseoverTooltip(DrawContext ctx, int mouseX, int mouseY) {
 		// Espaço vazio: diz o que vai nele (sem ícone, como um círculo ritual de verdade)
-		if (focusedSlot != null && !focusedSlot.hasStack() && focusedSlot.id <= AltarScreenHandler.MODIFICADOR) {
+		if (focusedSlot != null && !focusedSlot.hasStack() && focusedSlot.id <= AltarScreenHandler.TINTA) {
 			String chave = switch (focusedSlot.id) {
 				case AltarScreenHandler.GRIMORIO -> "grimorio";
 				case AltarScreenHandler.ELEMENTO -> "elemento";
 				case AltarScreenHandler.MANIFESTACAO -> "manifestacao";
-				case AltarScreenHandler.MODIFICADOR -> "modificador";
 				default -> "tinta";
 			};
 			dica(ctx, chave, mouseX, mouseY);
@@ -212,9 +211,6 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			ty[0] += 2;
 			escrever(ctx, f.nome(), tx + 27, ty, larguraTexto - 27);
 			escrever(ctx, f.combinacao().formatted(Formatting.GRAY), tx + 27, ty, larguraTexto - 27);
-			for (Modificador mod : f.modificadores()) {
-				escrever(ctx, Text.literal("+ ").append(mod.nome()), tx + 27, ty, larguraTexto - 27);
-			}
 			ty[0] = Math.max(ty[0], topoIcone + 25);
 			EstiloLivro.ornamento(ctx, tx, ty[0], larguraTexto);
 			ty[0] += 5;
@@ -232,13 +228,7 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 
 		if (r.situacao() != Situacao.VAZIO) {
 			Formatting cor = r.situacao() == Situacao.PRONTO ? Formatting.GREEN : Formatting.RED;
-			MutableText msg = r.situacao() == Situacao.NAO_COMBINA
-					? Text.translatable(r.situacao().chave(), r.modificador().nome(), r.manifestacao().nome()).formatted(cor)
-					: r.situacao() == Situacao.JA_TEM_MODIFICADOR
-					? Text.translatable(r.situacao().chave(), r.feitico().nome(), r.modificador().nome()).formatted(cor)
-					: r.situacao() == Situacao.PRONTO && !r.escreveNovo()
-					? Text.translatable("altar.magia.situacao.pronto_modificador", r.modificador().nome()).formatted(cor)
-					: Text.translatable(r.situacao().chave(),
+			MutableText msg = Text.translatable(r.situacao().chave(),
 					r.elemento() != null ? r.elemento().nome() : Text.empty(),
 					r.manifestacao() != null ? r.manifestacao().nome() : Text.empty()).formatted(cor);
 			escrever(ctx, msg, tx, ty, larguraTexto);
@@ -274,11 +264,7 @@ public class AltarScreen extends HandledScreen<AltarScreenHandler> {
 			}
 			ty[0] += 3;
 			escrever(ctx, Text.translatable("altar.magia.modificadores").formatted(Formatting.YELLOW), tx, ty, larguraTexto);
-			for (Map.Entry<Modificador, Ingrediente> e : ReceitasDoAltar.MODIFICADORES.entrySet()) {
-				escrever(ctx, Text.literal("").append(e.getKey().nome()).append(Text.literal(": ").formatted(Formatting.GRAY))
-						.append(listar(e.getValue())), tx, ty, larguraTexto);
-				escrever(ctx, Text.translatable("modificador.magia." + e.getKey().id + ".desc").formatted(Formatting.DARK_GRAY), tx + 6, ty, larguraTexto - 6);
-			}
+			escrever(ctx, Text.translatable("altar.magia.modificadores.dica").formatted(Formatting.DARK_GRAY), tx, ty, larguraTexto);
 			ty[0] += 3;
 			escrever(ctx, Text.translatable("altar.magia.tinta", ReceitasDoAltar.TINTA_POR_FEITICO).formatted(Formatting.BLUE), tx, ty, larguraTexto);
 		}

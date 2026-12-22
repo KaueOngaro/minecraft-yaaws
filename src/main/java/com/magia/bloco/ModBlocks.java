@@ -2,6 +2,7 @@ package com.magia.bloco;
 
 import com.magia.Magia;
 import com.magia.altar.AltarBlock;
+import com.magia.runas.MesaDeRunasBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -19,6 +20,9 @@ public class ModBlocks {
 
 	public static final Block ALTAR = registrar("altar_arcano",
 			new AltarBlock(AbstractBlock.Settings.copy(Blocks.DEEPSLATE_BRICKS).luminance(estado -> 7).nonOpaque()));
+
+	public static final Block MESA_DE_RUNAS = registrar("mesa_de_runas",
+			new MesaDeRunasBlock(AbstractBlock.Settings.copy(Blocks.DEEPSLATE_BRICKS).luminance(estado -> 5).nonOpaque()));
 
 	private static Block registrar(String nome, Block bloco) {
 		Registry.register(Registries.ITEM, Magia.id(nome), new BlockItem(bloco, new Item.Settings()));

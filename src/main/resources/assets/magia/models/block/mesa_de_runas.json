@@ -1,0 +1,280 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "magia:block/runas_lado",
+		"pedra": "magia:block/altar_pedra",
+		"lado": "magia:block/runas_lado",
+		"topo": "magia:block/runas_topo",
+		"borda": "magia:block/altar_borda",
+		"ouro": "magia:block/bancada_ouro",
+		"cristal": "magia:block/bancada_cristal"
+	},
+	"elements": [
+		{
+			"from": [
+				1,
+				0,
+				1
+			],
+			"to": [
+				15,
+				2,
+				15
+			],
+			"faces": {
+				"north": {
+					"texture": "#pedra"
+				},
+				"south": {
+					"texture": "#pedra"
+				},
+				"east": {
+					"texture": "#pedra"
+				},
+				"west": {
+					"texture": "#pedra"
+				},
+				"up": {
+					"texture": "#pedra"
+				},
+				"down": {
+					"texture": "#pedra"
+				}
+			}
+		},
+		{
+			"from": [
+				4,
+				2,
+				4
+			],
+			"to": [
+				12,
+				10,
+				12
+			],
+			"faces": {
+				"north": {
+					"texture": "#lado"
+				},
+				"south": {
+					"texture": "#lado"
+				},
+				"east": {
+					"texture": "#lado"
+				},
+				"west": {
+					"texture": "#lado"
+				},
+				"up": {
+					"texture": "#pedra"
+				},
+				"down": {
+					"texture": "#pedra"
+				}
+			}
+		},
+		{
+			"from": [
+				0,
+				10,
+				0
+			],
+			"to": [
+				16,
+				13,
+				16
+			],
+			"faces": {
+				"north": {
+					"texture": "#borda",
+					"uv": [
+						0,
+						0,
+						16,
+						3
+					]
+				},
+				"south": {
+					"texture": "#borda",
+					"uv": [
+						0,
+						0,
+						16,
+						3
+					]
+				},
+				"east": {
+					"texture": "#borda",
+					"uv": [
+						0,
+						0,
+						16,
+						3
+					]
+				},
+				"west": {
+					"texture": "#borda",
+					"uv": [
+						0,
+						0,
+						16,
+						3
+					]
+				},
+				"up": {
+					"texture": "#topo"
+				},
+				"down": {
+					"texture": "#pedra"
+				}
+			}
+		},
+		{
+			"from": [
+				2,
+				13,
+				11
+			],
+			"to": [
+				5,
+				13.5,
+				14
+			],
+			"faces": {
+				"north": {
+					"texture": "#ouro"
+				},
+				"south": {
+					"texture": "#ouro"
+				},
+				"east": {
+					"texture": "#ouro"
+				},
+				"west": {
+					"texture": "#ouro"
+				},
+				"up": {
+					"texture": "#ouro"
+				},
+				"down": {
+					"texture": "#ouro"
+				}
+			}
+		},
+		{
+			"from": [
+				2.8,
+				13.5,
+				11.8
+			],
+			"to": [
+				4.2,
+				16,
+				13.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#cristal"
+				},
+				"south": {
+					"texture": "#cristal"
+				},
+				"east": {
+					"texture": "#cristal"
+				},
+				"west": {
+					"texture": "#cristal"
+				},
+				"up": {
+					"texture": "#cristal"
+				},
+				"down": {
+					"texture": "#cristal"
+				}
+			},
+			"rotation": {
+				"origin": [
+					3.5,
+					13.5,
+					12.5
+				],
+				"axis": "y",
+				"angle": 45
+			}
+		},
+		{
+			"from": [
+				11,
+				13,
+				2
+			],
+			"to": [
+				14,
+				13.5,
+				5
+			],
+			"faces": {
+				"north": {
+					"texture": "#ouro"
+				},
+				"south": {
+					"texture": "#ouro"
+				},
+				"east": {
+					"texture": "#ouro"
+				},
+				"west": {
+					"texture": "#ouro"
+				},
+				"up": {
+					"texture": "#ouro"
+				},
+				"down": {
+					"texture": "#ouro"
+				}
+			}
+		},
+		{
+			"from": [
+				11.8,
+				13.5,
+				2.8
+			],
+			"to": [
+				13.2,
+				15.5,
+				4.2
+			],
+			"faces": {
+				"north": {
+					"texture": "#cristal"
+				},
+				"south": {
+					"texture": "#cristal"
+				},
+				"east": {
+					"texture": "#cristal"
+				},
+				"west": {
+					"texture": "#cristal"
+				},
+				"up": {
+					"texture": "#cristal"
+				},
+				"down": {
+					"texture": "#cristal"
+				}
+			},
+			"rotation": {
+				"origin": [
+					12.5,
+					13.5,
+					3.5
+				],
+				"axis": "y",
+				"angle": 45
+			}
+		}
+	]
+}
