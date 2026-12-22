@@ -1,7 +1,7 @@
 package com.magia.feitico;
 
 import com.magia.acessorio.ComandarServosPayload;
-import com.magia.acessorio.LuvaDeNecromanciaItem;
+import com.magia.acessorio.ElmoDoNecromanteItem;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -55,18 +55,18 @@ public class Servos {
 				(mensagem, contexto) -> ordem(contexto.player(), mensagem.chamar()));
 	}
 
-	// ---------- Ordens da Luva de Necromancia ----------
+	// ---------- Ordens do Elmo do Necromante ----------
 
 	/** Tecla G: ataca o que está na mira; sem alvo, alterna ficar/seguir. Com Shift: chama todos de volta. */
 	public static void ordem(ServerPlayerEntity jogador, boolean chamar) {
-		if (!LuvaDeNecromanciaItem.vestida(jogador)) {
-			avisar(jogador, Text.translatable("mensagem.magia.luva.sem_luva"));
+		if (!ElmoDoNecromanteItem.vestido(jogador)) {
+			avisar(jogador, Text.translatable("mensagem.magia.elmo.sem_elmo"));
 			return;
 		}
 		ServerWorld mundo = jogador.getServerWorld();
 		List<MobEntity> servos = servosDe(mundo, jogador.getUuid());
 		if (servos.isEmpty()) {
-			avisar(jogador, Text.translatable("mensagem.magia.luva.sem_servos"));
+			avisar(jogador, Text.translatable("mensagem.magia.elmo.sem_servos"));
 			return;
 		}
 		if (chamar) {
@@ -81,7 +81,7 @@ public class Servos {
 				mundo.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, servo.getX(), servo.getY() + 0.3, servo.getZ(), 15, 0.3, 0.3, 0.3, 0.03);
 			}
 			mundo.playSound(null, jogador.getBlockPos(), SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, SoundCategory.PLAYERS, 0.8f, 1.4f);
-			avisar(jogador, Text.translatable("mensagem.magia.luva.chamar", servos.size()));
+			avisar(jogador, Text.translatable("mensagem.magia.elmo.chamar", servos.size()));
 			return;
 		}
 
@@ -91,7 +91,7 @@ public class Servos {
 			alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 60, 0, false, false));
 			mundo.spawnParticles(ParticleTypes.SCULK_SOUL, alvo.getX(), alvo.getY() + alvo.getHeight() + 0.3, alvo.getZ(), 10, 0.2, 0.2, 0.2, 0.02);
 			mundo.playSound(null, jogador.getBlockPos(), SoundEvents.ENTITY_SKELETON_AMBIENT, SoundCategory.PLAYERS, 1f, 0.6f);
-			avisar(jogador, Text.translatable("mensagem.magia.luva.atacar", alvo.getDisplayName()));
+			avisar(jogador, Text.translatable("mensagem.magia.elmo.atacar", alvo.getDisplayName()));
 			return;
 		}
 
@@ -106,7 +106,7 @@ public class Servos {
 			mundo.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, servo.getX(), servo.getY() + 0.1, servo.getZ(), 8, 0.3, 0.05, 0.3, 0.01);
 		}
 		mundo.playSound(null, jogador.getBlockPos(), SoundEvents.ENTITY_SKELETON_STEP, SoundCategory.PLAYERS, 1f, 0.8f);
-		avisar(jogador, Text.translatable(algumSegue ? "mensagem.magia.luva.ficar" : "mensagem.magia.luva.seguir"));
+		avisar(jogador, Text.translatable(algumSegue ? "mensagem.magia.elmo.ficar" : "mensagem.magia.elmo.seguir"));
 	}
 
 	private static void avisar(PlayerEntity jogador, Text texto) {
@@ -201,11 +201,11 @@ public class Servos {
 
 	/**
 	 * Ataca o monstro mais perto; sem monstros, segue o dono (ou volta ao lugar que guarda).
-	 * Nunca mira em jogadores nem em outros servos. Com a luva vestida pelo dono, ficam mais fortes.
+	 * Nunca mira em jogadores nem em outros servos. Com o elmo na cabeça do dono, ficam mais fortes.
 	 */
 	private static void comandar(ServerWorld mundo, MobEntity servo) {
 		PlayerEntity dono = dono(mundo, servo);
-		if (dono != null && LuvaDeNecromanciaItem.vestida(dono)) {
+		if (dono != null && ElmoDoNecromanteItem.vestido(dono)) {
 			servo.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 40, 0, true, false));
 			servo.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 0, true, false));
 			servo.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 0, true, false));

@@ -2,23 +2,22 @@
 	"type": "minecraft:crafting_shaped",
 	"category": "equipment",
 	"pattern": [
-		"B B",
-		"LSL",
-		"LLL"
+		"BIB",
+		"ISI"
 	],
 	"key": {
 		"B": {
 			"item": "minecraft:bone"
 		},
-		"L": {
-			"item": "minecraft:leather"
+		"I": {
+			"item": "minecraft:iron_ingot"
 		},
 		"S": {
 			"item": "minecraft:soul_sand"
 		}
 	},
 	"result": {
-		"id": "magia:luva_de_necromancia",
+		"id": "magia:elmo_do_necromante",
 		"count": 1
 	}
 }

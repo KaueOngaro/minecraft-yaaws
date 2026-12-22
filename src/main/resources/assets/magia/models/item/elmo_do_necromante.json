@@ -1,6 +1,6 @@
 {
 	"parent": "minecraft:item/generated",
 	"textures": {
-		"layer0": "magia:item/luva_de_necromancia"
+		"layer0": "magia:item/elmo_do_necromante"
 	}
 }
