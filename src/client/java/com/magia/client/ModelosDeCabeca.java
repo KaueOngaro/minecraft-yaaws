@@ -20,15 +20,15 @@ final class ModelosDeCabeca {
 	static TexturedModelData chapeuDoNecromante() {
 		ModelData dados = BipedEntityModel.getModelData(Dilation.NONE, 0f);
 		ModelPartData c = dados.getRoot().getChild("head");
-		c.addChild("aba", ModelPartBuilder.create().uv(0, 16).cuboid(-8f, -8.6f, -8f, 16, 1, 16), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("base", ModelPartBuilder.create().uv(0, 33).cuboid(-4.5f, -12.4f, -4.5f, 9, 4, 9), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("caveira", ModelPartBuilder.create().uv(36, 33).cuboid(-1.5f, -11.4f, -5.15f, 3, 3, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("cone0", ModelPartBuilder.create().uv(0, 46).cuboid(-3.5f, -3f, -3.5f, 7, 3, 7), ModelTransform.of(0f, -12.2f, 0f, -0.06f, 0f, 0f));
-		c.addChild("cone1", ModelPartBuilder.create().uv(28, 46).cuboid(-2.5f, -3f, -2.5f, 5, 3, 5), ModelTransform.of(0f, -14.895f, 0.162f, -0.2f, 0f, 0f));
-		c.addChild("cone2", ModelPartBuilder.create().uv(48, 46).cuboid(-2.0f, -2f, -2.0f, 4, 2, 4), ModelTransform.of(0f, -17.541f, 0.698f, -0.42f, 0f, 0f));
-		c.addChild("cone3", ModelPartBuilder.create().uv(0, 56).cuboid(-1.5f, -2f, -1.5f, 3, 2, 3), ModelTransform.of(0f, -19.094f, 1.392f, -0.7f, 0f, 0f));
-		c.addChild("cone4", ModelPartBuilder.create().uv(12, 56).cuboid(-1.0f, -2f, -1.0f, 2, 2, 2), ModelTransform.of(0f, -20.394f, 2.487f, -1.0f, 0f, 0f));
-		c.addChild("cone5", ModelPartBuilder.create().uv(20, 56).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -21.312f, 3.917f, -1.35f, 0f, 0f));
+		c.addChild("aba", ModelPartBuilder.create().uv(0, 16).cuboid(-7f, -6.4f, -7f, 14, 1, 14), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("base", ModelPartBuilder.create().uv(0, 31).cuboid(-4.6f, -10.2f, -4.6f, 9, 4, 9), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("caveira", ModelPartBuilder.create().uv(36, 31).cuboid(-1.5f, -9.2f, -5.25f, 3, 3, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("cone0", ModelPartBuilder.create().uv(0, 44).cuboid(-3.5f, -3f, -3.5f, 7, 3, 7), ModelTransform.of(0f, -10.0f, 0f, -0.06f, 0f, 0f));
+		c.addChild("cone1", ModelPartBuilder.create().uv(28, 44).cuboid(-2.5f, -3f, -2.5f, 5, 3, 5), ModelTransform.of(0f, -12.695f, 0.162f, -0.2f, 0f, 0f));
+		c.addChild("cone2", ModelPartBuilder.create().uv(48, 44).cuboid(-2.0f, -2f, -2.0f, 4, 2, 4), ModelTransform.of(0f, -15.341f, 0.698f, -0.42f, 0f, 0f));
+		c.addChild("cone3", ModelPartBuilder.create().uv(0, 54).cuboid(-1.5f, -2f, -1.5f, 3, 2, 3), ModelTransform.of(0f, -16.894f, 1.392f, -0.7f, 0f, 0f));
+		c.addChild("cone4", ModelPartBuilder.create().uv(12, 54).cuboid(-1.0f, -2f, -1.0f, 2, 2, 2), ModelTransform.of(0f, -18.194f, 2.487f, -1.0f, 0f, 0f));
+		c.addChild("cone5", ModelPartBuilder.create().uv(20, 54).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -19.112f, 3.917f, -1.35f, 0f, 0f));
 		return TexturedModelData.of(dados, 64, 64);
 	}
 

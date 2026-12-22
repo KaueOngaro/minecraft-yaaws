@@ -35,13 +35,13 @@ public class TunicaRenderer implements ArmorRenderer {
 	private static BipedEntityModel<LivingEntity> criarModeloNecro() {
 		ModelData dados = dadosBase();
 		ModelPartData corpo = dados.getRoot().getChild("body");
-		corpo.addChild("murca", ModelPartBuilder.create().uv(0, 52).cuboid(-5, -0.5f, -3, 10, 5, 6, new Dilation(0.75f)), ModelTransform.NONE);
-		corpo.addChild("cordao1", ModelPartBuilder.create().uv(52, 52).cuboid(-1.5f, 10.5f, -3.6f, 1, 6, 1), ModelTransform.of(0, 0, 0, 0, 0, 0.08f));
-		corpo.addChild("cordao2", ModelPartBuilder.create().uv(56, 52).cuboid(0.3f, 10.5f, -3.6f, 1, 5, 1), ModelTransform.of(0, 0, 0, 0, 0, -0.1f));
+		corpo.addChild("murca", ModelPartBuilder.create().uv(0, 52).cuboid(-4, -0.2f, -2, 8, 4, 4, new Dilation(0.6f)), ModelTransform.NONE);
+		corpo.addChild("cordao1", ModelPartBuilder.create().uv(52, 52).cuboid(-1.5f, 10.5f, -2.9f, 1, 6, 1), ModelTransform.of(0, 0, 0, 0, 0, 0.08f));
+		corpo.addChild("cordao2", ModelPartBuilder.create().uv(56, 52).cuboid(0.3f, 10.5f, -2.9f, 1, 5, 1), ModelTransform.of(0, 0, 0, 0, 0, -0.1f));
 		dados.getRoot().getChild("right_arm").addChild("murca",
-				ModelPartBuilder.create().uv(32, 52).cuboid(-3.5f, -2.5f, -2.5f, 5, 4, 5, new Dilation(0.75f)), ModelTransform.NONE);
+				ModelPartBuilder.create().uv(32, 52).cuboid(-3, -2.1f, -2, 4, 3, 4, new Dilation(0.55f)), ModelTransform.NONE);
 		dados.getRoot().getChild("left_arm").addChild("murca",
-				ModelPartBuilder.create().uv(32, 52).mirrored().cuboid(-1.5f, -2.5f, -2.5f, 5, 4, 5, new Dilation(0.75f)), ModelTransform.NONE);
+				ModelPartBuilder.create().uv(32, 52).mirrored().cuboid(-1, -2.1f, -2, 4, 3, 4, new Dilation(0.55f)), ModelTransform.NONE);
 		return new BipedEntityModel<>(TexturedModelData.of(dados, 64, 64).createModel());
 	}
 
@@ -49,19 +49,20 @@ public class TunicaRenderer implements ArmorRenderer {
 		return new BipedEntityModel<>(TexturedModelData.of(dadosBase(), 64, 64).createModel());
 	}
 
+	/** Corpo e braços quase colados ao boneco (pouca "inflação"), para não ficar quadradão. */
 	private static ModelData dadosBase() {
-		ModelData dados = BipedEntityModel.getModelData(new Dilation(0.6f), 0f);
+		ModelData dados = BipedEntityModel.getModelData(new Dilation(0.3f), 0f);
 		ModelPartData corpo = dados.getRoot().getChild("body");
-		corpo.addChild("saia", ModelPartBuilder.create().uv(0, 32).cuboid(-4.5f, 11, -2.5f, 9, 7, 5, new Dilation(0.7f)),
+		corpo.addChild("saia", ModelPartBuilder.create().uv(0, 32).cuboid(-4, 11.5f, -2, 8, 7, 4, new Dilation(0.4f)),
 				ModelTransform.NONE);
-		corpo.addChild("gola", ModelPartBuilder.create().uv(20, 44).cuboid(-4.5f, -1.2f, -2.5f, 9, 2, 5, new Dilation(0.7f)),
+		corpo.addChild("gola", ModelPartBuilder.create().uv(24, 44).cuboid(-4, -0.8f, -2, 8, 2, 4, new Dilation(0.45f)),
 				ModelTransform.NONE);
-		corpo.addChild("capuz", ModelPartBuilder.create().uv(0, 44).cuboid(-4, 0, 0, 8, 5, 2),
-				ModelTransform.of(0, -0.5f, 2.9f, 0.18f, 0, 0));
+		corpo.addChild("capuz", ModelPartBuilder.create().uv(0, 44).cuboid(-3.5f, 0, 0, 7, 5, 2),
+				ModelTransform.of(0, -0.3f, 2.3f, 0.14f, 0, 0));
 		dados.getRoot().getChild("right_arm").addChild("punho",
-				ModelPartBuilder.create().uv(28, 32).cuboid(-3.5f, 6, -2.5f, 5, 4, 5, new Dilation(0.5f)), ModelTransform.NONE);
+				ModelPartBuilder.create().uv(28, 32).cuboid(-3.2f, 7.5f, -2.2f, 4, 3, 4, new Dilation(0.45f)), ModelTransform.NONE);
 		dados.getRoot().getChild("left_arm").addChild("punho",
-				ModelPartBuilder.create().uv(28, 32).mirrored().cuboid(-1.5f, 6, -2.5f, 5, 4, 5, new Dilation(0.5f)), ModelTransform.NONE);
+				ModelPartBuilder.create().uv(28, 32).mirrored().cuboid(-0.8f, 7.5f, -2.2f, 4, 3, 4, new Dilation(0.45f)), ModelTransform.NONE);
 		return dados;
 	}
 
@@ -79,7 +80,7 @@ public class TunicaRenderer implements ArmorRenderer {
 		modelo.body.visible = true;
 		modelo.rightArm.visible = true;
 		modelo.leftArm.visible = true;
-		int cor = 0xFF000000 | DyedColorComponent.getColor(stack, 0xFFFFFF);
+		int cor = necro ? 0xFFFFFFFF : 0xFF000000 | DyedColorComponent.getColor(stack, 0xFFFFFF);
 		modelo.render(matrizes, ItemRenderer.getArmorGlintConsumer(consumidores, RenderLayer.getArmorCutoutNoCull(necro ? PANO_NECRO : PANO), stack.hasGlint()),
 				luz, OverlayTexture.DEFAULT_UV, cor);
 		modelo.render(matrizes, consumidores.getBuffer(RenderLayer.getArmorCutoutNoCull(necro ? BORDADO_NECRO : BORDADO)), luz, OverlayTexture.DEFAULT_UV, 0xFFFFFFFF);
