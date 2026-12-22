@@ -31,11 +31,13 @@ public class TunicaRenderer implements ArmorRenderer {
 	private static final Identifier BORDADO_NECRO = Magia.id("textures/entity/tunica_necro_o.png");
 	private BipedEntityModel<LivingEntity> modelo, modeloNecro;
 
-	/** A de Necromancia é um hábito de cultista: murça nos ombros com V dourado e cordão na cintura. */
+	/** A de Necromancia é um hábito sombrio: murça com ossinhos, caveira no peito, cinto de couro e barra rasgada. */
 	private static BipedEntityModel<LivingEntity> criarModeloNecro() {
 		ModelData dados = dadosBase();
 		ModelPartData corpo = dados.getRoot().getChild("body");
+		corpo.addChild("capuz", ModelPartBuilder.create(), ModelTransform.NONE);   // sem o capuz caído nas costas
 		corpo.addChild("murca", ModelPartBuilder.create().uv(0, 52).cuboid(-4, -0.2f, -2, 8, 4, 4, new Dilation(0.6f)), ModelTransform.NONE);
+		corpo.addChild("caveira", ModelPartBuilder.create().uv(0, 60).cuboid(-1, 1.2f, -3.3f, 2, 2, 1), ModelTransform.NONE);
 		corpo.addChild("cordao1", ModelPartBuilder.create().uv(52, 52).cuboid(-1.5f, 10.5f, -2.9f, 1, 6, 1), ModelTransform.of(0, 0, 0, 0, 0, 0.08f));
 		corpo.addChild("cordao2", ModelPartBuilder.create().uv(56, 52).cuboid(0.3f, 10.5f, -2.9f, 1, 5, 1), ModelTransform.of(0, 0, 0, 0, 0, -0.1f));
 		dados.getRoot().getChild("right_arm").addChild("murca",

@@ -36,27 +36,29 @@ final class ModelosDeCabeca {
 	static TexturedModelData coroaIgnea() {
 		ModelData dados = BipedEntityModel.getModelData(Dilation.NONE, 0f);
 		ModelPartData c = dados.getRoot().getChild("head");
-		c.addChild("aro_f", ModelPartBuilder.create().uv(0, 16).cuboid(-5.0f, -9.5f, -5.2f, 10, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("aro_t", ModelPartBuilder.create().uv(22, 16).cuboid(-5.0f, -9.5f, 4.2f, 10, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("aro_e", ModelPartBuilder.create().uv(44, 16).cuboid(-5.2f, -9.5f, -4.0f, 1, 2, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("aro_d", ModelPartBuilder.create().uv(0, 26).cuboid(4.2f, -9.5f, -4.0f, 1, 2, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("chama0a", ModelPartBuilder.create().uv(18, 26).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(-3f, -9.3f, -5.2f, 0.22f, 0f, -0.176f));
-		c.addChild("chama0b", ModelPartBuilder.create().uv(24, 26).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-3f, -9.3f, -5.2f, 0.22f, 0f, -0.176f));
-		c.addChild("chama1a", ModelPartBuilder.create().uv(28, 26).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(3f, -9.3f, -5.2f, 0.22f, 0f, 0.176f));
-		c.addChild("chama1b", ModelPartBuilder.create().uv(34, 26).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(3f, -9.3f, -5.2f, 0.22f, 0f, 0.176f));
-		c.addChild("chama2a", ModelPartBuilder.create().uv(38, 26).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(-5.2f, -9.3f, -2.5f, 0.22f, 0f, -0.176f));
-		c.addChild("chama2b", ModelPartBuilder.create().uv(44, 26).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-5.2f, -9.3f, -2.5f, 0.22f, 0f, -0.176f));
-		c.addChild("chama3a", ModelPartBuilder.create().uv(48, 26).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(5.2f, -9.3f, -2.5f, 0.22f, 0f, 0.176f));
-		c.addChild("chama3b", ModelPartBuilder.create().uv(54, 26).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(5.2f, -9.3f, -2.5f, 0.22f, 0f, 0.176f));
-		c.addChild("chama4a", ModelPartBuilder.create().uv(58, 26).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(-5.2f, -9.3f, 2.5f, -0.22f, 0f, -0.176f));
-		c.addChild("chama4b", ModelPartBuilder.create().uv(0, 36).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-5.2f, -9.3f, 2.5f, -0.22f, 0f, -0.176f));
-		c.addChild("chama5a", ModelPartBuilder.create().uv(4, 36).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(5.2f, -9.3f, 2.5f, -0.22f, 0f, 0.176f));
-		c.addChild("chama5b", ModelPartBuilder.create().uv(10, 36).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(5.2f, -9.3f, 2.5f, -0.22f, 0f, 0.176f));
-		c.addChild("chama6a", ModelPartBuilder.create().uv(14, 36).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(0f, -9.3f, 5.2f, -0.22f, 0f, 0f));
-		c.addChild("chama6b", ModelPartBuilder.create().uv(20, 36).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -9.3f, 5.2f, -0.22f, 0f, 0f));
-		c.addChild("chama_mestraa", ModelPartBuilder.create().uv(24, 36).cuboid(-1f, -3f, -0.5f, 2, 3, 1), ModelTransform.of(0f, -9.3f, -5.2f, 0.1f, 0f, 0f));
-		c.addChild("chama_mestrab", ModelPartBuilder.create().uv(30, 36).cuboid(-0.5f, -6f, -0.5f, 1, 3, 1), ModelTransform.of(0f, -9.3f, -5.2f, 0.1f, 0f, 0f));
-		c.addChild("rubi", ModelPartBuilder.create().uv(34, 36).cuboid(-1f, -9.2f, -6.0f, 2, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_f", ModelPartBuilder.create().uv(0, 16).cuboid(-4.7f, -8.9f, -4.9f, 9, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_t", ModelPartBuilder.create().uv(20, 16).cuboid(-4.7f, -8.9f, 3.9f, 9, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_e", ModelPartBuilder.create().uv(40, 16).cuboid(-4.9f, -8.9f, -3.7f, 1, 2, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_d", ModelPartBuilder.create().uv(0, 25).cuboid(3.9f, -8.9f, -3.7f, 1, 2, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("chama0a", ModelPartBuilder.create().uv(16, 25).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(-2.8f, -9.3f, -4.9f, 0.22f, 0f, -0.176f));
+		c.addChild("chama0b", ModelPartBuilder.create().uv(22, 25).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-2.8f, -9.3f, -4.9f, 0.22f, 0f, -0.176f));
+		c.addChild("chama1a", ModelPartBuilder.create().uv(26, 25).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(2.8f, -9.3f, -4.9f, 0.22f, 0f, 0.176f));
+		c.addChild("chama1b", ModelPartBuilder.create().uv(32, 25).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(2.8f, -9.3f, -4.9f, 0.22f, 0f, 0.176f));
+		c.addChild("chama2a", ModelPartBuilder.create().uv(36, 25).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(-4.9f, -9.3f, -2.3f, 0.22f, 0f, -0.176f));
+		c.addChild("chama2b", ModelPartBuilder.create().uv(42, 25).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-4.9f, -9.3f, -2.3f, 0.22f, 0f, -0.176f));
+		c.addChild("chama3a", ModelPartBuilder.create().uv(46, 25).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(4.9f, -9.3f, -2.3f, 0.22f, 0f, 0.176f));
+		c.addChild("chama3b", ModelPartBuilder.create().uv(52, 25).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(4.9f, -9.3f, -2.3f, 0.22f, 0f, 0.176f));
+		c.addChild("chama4a", ModelPartBuilder.create().uv(56, 25).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(-4.9f, -9.3f, 2.3f, -0.22f, 0f, -0.176f));
+		c.addChild("chama4b", ModelPartBuilder.create().uv(0, 34).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-4.9f, -9.3f, 2.3f, -0.22f, 0f, -0.176f));
+		c.addChild("chama5a", ModelPartBuilder.create().uv(4, 34).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(4.9f, -9.3f, 2.3f, -0.22f, 0f, 0.176f));
+		c.addChild("chama5b", ModelPartBuilder.create().uv(10, 34).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(4.9f, -9.3f, 2.3f, -0.22f, 0f, 0.176f));
+		c.addChild("chama6a", ModelPartBuilder.create().uv(14, 34).cuboid(-1f, -2f, -0.5f, 2, 2, 1), ModelTransform.of(0f, -9.3f, 4.9f, -0.22f, 0f, 0f));
+		c.addChild("chama6b", ModelPartBuilder.create().uv(20, 34).cuboid(-0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -9.3f, 4.9f, -0.22f, 0f, 0f));
+		c.addChild("chama_mestraa", ModelPartBuilder.create().uv(24, 34).cuboid(-1f, -3f, -0.5f, 2, 3, 1), ModelTransform.of(0f, -9.3f, -4.9f, 0.1f, 0f, 0f));
+		c.addChild("chama_mestrab", ModelPartBuilder.create().uv(30, 34).cuboid(-0.5f, -6f, -0.5f, 1, 3, 1), ModelTransform.of(0f, -9.3f, -4.9f, 0.1f, 0f, 0f));
+		c.addChild("rubi", ModelPartBuilder.create().uv(34, 34).cuboid(-1f, -8.6f, -5.6f, 2, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("brasa_e", ModelPartBuilder.create().uv(40, 34).cuboid(-0.5f, -8.4f, -0.5f, 1, 1, 1), ModelTransform.of(-5.0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("brasa_d", ModelPartBuilder.create().uv(44, 34).cuboid(-0.5f, -8.4f, -0.5f, 1, 1, 1), ModelTransform.of(5.0f, 0f, 0f, 0f, 0f, 0f));
 		return TexturedModelData.of(dados, 64, 64);
 	}
 
@@ -103,26 +105,26 @@ final class ModelosDeCabeca {
 	static TexturedModelData coroaDaTempestade() {
 		ModelData dados = BipedEntityModel.getModelData(Dilation.NONE, 0f);
 		ModelPartData c = dados.getRoot().getChild("head");
-		c.addChild("aro_f", ModelPartBuilder.create().uv(0, 16).cuboid(-5.0f, -9.5f, -5.2f, 10, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("aro_t", ModelPartBuilder.create().uv(22, 16).cuboid(-5.0f, -9.5f, 4.2f, 10, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("aro_e", ModelPartBuilder.create().uv(44, 16).cuboid(-5.2f, -9.5f, -4.0f, 1, 2, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("aro_d", ModelPartBuilder.create().uv(0, 26).cuboid(4.2f, -9.5f, -4.0f, 1, 2, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("raio0a", ModelPartBuilder.create().uv(18, 26).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-3f, -9.3f, -5.2f, 0f, 0f, 0f));
-		c.addChild("raio0b", ModelPartBuilder.create().uv(22, 26).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-3f, -9.3f, -5.2f, 0f, 0f, 0f));
-		c.addChild("raio1a", ModelPartBuilder.create().uv(26, 26).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(3f, -9.3f, -5.2f, 0f, 0f, 0f));
-		c.addChild("raio1b", ModelPartBuilder.create().uv(30, 26).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(3f, -9.3f, -5.2f, 0f, 0f, 0f));
-		c.addChild("raio2a", ModelPartBuilder.create().uv(34, 26).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-5.2f, -9.3f, 0f, 0f, 0f, 0f));
-		c.addChild("raio2b", ModelPartBuilder.create().uv(38, 26).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-5.2f, -9.3f, 0f, 0f, 0f, 0f));
-		c.addChild("raio3a", ModelPartBuilder.create().uv(42, 26).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(5.2f, -9.3f, 0f, 0f, 0f, 0f));
-		c.addChild("raio3b", ModelPartBuilder.create().uv(46, 26).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(5.2f, -9.3f, 0f, 0f, 0f, 0f));
-		c.addChild("raio4a", ModelPartBuilder.create().uv(50, 26).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-3f, -9.3f, 5.2f, 0f, 0f, 0f));
-		c.addChild("raio4b", ModelPartBuilder.create().uv(54, 26).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-3f, -9.3f, 5.2f, 0f, 0f, 0f));
-		c.addChild("raio5a", ModelPartBuilder.create().uv(58, 26).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(3f, -9.3f, 5.2f, 0f, 0f, 0f));
-		c.addChild("raio5b", ModelPartBuilder.create().uv(0, 36).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(3f, -9.3f, 5.2f, 0f, 0f, 0f));
-		c.addChild("raio_ma", ModelPartBuilder.create().uv(4, 36).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(0f, -9.3f, -5.2f, 0f, 0f, 0f));
-		c.addChild("raio_mb", ModelPartBuilder.create().uv(8, 36).cuboid(0.5f, -5f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -9.3f, -5.2f, 0f, 0f, 0f));
-		c.addChild("raio_mc", ModelPartBuilder.create().uv(12, 36).cuboid(-0.5f, -7f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -9.3f, -5.2f, 0f, 0f, 0f));
-		c.addChild("safira", ModelPartBuilder.create().uv(16, 36).cuboid(-1f, -9.2f, -6.0f, 2, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_f", ModelPartBuilder.create().uv(0, 16).cuboid(-4.7f, -8.9f, -4.9f, 9, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_t", ModelPartBuilder.create().uv(20, 16).cuboid(-4.7f, -8.9f, 3.9f, 9, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_e", ModelPartBuilder.create().uv(40, 16).cuboid(-4.9f, -8.9f, -3.7f, 1, 2, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aro_d", ModelPartBuilder.create().uv(0, 25).cuboid(3.9f, -8.9f, -3.7f, 1, 2, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("raio0a", ModelPartBuilder.create().uv(16, 25).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-2.8f, -8.7f, -4.9f, 0f, 0f, 0f));
+		c.addChild("raio0b", ModelPartBuilder.create().uv(20, 25).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-2.8f, -8.7f, -4.9f, 0f, 0f, 0f));
+		c.addChild("raio1a", ModelPartBuilder.create().uv(24, 25).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(2.8f, -8.7f, -4.9f, 0f, 0f, 0f));
+		c.addChild("raio1b", ModelPartBuilder.create().uv(28, 25).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(2.8f, -8.7f, -4.9f, 0f, 0f, 0f));
+		c.addChild("raio2a", ModelPartBuilder.create().uv(32, 25).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-4.9f, -8.7f, 0f, 0f, 0f, 0f));
+		c.addChild("raio2b", ModelPartBuilder.create().uv(36, 25).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-4.9f, -8.7f, 0f, 0f, 0f, 0f));
+		c.addChild("raio3a", ModelPartBuilder.create().uv(40, 25).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(4.9f, -8.7f, 0f, 0f, 0f, 0f));
+		c.addChild("raio3b", ModelPartBuilder.create().uv(44, 25).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(4.9f, -8.7f, 0f, 0f, 0f, 0f));
+		c.addChild("raio4a", ModelPartBuilder.create().uv(48, 25).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-2.8f, -8.7f, 4.9f, 0f, 0f, 0f));
+		c.addChild("raio4b", ModelPartBuilder.create().uv(52, 25).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(-2.8f, -8.7f, 4.9f, 0f, 0f, 0f));
+		c.addChild("raio5a", ModelPartBuilder.create().uv(56, 25).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(2.8f, -8.7f, 4.9f, 0f, 0f, 0f));
+		c.addChild("raio5b", ModelPartBuilder.create().uv(60, 25).cuboid(0.5f, -4f, -0.5f, 1, 2, 1), ModelTransform.of(2.8f, -8.7f, 4.9f, 0f, 0f, 0f));
+		c.addChild("raio_ma", ModelPartBuilder.create().uv(0, 34).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(0f, -8.7f, -4.9f, 0f, 0f, 0f));
+		c.addChild("raio_mb", ModelPartBuilder.create().uv(4, 34).cuboid(0.5f, -5f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -8.7f, -4.9f, 0f, 0f, 0f));
+		c.addChild("raio_mc", ModelPartBuilder.create().uv(8, 34).cuboid(-0.5f, -7f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -8.7f, -4.9f, 0f, 0f, 0f));
+		c.addChild("safira", ModelPartBuilder.create().uv(12, 34).cuboid(-1f, -8.6f, -5.6f, 2, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
 		return TexturedModelData.of(dados, 64, 64);
 	}
 
@@ -130,18 +132,18 @@ final class ModelosDeCabeca {
 	static TexturedModelData tiaraDeGelo() {
 		ModelData dados = BipedEntityModel.getModelData(Dilation.NONE, 0f);
 		ModelPartData c = dados.getRoot().getChild("head");
-		c.addChild("banda_f", ModelPartBuilder.create().uv(0, 16).cuboid(-4.5f, -8.2f, -4.7f, 9, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("banda_t", ModelPartBuilder.create().uv(20, 16).cuboid(-4.5f, -8.2f, 3.7f, 9, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("banda_e", ModelPartBuilder.create().uv(40, 16).cuboid(-4.7f, -8.2f, -3.5f, 1, 1, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("banda_d", ModelPartBuilder.create().uv(0, 24).cuboid(3.7f, -8.2f, -3.5f, 1, 1, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("caco_c", ModelPartBuilder.create().uv(16, 24).cuboid(-0.5f, -5f, -0.5f, 1, 5, 1), ModelTransform.of(0f, -8f, -4.8f, 0f, 0f, 0f));
-		c.addChild("caco_e1", ModelPartBuilder.create().uv(20, 24).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(-2f, -8f, -4.8f, 0f, 0f, -0.3f));
-		c.addChild("caco_d1", ModelPartBuilder.create().uv(24, 24).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(2f, -8f, -4.8f, 0f, 0f, 0.3f));
-		c.addChild("caco_e2", ModelPartBuilder.create().uv(28, 24).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-3.8f, -8f, -4.6f, 0f, 0f, -0.5f));
-		c.addChild("caco_d2", ModelPartBuilder.create().uv(32, 24).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(3.8f, -8f, -4.6f, 0f, 0f, 0.5f));
-		c.addChild("caco_le", ModelPartBuilder.create().uv(36, 24).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(-4.8f, -8f, 0f, 0f, 0f, -0.4f));
-		c.addChild("caco_ld", ModelPartBuilder.create().uv(40, 24).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(4.8f, -8f, 0f, 0f, 0f, 0.4f));
-		c.addChild("gema", ModelPartBuilder.create().uv(44, 24).cuboid(-0.5f, -9.2f, -5.5f, 1, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("banda_f", ModelPartBuilder.create().uv(0, 16).cuboid(-4.4f, -7.6f, -4.6f, 8, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("banda_t", ModelPartBuilder.create().uv(18, 16).cuboid(-4.4f, -7.6f, 3.6f, 8, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("banda_e", ModelPartBuilder.create().uv(36, 16).cuboid(-4.6f, -7.6f, -3.4f, 1, 1, 6), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("banda_d", ModelPartBuilder.create().uv(50, 16).cuboid(3.6f, -7.6f, -3.4f, 1, 1, 6), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("caco_c", ModelPartBuilder.create().uv(0, 23).cuboid(-0.5f, -5f, -0.5f, 1, 5, 1), ModelTransform.of(0.0f, -7.4f, -4.512f, 0f, 0f, 0f));
+		c.addChild("caco_e1", ModelPartBuilder.create().uv(4, 23).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(-1.88f, -7.4f, -4.512f, 0f, 0f, -0.3f));
+		c.addChild("caco_d1", ModelPartBuilder.create().uv(8, 23).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(1.88f, -7.4f, -4.512f, 0f, 0f, 0.3f));
+		c.addChild("caco_e2", ModelPartBuilder.create().uv(12, 23).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(-3.572f, -7.4f, -4.324f, 0f, 0f, -0.5f));
+		c.addChild("caco_d2", ModelPartBuilder.create().uv(16, 23).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(3.572f, -7.4f, -4.324f, 0f, 0f, 0.5f));
+		c.addChild("caco_le", ModelPartBuilder.create().uv(20, 23).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(-4.512f, -7.4f, 0.0f, 0f, 0f, -0.4f));
+		c.addChild("caco_ld", ModelPartBuilder.create().uv(24, 23).cuboid(-0.5f, -3f, -0.5f, 1, 3, 1), ModelTransform.of(4.512f, -7.4f, 0.0f, 0f, 0f, 0.4f));
+		c.addChild("gema", ModelPartBuilder.create().uv(28, 23).cuboid(-0.5f, -8.6f, -5.2f, 1, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
 		return TexturedModelData.of(dados, 64, 64);
 	}
 
@@ -149,21 +151,24 @@ final class ModelosDeCabeca {
 	static TexturedModelData coroaDeFolhas() {
 		ModelData dados = BipedEntityModel.getModelData(Dilation.NONE, 0f);
 		ModelPartData c = dados.getRoot().getChild("head");
-		c.addChild("anel_f", ModelPartBuilder.create().uv(0, 16).cuboid(-5.0f, -9.2f, -5.2f, 10, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("anel_t", ModelPartBuilder.create().uv(22, 16).cuboid(-5.0f, -9.2f, 4.2f, 10, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("anel_e", ModelPartBuilder.create().uv(44, 16).cuboid(-5.2f, -9.2f, -4.0f, 1, 2, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("anel_d", ModelPartBuilder.create().uv(0, 26).cuboid(4.2f, -9.2f, -4.0f, 1, 2, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("tufo0", ModelPartBuilder.create().uv(18, 26).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(-4.6f, -9.6f, -4.6f, 0f, 0f, 0f));
-		c.addChild("tufo1", ModelPartBuilder.create().uv(26, 26).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(4.6f, -9.6f, -4.6f, 0f, 0f, 0f));
-		c.addChild("tufo2", ModelPartBuilder.create().uv(34, 26).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(-4.6f, -9.6f, 4.6f, 0f, 0f, 0f));
-		c.addChild("tufo3", ModelPartBuilder.create().uv(42, 26).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(4.6f, -9.6f, 4.6f, 0f, 0f, 0f));
-		c.addChild("tufo4", ModelPartBuilder.create().uv(50, 26).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(0f, -9.6f, -5.3f, 0f, 0f, 0f));
-		c.addChild("tufo5", ModelPartBuilder.create().uv(0, 36).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(0f, -9.6f, 5.3f, 0f, 0f, 0f));
-		c.addChild("flor0", ModelPartBuilder.create().uv(8, 36).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(-2.6f, -9.7f, -5.7f, 0f, 0f, 0f));
-		c.addChild("flor1", ModelPartBuilder.create().uv(12, 36).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(2.6f, -9.7f, -5.7f, 0f, 0f, 0f));
-		c.addChild("flor2", ModelPartBuilder.create().uv(16, 36).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(-5.7f, -9.7f, 1f, 0f, 0f, 0f));
-		c.addChild("flor3", ModelPartBuilder.create().uv(20, 36).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(5.7f, -9.7f, -1f, 0f, 0f, 0f));
-		c.addChild("flor4", ModelPartBuilder.create().uv(24, 36).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(0f, -9.7f, -6.2f, 0f, 0f, 0f));
+		c.addChild("anel_f", ModelPartBuilder.create().uv(0, 16).cuboid(-4.8f, -8.8f, -5.0f, 9, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("anel_t", ModelPartBuilder.create().uv(20, 16).cuboid(-4.8f, -8.8f, 4.0f, 9, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("anel_e", ModelPartBuilder.create().uv(40, 16).cuboid(-5.0f, -8.8f, -3.8f, 1, 2, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("anel_d", ModelPartBuilder.create().uv(0, 25).cuboid(4.0f, -8.8f, -3.8f, 1, 2, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("tufo0", ModelPartBuilder.create().uv(16, 25).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(-4.4f, -9.2f, -4.4f, 0f, 0.0f, 0f));
+		c.addChild("tufo1", ModelPartBuilder.create().uv(24, 25).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(4.4f, -9.2f, -4.4f, 0f, 0.6f, 0f));
+		c.addChild("tufo2", ModelPartBuilder.create().uv(32, 25).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(-4.4f, -9.2f, 4.4f, 0f, 1.2f, 0f));
+		c.addChild("tufo3", ModelPartBuilder.create().uv(40, 25).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(4.4f, -9.2f, 4.4f, 0f, 1.8f, 0f));
+		c.addChild("tufo4", ModelPartBuilder.create().uv(48, 25).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(0f, -9.2f, -5.0f, 0f, 2.4f, 0f));
+		c.addChild("tufo5", ModelPartBuilder.create().uv(56, 25).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(0f, -9.2f, 5.0f, 0f, 3.0f, 0f));
+		c.addChild("tufo6", ModelPartBuilder.create().uv(0, 34).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(-5.0f, -9.2f, 0f, 0f, 3.6f, 0f));
+		c.addChild("tufo7", ModelPartBuilder.create().uv(8, 34).cuboid(-1f, -1f, -1f, 2, 2, 2), ModelTransform.of(5.0f, -9.2f, 0f, 0f, 4.2f, 0f));
+		c.addChild("flor0", ModelPartBuilder.create().uv(16, 34).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(-2.4f, -9.3f, -5.4f, 0f, 0f, 0f));
+		c.addChild("flor1", ModelPartBuilder.create().uv(20, 34).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(2.4f, -9.3f, -5.4f, 0f, 0f, 0f));
+		c.addChild("flor2", ModelPartBuilder.create().uv(24, 34).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(-5.4f, -9.3f, 1f, 0f, 0f, 0f));
+		c.addChild("flor3", ModelPartBuilder.create().uv(28, 34).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(5.4f, -9.3f, -1f, 0f, 0f, 0f));
+		c.addChild("flor4", ModelPartBuilder.create().uv(32, 34).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(0f, -9.3f, -5.9f, 0f, 0f, 0f));
+		c.addChild("flor5", ModelPartBuilder.create().uv(36, 34).cuboid(-0.5f, -0.5f, -0.5f, 1, 1, 1), ModelTransform.of(-3.5f, -9.3f, 5.3f, 0f, 0f, 0f));
 		return TexturedModelData.of(dados, 64, 64);
 	}
 
@@ -175,11 +180,11 @@ final class ModelosDeCabeca {
 		c.addChild("halo_t", ModelPartBuilder.create().uv(18, 16).cuboid(-4f, -0.5f, 4f, 8, 1, 1), ModelTransform.of(0f, -12f, 0f, -0.22f, 0f, 0f));
 		c.addChild("halo_e", ModelPartBuilder.create().uv(36, 16).cuboid(-5f, -0.5f, -4f, 1, 1, 8), ModelTransform.of(0f, -12f, 0f, -0.22f, 0f, 0f));
 		c.addChild("halo_d", ModelPartBuilder.create().uv(0, 25).cuboid(4f, -0.5f, -4f, 1, 1, 8), ModelTransform.of(0f, -12f, 0f, -0.22f, 0f, 0f));
-		c.addChild("diadema_f", ModelPartBuilder.create().uv(18, 25).cuboid(-4.5f, -8.2f, -4.7f, 9, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("diadema_t", ModelPartBuilder.create().uv(38, 25).cuboid(-4.5f, -8.2f, 3.7f, 9, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("diadema_e", ModelPartBuilder.create().uv(0, 34).cuboid(-4.7f, -8.2f, -3.5f, 1, 1, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("diadema_d", ModelPartBuilder.create().uv(16, 34).cuboid(3.7f, -8.2f, -3.5f, 1, 1, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("gema", ModelPartBuilder.create().uv(32, 34).cuboid(-0.5f, -8.4f, -5.4f, 1, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("diadema_f", ModelPartBuilder.create().uv(18, 25).cuboid(-4.4f, -7.6f, -4.6f, 8, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("diadema_t", ModelPartBuilder.create().uv(36, 25).cuboid(-4.4f, -7.6f, 3.6f, 8, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("diadema_e", ModelPartBuilder.create().uv(0, 34).cuboid(-4.6f, -7.6f, -3.4f, 1, 1, 6), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("diadema_d", ModelPartBuilder.create().uv(14, 34).cuboid(3.6f, -7.6f, -3.4f, 1, 1, 6), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("gema", ModelPartBuilder.create().uv(28, 34).cuboid(-0.5f, -7.8f, -5.0f, 1, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
 		return TexturedModelData.of(dados, 64, 64);
 	}
 
