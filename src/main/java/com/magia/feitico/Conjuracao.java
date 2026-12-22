@@ -172,6 +172,7 @@ public class Conjuracao {
 				case NATUREZA -> {   // Raízes: prende (controle, sem dano)
 					if (alvo instanceof PlayerEntity) break;
 					alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, Math.round(80 * dur), 5), jogador);
+					Raizes.prender(mundo, alvo, Math.round(80 * dur));
 				}
 				case LUZ -> {     // Clarão: cega; mortos-vivos também queimam
 					if (!(alvo instanceof PlayerEntity)) {
@@ -222,8 +223,12 @@ public class Conjuracao {
 				som(mundo, centro, SoundEvents.BLOCK_POWDER_SNOW_STEP, 1.2f, 0.6f);
 			}
 			case NATUREZA -> {
-				mundo.spawnParticles(ParticleTypes.HAPPY_VILLAGER, centro.x, centro.y + 0.3, centro.z, 80, raio / 2, 0.2, raio / 2, 0);
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,
+						net.minecraft.block.Blocks.ROOTED_DIRT.getDefaultState()), centro.x, centro.y + 0.2, centro.z, 90, raio / 2, 0.1, raio / 2, 0.15);
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,
+						net.minecraft.block.Blocks.MANGROVE_ROOTS.getDefaultState()), centro.x, centro.y + 0.3, centro.z, 40, raio / 2, 0.2, raio / 2, 0.1);
 				som(mundo, centro, SoundEvents.BLOCK_ROOTS_PLACE, 1.2f, 0.7f);
+				som(mundo, centro, SoundEvents.BLOCK_MANGROVE_ROOTS_PLACE, 1.2f, 0.6f);
 			}
 			case LUZ -> {
 				mundo.spawnParticles(ParticleTypes.FLASH, centro.x, centro.y + 1, centro.z, 1, 0, 0, 0, 0);
@@ -526,7 +531,7 @@ public class Conjuracao {
 			case TERRA -> ParticleTypes.ASH;
 			case TROVAO -> ParticleTypes.ELECTRIC_SPARK;
 			case GELO -> ParticleTypes.SNOWFLAKE;
-			case NATUREZA -> ParticleTypes.HAPPY_VILLAGER;
+			case NATUREZA -> new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.ROOTED_DIRT.getDefaultState());
 			case LUZ -> ParticleTypes.END_ROD;
 			case VAZIO -> ParticleTypes.REVERSE_PORTAL;
 			default -> ParticleTypes.ENCHANT;
