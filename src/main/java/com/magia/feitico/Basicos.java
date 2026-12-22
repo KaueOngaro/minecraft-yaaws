@@ -37,6 +37,8 @@ public final class Basicos {
 	public static final int BRILHO = 8;
 	/** Quanto a luz dura numa varinha comum, em segundos. */
 	public static final int DURACAO_LUZ = 60;
+	/** Mana mínima para conseguir lançar a Refreshness (que gasta toda a mana). */
+	public static final float MANA_MINIMA_REFRESH = 90f;
 	/** Se quem acendeu se afastar mais que isso (em blocos), a luz apaga. */
 	public static final double DISTANCIA_LUZ = 16;
 

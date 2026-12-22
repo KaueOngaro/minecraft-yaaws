@@ -513,7 +513,8 @@
 	"feitico.magia.arcano.pessoal": "Refreshness",
 	"feitico.magia.arcano.area.desc": "Lights a faint light where you aim (Shift: where you stand). Goes out after a minute or if you walk away.",
 	"feitico.magia.arcano.projetil.desc": "A bolt of pure mana that hits like a stone sword.",
-	"feitico.magia.arcano.pessoal.desc": "Puts out fire and cures poison, but drains all your mana and leaves you dizzy.",
-	"tela.magia.grimorio.mana_toda": "Mana: all",
-	"mensagem.magia.luz.sem_lugar": "No room for the light there"
+	"feitico.magia.arcano.pessoal.desc": "Puts out fire and cures poison, but drains all your mana and leaves you dizzy. Needs at least 90 mana.",
+	"tela.magia.grimorio.mana_toda": "Mana: all (min. 90)",
+	"mensagem.magia.luz.sem_lugar": "No room for the light there",
+	"mensagem.magia.refresh.pouca_mana": "Refreshness needs at least %s mana"
 }

@@ -46,7 +46,7 @@ Todo **Grimoire** já vem com três feitiços na seção **Basics** (a fita no a
 |---|---|---|
 | **Light** | 4 | Acende uma luz fraca onde você mira (Shift: onde você está); apaga depois de 1 minuto ou se você se afastar mais de 16 blocos |
 | **Mana Blast** | 6 | Projétil de mana pura com o dano de uma espada de pedra |
-| **Refreshness** | toda | Apaga o fogo e tira o veneno, mas gasta toda a mana e deixa você tonto (náusea) |
+| **Refreshness** | toda (mín. 90) | Apaga o fogo e tira o veneno, mas gasta toda a mana e deixa você tonto (náusea). Só dá para lançar com 90 de mana ou mais |
 
 ### Teclas
 

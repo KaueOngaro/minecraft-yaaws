@@ -133,9 +133,10 @@ public class VarinhaItem extends Item {
 		boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
 		// Refreshness: gasta toda a mana (precisa ter pelo menos um pouco)
 		boolean refresh = feitico.elemento() == com.magia.Elemento.ARCANO && m == Manifestacao.PESSOAL;
-		if (refresh && Mana.obter(servidor) < 1f) {
+		if (refresh && Mana.obter(servidor) < com.magia.feitico.Basicos.MANA_MINIMA_REFRESH) {
 			falhar(world, servidor);
-			return TypedActionResult.fail(varinha);
+			return avisar(servidor, varinha, Text.translatable("mensagem.magia.refresh.pouca_mana",
+					Math.round(com.magia.feitico.Basicos.MANA_MINIMA_REFRESH)));
 		}
 		float gasto = refresh ? com.magia.feitico.Basicos.custoRefresh(servidor)
 				: gratis ? 0f : custo(feitico.custoMana() * com.magia.acessorio.VesteDeMagoItem.fatorDeMana(servidor, feitico.elemento()), a);
