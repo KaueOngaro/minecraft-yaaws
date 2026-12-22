@@ -23,17 +23,10 @@ import net.minecraft.util.math.Vec3d;
  * a parte em construção aparecendo aos poucos, e o que tem dentro de cada pote.
  */
 public class MesaDeCosturaRenderer implements BlockEntityRenderer<MesaDeCosturaBlockEntity> {
-	private final ModelPart cabeca, chapeu, corpo, bracoD, bracoE, pernaD, pernaE;
+	private final PecasDoTupilak pecasDoTupilak;
 
 	public MesaDeCosturaRenderer(BlockEntityRendererFactory.Context contexto) {
-		ModelPart raiz = contexto.getLayerModelPart(ServoCosturadoRenderer.CAMADA);
-		cabeca = raiz.getChild("head");
-		chapeu = raiz.getChild("hat");
-		corpo = raiz.getChild("body");
-		bracoD = raiz.getChild("right_arm");
-		bracoE = raiz.getChild("left_arm");
-		pernaD = raiz.getChild("right_leg");
-		pernaE = raiz.getChild("left_leg");
+		pecasDoTupilak = new PecasDoTupilak(contexto::getLayerModelPart);
 	}
 
 	@Override
@@ -70,12 +63,7 @@ public class MesaDeCosturaRenderer implements BlockEntityRenderer<MesaDeCosturaB
 					? RenderLayer.getEntityTranslucent(ServoCosturadoRenderer.textura(m))
 					: RenderLayer.getEntityCutoutNoCull(ServoCosturadoRenderer.textura(m));
 			var vc = consumidores.getBuffer(camada);
-			ModelPart[] pecas = switch (e) {
-				case CABECA -> new ModelPart[]{cabeca, chapeu};
-				case TRONCO -> new ModelPart[]{corpo};
-				case BRACOS -> new ModelPart[]{bracoD, bracoE};
-				case PERNAS -> new ModelPart[]{pernaD, pernaE};
-			};
+			ModelPart[] pecas = pecasDoTupilak.pecas(m, e);
 			for (ModelPart p : pecas) p.render(matrizes, vc, luz, OverlayTexture.DEFAULT_UV, cor);
 		}
 		matrizes.pop();
@@ -92,7 +80,9 @@ public class MesaDeCosturaRenderer implements BlockEntityRenderer<MesaDeCosturaB
 			default -> 0;
 		};
 		// centro de cada pote no modelo do pé (virado para o norte), em pixels
-		float[][] centros = {{2, 4.5f}, {2, 10.5f}, {14, 7.5f}};
+		// centro de cada frasco (x, z em pixels) e se fica no pé (true) ou na cabeceira
+		float[][] centros = {{-2, 4}, {18, 4}, {18, 11}};
+		boolean[] noPe = {true, true, false};
 		int[] slots = {MesaDeCosturaBlockEntity.POTE_CARNE, MesaDeCosturaBlockEntity.POTE_OSSO, MesaDeCosturaBlockEntity.POTE_LINHA};
 		var itens = MinecraftClient.getInstance().getItemRenderer();
 		for (int i = 0; i < 3; i++) {
@@ -101,13 +91,13 @@ public class MesaDeCosturaRenderer implements BlockEntityRenderer<MesaDeCosturaB
 			int camadas = Math.min(3, 1 + s.getCount() / 22);
 			for (int k = 0; k < camadas; k++) {
 				matrizes.push();
-				matrizes.translate(paraOPe.getOffsetX(), 0, paraOPe.getOffsetZ());
+				if (noPe[i]) matrizes.translate(paraOPe.getOffsetX(), 0, paraOPe.getOffsetZ());
 				matrizes.translate(0.5, 0, 0.5);
 				matrizes.multiply(RotationAxis.NEGATIVE_Y.rotationDegrees(giroDoModelo));
 				matrizes.translate(-0.5, 0, -0.5);
-				matrizes.translate(centros[i][0] / 16f, (11.2f + k * 1.3f) / 16f, centros[i][1] / 16f);
+				matrizes.translate(centros[i][0] / 16f, (7.8f + k * 1.3f) / 16f, centros[i][1] / 16f);
 				matrizes.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(k * 50 + i * 30));
-				matrizes.scale(0.2f, 0.2f, 0.2f);
+				matrizes.scale(0.18f, 0.18f, 0.18f);
 				itens.renderItem(s, ModelTransformationMode.FIXED, luz, OverlayTexture.DEFAULT_UV, matrizes, consumidores, mesa.getWorld(), 0);
 				matrizes.pop();
 			}

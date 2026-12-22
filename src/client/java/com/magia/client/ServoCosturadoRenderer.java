@@ -36,7 +36,7 @@ public class ServoCosturadoRenderer extends MobEntityRenderer<ServoCosturadoEnti
 
 	public ServoCosturadoRenderer(EntityRendererFactory.Context contexto) {
 		super(contexto, new BipedEntityModel<>(contexto.getPart(CAMADA)), 0.5f);
-		addFeature(new Partes(this));
+		addFeature(new Partes(this, new PecasDoTupilak(contexto::getPart)));
 	}
 
 	@Override
@@ -59,8 +59,11 @@ public class ServoCosturadoRenderer extends MobEntityRenderer<ServoCosturadoEnti
 	}
 
 	private static class Partes extends FeatureRenderer<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> {
-		Partes(FeatureRendererContext<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> contexto) {
+		private final PecasDoTupilak pecas;
+
+		Partes(FeatureRendererContext<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> contexto, PecasDoTupilak pecas) {
 			super(contexto);
+			this.pecas = pecas;
 		}
 
 		@Override
@@ -69,14 +72,20 @@ public class ServoCosturadoRenderer extends MobEntityRenderer<ServoCosturadoEnti
 			BipedEntityModel<ServoCosturadoEntity> m = getContextModel();
 			int overlay = LivingEntityRenderer.getOverlay(servo, 0);
 			for (Encaixe e : Encaixe.values()) {
-				ModelPart[] pecas = switch (e) {
-					case CABECA -> new ModelPart[]{m.head, m.hat};
+				// a pose (andar, balançar os braços) vem do modelo base; o desenho vem do modelo do material
+				ModelPart[] base = switch (e) {
+					case CABECA -> new ModelPart[]{m.head};
 					case TRONCO -> new ModelPart[]{m.body};
 					case BRACOS -> new ModelPart[]{m.rightArm, m.leftArm};
 					case PERNAS -> new ModelPart[]{m.rightLeg, m.leftLeg};
 				};
-				var consumidor = consumidores.getBuffer(RenderLayer.getEntityCutoutNoCull(textura(servo.parte(e))));
-				for (ModelPart p : pecas) p.render(matrizes, consumidor, luz, overlay == 0 ? OverlayTexture.DEFAULT_UV : overlay);
+				Material mat = servo.parte(e);
+				ModelPart[] desenho = pecas.pecas(mat, e);
+				var consumidor = consumidores.getBuffer(RenderLayer.getEntityCutoutNoCull(textura(mat)));
+				for (int i = 0; i < desenho.length; i++) {
+					desenho[i].copyTransform(base[i]);
+					desenho[i].render(matrizes, consumidor, luz, overlay == 0 ? OverlayTexture.DEFAULT_UV : overlay);
+				}
 			}
 		}
 	}

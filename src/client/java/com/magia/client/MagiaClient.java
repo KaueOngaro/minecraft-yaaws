@@ -48,6 +48,7 @@ public class MagiaClient implements ClientModInitializer {
 		HandledScreens.register(ModTelas.MESA_DE_RUNAS, MesaDeRunasScreen::new);
 		HandledScreens.register(ModTelas.MESA_DE_COSTURA, MesaDeCosturaScreen::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(ServoCosturadoRenderer.CAMADA, ServoCosturadoRenderer::molde);
+		PecasDoTupilak.registrar();
 		EntityRendererRegistry.register(ModEntities.SERVO_COSTURADO, ServoCosturadoRenderer::new);
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(
 				com.magia.bloco.ModBlocks.MESA_DE_COSTURA_ENTIDADE, MesaDeCosturaRenderer::new);
