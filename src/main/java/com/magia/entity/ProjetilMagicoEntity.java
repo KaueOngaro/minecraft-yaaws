@@ -150,7 +150,14 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 				case TERRA -> world.addParticle(ParticleTypes.ASH, getX(), getY(), getZ(), 0, 0, 0);
 				case TROVAO -> world.addParticle(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 0, 0, 0);
 				case GELO -> world.addParticle(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 0, 0, 0);
-				case NATUREZA -> world.addParticle(ParticleTypes.HAPPY_VILLAGER, getX(), getY(), getZ(), 0, 0, 0);
+				case NATUREZA -> {   // espinho: lasquinhas verdes e marrons caindo
+					world.addParticle(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.28f, 0.5f, 0.16f), 0.6f), getX(), getY(), getZ(), 0, 0, 0);
+					if (random.nextInt(3) == 0) world.addParticle(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.4f, 0.26f, 0.12f), 0.5f), getX(), getY(), getZ(), 0, -0.02, 0);
+				}
+				case ARCANO -> {   // mana: rastro azul brilhante
+					world.addParticle(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.35f, 0.9f, 1f), 0.9f), getX(), getY(), getZ(), 0, 0, 0);
+					if (random.nextInt(2) == 0) world.addParticle(ParticleTypes.ENCHANT, getX(), getY(), getZ(), 0, 0, 0);
+				}
 				case LUZ -> world.addParticle(ParticleTypes.END_ROD, getX(), getY(), getZ(), 0, 0, 0);
 				case VAZIO -> world.addParticle(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 0, 0, 0);
 				default -> { }
@@ -272,8 +279,15 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 0.8f, 1.5f);
 			}
 			case NATUREZA -> {
-				mundo.spawnParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY(), getZ(), 12, 0.3, 0.3, 0.3, 0.05);
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.OAK_LEAVES.getDefaultState()),
+						getX(), getY(), getZ(), 14, 0.2, 0.2, 0.2, 0.1);
 				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_SWEET_BERRY_BUSH_BREAK, SoundCategory.PLAYERS, 1f, 1f);
+			}
+			case ARCANO -> {
+				mundo.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.35f, 0.9f, 1f), 1.2f),
+						getX(), getY(), getZ(), 16, 0.25, 0.25, 0.25, 0.05);
+				mundo.spawnParticles(ParticleTypes.ENCHANT, getX(), getY(), getZ(), 20, 0.2, 0.2, 0.2, 0.6);
+				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.PLAYERS, 1f, 1.4f);
 			}
 			case LUZ -> {
 				mundo.spawnParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 15, 0.2, 0.2, 0.2, 0.1);

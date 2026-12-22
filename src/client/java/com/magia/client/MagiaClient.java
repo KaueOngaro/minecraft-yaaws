@@ -37,7 +37,7 @@ public class MagiaClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("capuz_do_vazio", ModelosDeCabeca::capuzDoVazio), com.magia.item.ModItems.CAPUZ_DO_VAZIO);
 		// Desenha a bola de fogo como um item voando
 		EntityRendererRegistry.register(ModEntities.BOLA_DE_FOGO, FlyingItemEntityRenderer::new);
-		EntityRendererRegistry.register(ModEntities.PROJETIL_MAGICO, FlyingItemEntityRenderer::new);
+		EntityRendererRegistry.register(ModEntities.PROJETIL_MAGICO, ProjetilRenderer::new);
 		// A nuvem é só partículas, não tem modelo
 		EntityRendererRegistry.register(ModEntities.NUVEM_DO_DRAGAO, EmptyEntityRenderer::new);
 		// Invocações são só partículas
