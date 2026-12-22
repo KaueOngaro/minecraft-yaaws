@@ -310,22 +310,27 @@ public class Conjuracao {
 	// ---------- Raio (contínuo, chamado várias vezes por segundo) ----------
 
 	public static void raio(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, boolean pulso, java.util.List<Modificador> mods) {
-		Vec3d inicio = jogador.getEyePos().add(0, -0.25, 0);
 		Vec3d fim = fimDoRaio(jogador, ALCANCE_RAIO);
 		EntityHitResult acerto = raioDeVisao(jogador, ALCANCE_RAIO);
 		if (acerto != null) fim = acerto.getPos();
 
-		linha(mundo, inicio.add(jogador.getRotationVec(1f).multiply(0.6)), fim, particula(e), 0.35);
 		// Ricochetear: o raio salta do alvo para o vizinho mais perto
 		LivingEntity segundo = null;
 		if (mods.contains(Modificador.RICOCHETEAR) && acerto != null && acerto.getEntity() instanceof LivingEntity primeiro) {
 			segundo = mundo.getEntitiesByClass(LivingEntity.class, primeiro.getBoundingBox().expand(6),
 							x -> x != primeiro && x != jogador && x.isAlive())
 					.stream().min(java.util.Comparator.comparingDouble(x -> x.squaredDistanceTo(primeiro))).orElse(null);
-			if (segundo != null) {
-				linha(mundo, primeiro.getPos().add(0, primeiro.getHeight() / 2, 0), segundo.getPos().add(0, segundo.getHeight() / 2, 0), particula(e), 0.35);
+		}
+		// O raio em si é desenhado pela tela de cada um (RaiosNaTela); aqui só as partículas de onde ele bate
+		RaioPayload aviso = new RaioPayload(jogador.getId(), e.ordinal(), (float) fim.distanceTo(jogador.getEyePos()),
+				segundo == null ? -1 : acerto.getEntity().getId(), segundo == null ? -1 : segundo.getId());
+		if (jogador instanceof net.minecraft.server.network.ServerPlayerEntity sj) {
+			net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(sj, aviso);
+			for (var outro : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(sj)) {
+				if (outro != sj) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(outro, aviso);
 			}
 		}
+		mundo.spawnParticles(particula(e), fim.x, fim.y, fim.z, 3, 0.08, 0.08, 0.08, 0.02);
 		if (!pulso) return;
 
 		if (e == Elemento.FOGO) som(mundo, jogador, SoundEvents.BLOCK_FIRE_AMBIENT, 0.8f, 1.5f);

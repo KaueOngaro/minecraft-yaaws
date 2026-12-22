@@ -19,6 +19,7 @@ import java.util.List;
  */
 public class Feiticos {
 	public static void registrar() {
+		PayloadTypeRegistry.playS2C().register(RaioPayload.ID, RaioPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(SelecionarFeiticoPayload.ID, SelecionarFeiticoPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SelecionarFeiticoPayload.ID, (mensagem, contexto) -> selecionar(contexto.player(), mensagem.indice()));
 		PayloadTypeRegistry.playC2S().register(DispensarServosPayload.ID, DispensarServosPayload.CODEC);

@@ -79,7 +79,7 @@ public class CristalDeManaRenderer implements BlockEntityRenderer<CristalDeManaB
 			float f = c.altura / (float) Torre.ALTURA_MAXIMA;
 			m.push();
 			m.translate(0.5, 1.1, 0.5);
-			feixe.desenhar(c.afinidade(), t, 0.09f + 0.16f * f, c.getPos().asLong(), m, vc);
+			feixe.torre(c.afinidade(), t, 0.09f + 0.16f * f, c.getPos().asLong(), m, vc);
 			m.pop();
 		}
 	}

@@ -21,8 +21,14 @@ import java.util.Random;
  */
 final class FeixeDeMana {
 	private static final int BRILHO = 0xF000F0;
-	private static final float TOPO = 512;      // altura das colunas
-	private static final float DETALHE = 72;    // até onde vão espirais, faíscas e pedras (mais longe nem se vê)
+
+	// Medidas do desenho atual (mudam entre a torre e as magias)
+	private float topo;       // comprimento das colunas
+	private float detalhe;    // até onde vão espirais e galhos (mais longe nem se vê)
+	private float subida;     // trecho onde faíscas e pedras circulam
+	private float folga;      // distância extra das pedras até o feixe
+	private float escala;     // tamanho das peças em volta
+	private boolean infinito;
 
 	private final ModelPart pedras = ModelosDeProjetil.terra(), gelo = ModelosDeProjetil.gelo(), vazio = ModelosDeProjetil.vazio();
 
@@ -30,8 +36,27 @@ final class FeixeDeMana {
 		return Magia.id("textures/entity/feixe/" + Energia.de(e).asString() + ".png");
 	}
 
-	/** t = tempo em ticks; r = meia largura do feixe (cresce com a torre); semente = diferente em cada torre. */
-	void desenhar(Elemento e, float t, float r, long semente, MatrixStack m, VertexConsumerProvider vc) {
+	/** O feixe da torre, até o céu. t = tempo em ticks; r = meia largura; semente = diferente em cada torre. */
+	void torre(Elemento e, float t, float r, long semente, MatrixStack m, VertexConsumerProvider vc) {
+		infinito = true;
+		topo = 512;
+		detalhe = 72;
+		subida = 28;
+		folga = 0.45f;
+		escala = 1;
+		desenhar(e, t, r, semente, m, vc);
+	}
+
+	/** Uma magia: o mesmo efeito, só que fino, rápido e com fim. */
+	void magia(Elemento e, float t, float r, long semente, float comprimento, MatrixStack m, VertexConsumerProvider vc) {
+		infinito = false;
+		topo = detalhe = subida = comprimento;
+		folga = 0.1f;
+		escala = 0.38f;
+		desenhar(e, t * 2.5f, r, semente, m, vc);
+	}
+
+	private void desenhar(Elemento e, float t, float r, long semente, MatrixStack m, VertexConsumerProvider vc) {
 		Identifier tex = textura(e);
 		RenderLayer solido = RenderLayer.getBeaconBeam(tex, false), claro = RenderLayer.getBeaconBeam(tex, true);
 		switch (e == null ? Elemento.ARCANO : e) {
@@ -54,7 +79,7 @@ final class FeixeDeMana {
 			case TERRA -> {   // veio de âmbar com pedregulhos subindo em volta
 				coluna(m, vc.getBuffer(solido), r * 0.8f, t * 0.012f, t * 0.6f, 0xFFFFFFFF);
 				coluna(m, vc.getBuffer(claro), r * 1.35f, t * 0.02f, -t * 0.8f, 0x50FFC860);
-				flutuando(pedras, new String[]{"pedra", "musgo"}, Elemento.TERRA, false, 18, r * 2 + 0.45f, 0.045f, 0.75f, t, semente, m, vc);
+				flutuando(pedras, new String[]{"pedra", "musgo"}, Elemento.TERRA, false, 18, r * 2 + folga, 0.045f, 0.75f, t, semente, m, vc);
 				faiscas(m, vc.getBuffer(claro), 24, r * 3, 0.04f, 0.06f, t, semente, 0xE0FFC050);
 			}
 			case TROVAO -> {   // raio de verdade: muda de caminho a cada 2 ticks
@@ -70,7 +95,7 @@ final class FeixeDeMana {
 				coluna(m, vc.getBuffer(solido), r * 0.7f, 0, 0, 0xFFFFFFFF);
 				coluna(m, vc.getBuffer(claro), r * 1.25f, t * 0.004f, 22.5f, 0xA0FFFFFF);
 				coluna(m, vc.getBuffer(claro), r * 1.25f, t * 0.004f, 67.5f, 0xA0FFFFFF);
-				flutuando(gelo, new String[]{"estaca"}, Elemento.GELO, true, 14, r * 2 + 0.4f, 0.03f, 0.7f, t, semente, m, vc);
+				flutuando(gelo, new String[]{"estaca"}, Elemento.GELO, true, 14, r * 2 + folga, 0.03f, 0.7f, t, semente, m, vc);
 				faiscas(m, vc.getBuffer(claro), 50, r * 5, 0.035f, -0.05f, t, semente, 0xF0FFFFFF);
 			}
 			case NATUREZA -> {   // cipós trançados com folhas soltas
@@ -90,13 +115,15 @@ final class FeixeDeMana {
 			case VAZIO -> {   // miolo negro com anéis roxos subindo
 				coluna(m, vc.getBuffer(solido), r, t * -0.03f, t, 0xFFFFFFFF);
 				coluna(m, vc.getBuffer(claro), r * 1.8f, t * -0.05f, -t * 1.5f, 0x68C070FF);
-				for (int i = 0; i < 12; i++) {
-					float y = MathHelper.floorMod(t * 0.07f + i * 3, 36f), s = (r * 3f + 0.12f) * (1 + 0.25f * MathHelper.sin(t * 0.08f + i * 1.7f)) * 16 / 6f;
+				int aneis = infinito ? 12 : Math.max(2, Math.round(topo / 1.2f));
+				float volta = infinito ? 36f : topo;
+				for (int i = 0; i < aneis; i++) {
+					float y = MathHelper.floorMod(t * 0.07f + i * volta / aneis, volta), s = (r * 3f + 0.12f * escala) * afinar(y) * (1 + 0.25f * MathHelper.sin(t * 0.08f + i * 1.7f)) * 16 / 6f;
 					m.push();
 					m.translate(0, y, 0);
 					m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(14 * MathHelper.sin(i * 2.3f)));
 					m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * (i % 2 == 0 ? 5 : -5)));
-					m.scale(s, 1.2f, s);
+					m.scale(s, 1.2f * escala, s);
 					vazio.getChild("anel").render(m, vc.getBuffer(RenderLayer.getEntityCutoutNoCull(DesenhoDeProjetil.textura(Elemento.VAZIO))), BRILHO, OverlayTexture.DEFAULT_UV);
 					m.pop();
 				}
@@ -111,7 +138,7 @@ final class FeixeDeMana {
 	}
 
 	/** Miolo em brasa, duas camadas de chama que giram e balançam, e fagulhas. */
-	private static void chamas(float t, float r, long semente, MatrixStack m, VertexConsumerProvider vc, RenderLayer solido, RenderLayer claro, int fagulha) {
+	private void chamas(float t, float r, long semente, MatrixStack m, VertexConsumerProvider vc, RenderLayer solido, RenderLayer claro, int fagulha) {
 		coluna(m, vc.getBuffer(solido), r * 0.75f, t * 0.12f, t * 3, 0xFFFFFFFF);
 		float a = 1 + 0.1f * MathHelper.sin(t * 0.5f), b = 1 + 0.12f * MathHelper.sin(t * 0.37f + 2);
 		coluna(m, vc.getBuffer(claro), r * 1.45f * a, t * 0.09f, -t * 4, 0x90FFFFFF);
@@ -123,50 +150,60 @@ final class FeixeDeMana {
 	// ---------- Peças ----------
 
 	/** Coluna quadrada até o céu; "sobe" desliza a textura, "giro" em graus. */
-	private static void coluna(MatrixStack m, VertexConsumer v, float r, float sobe, float giro, int cor) {
+	private void coluna(MatrixStack m, VertexConsumer v, float r, float sobe, float giro, int cor) {
 		m.push();
 		m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(giro % 360));
 		MatrixStack.Entry e = m.peek();
 		sobe = MathHelper.fractionalPart(sobe);
 		float[][] q = {{-r, -r}, {-r, r}, {r, r}, {r, -r}};
 		float trecho = 32;   // em trechos, para a ordem de transparência e a precisão da textura ficarem boas
-		for (float y = 0; y < TOPO; y += trecho) {
+		for (float y = 0, passo; y < topo; y += passo) {
+			passo = infinito || y >= 1.6f ? trecho : 0.4f;   // pedaços curtos no começo, para afinar
+			float ate = Math.min(passo, topo - y), k = infinito ? 1 : 2;   // nas magias a textura repete mais, por serem finas
 			for (int i = 0; i < 4; i++) {
 				float[] a = q[i], b = q[(i + 1) % 4];
-				quad(e, v, a[0], y, a[1], b[0], y, b[1], b[0], y + trecho, b[1], a[0], y + trecho, a[1], 0, sobe + trecho, 1, sobe, cor, false);
+				quad(e, v, a[0], y, a[1], b[0], y, b[1], b[0], y + ate, b[1], a[0], y + ate, a[1], 0, sobe + ate * k, 1, sobe, cor, false);
 			}
 		}
 		m.pop();
 	}
 
-	private static void espiral(MatrixStack m, VertexConsumer v, float r, float largura, float passo, float fase, int cor, float sobe) {
+	private void espiral(MatrixStack m, VertexConsumer v, float r, float largura, float passo, float fase, int cor, float sobe) {
 		espiral(m, v, r, largura, passo, fase, cor, sobe, false);
 	}
 
 	/** Fita enrolada em volta do feixe: "passo" = blocos por volta; some aos poucos no alto. */
-	private static void espiral(MatrixStack m, VertexConsumer v, float r, float largura, float passo, float fase, int cor, float sobe, boolean invertida) {
+	private void espiral(MatrixStack m, VertexConsumer v, float r, float largura, float passo, float fase, int cor, float sobe, boolean invertida) {
 		MatrixStack.Entry e = m.peek();
-		int porVolta = 14, n = (int) (DETALHE / passo * porVolta);
+		if (!infinito) {
+			largura *= 0.4f;
+			passo *= 0.3f;
+		}
+		int porVolta = infinito ? 14 : 10, n = Math.max(1, (int) (detalhe / passo * porVolta));
 		float ddy = passo / porVolta, s = invertida ? -1 : 1;
 		sobe = MathHelper.fractionalPart(sobe);
 		for (int i = 0; i < n; i++) {
 			float a0 = (s * i / (float) porVolta - fase) * MathHelper.TAU, a1 = (s * (i + 1) / (float) porVolta - fase) * MathHelper.TAU;
 			float x0 = MathHelper.cos(a0) * r, z0 = MathHelper.sin(a0) * r, x1 = MathHelper.cos(a1) * r, z1 = MathHelper.sin(a1) * r;
 			float y = i * ddy;
-			int c = apagar(cor, Math.min(1f, (n - i) / (n * 0.4f)));
+			int c = apagar(cor, infinito ? Math.min(1f, (n - i) / (n * 0.4f)) : 1f);
 			quad(e, v, x0, y, z0, x1, y + ddy, z1, x1, y + ddy + largura, z1, x0, y + largura, z0, i * 0.25f, sobe + 0.6f, (i + 1) * 0.25f, sobe, c, true);
 		}
 	}
 
 	/** Pontinhos de energia (duas placas cruzadas) subindo ou, com velocidade negativa, caindo. */
-	private static void faiscas(MatrixStack m, VertexConsumer v, int n, float raio, float tamanho, float velocidade, float t, long semente, int cor) {
+	private void faiscas(MatrixStack m, VertexConsumer v, int n, float raio, float tamanho, float velocidade, float t, long semente, int cor) {
 		Random rnd = new Random(semente);
 		MatrixStack.Entry e = m.peek();
-		float alto = 28;
+		float alto = subida;
+		if (!infinito) {
+			n = Math.max(6, (int) (n * Math.min(1f, alto / 16)));
+			tamanho *= 0.45f;
+		}
 		for (int i = 0; i < n; i++) {
 			float a = rnd.nextFloat() * MathHelper.TAU + t * 0.02f * (rnd.nextFloat() - 0.5f), d = raio * (0.35f + 0.65f * rnd.nextFloat());
 			float y = MathHelper.floorMod(rnd.nextFloat() * alto + t * velocidade * (0.6f + 0.8f * rnd.nextFloat()), alto);
-			float f = Math.min(1f, Math.min(y, alto - y) / 3f), s = tamanho * (0.6f + 0.8f * rnd.nextFloat()) * (0.4f + 0.6f * f);
+			float f = Math.min(1f, Math.min(y, alto - y) / (infinito ? 3f : 0.6f)), s = tamanho * (0.6f + 0.8f * rnd.nextFloat()) * (0.4f + 0.6f * f);
 			float x = MathHelper.cos(a) * d, z = MathHelper.sin(a) * d, u = rnd.nextInt(16) / 16f, w = rnd.nextInt(16) / 16f;
 			int c = apagar(cor, f);
 			quad(e, v, x - s, y - s, z - s, x + s, y - s, z + s, x + s, y + s, z + s, x - s, y + s, z - s, u, w, u + 0.06f, w + 0.06f, c, true);
@@ -175,18 +212,21 @@ final class FeixeDeMana {
 	}
 
 	/** Raio em zigue-zague, com halo e, se "galhos", ramificações. Cada semente dá um caminho. */
-	private static void raio(MatrixStack m, VertexConsumerProvider vc, RenderLayer miolo, RenderLayer halo, float grosso, float desvio, long semente, boolean galhos) {
+	private void raio(MatrixStack m, VertexConsumerProvider vc, RenderLayer miolo, RenderLayer halo, float grosso, float desvio, long semente, boolean galhos) {
 		Random rnd = new Random(semente);
 		MatrixStack.Entry e = m.peek();
 		float x = 0, y = 0, z = 0;
-		while (y < 200) {
-			float passo = (0.7f + rnd.nextFloat() * 1.3f) * (1 + y / 40f);
-			float nx = (rnd.nextFloat() - 0.5f) * 2 * desvio, nz = (rnd.nextFloat() - 0.5f) * 2 * desvio, ny = y + passo;
+		float limite = Math.min(200, topo);
+		while (y < limite) {
+			float passo = (0.7f + rnd.nextFloat() * 1.3f) * (infinito ? 1 + y / 40f : 0.45f);
+			boolean ultimo = y + passo >= limite && !infinito;   // na magia, o raio termina bem no alvo
+			if (ultimo) desvio = 0;
+			float nx = (rnd.nextFloat() - 0.5f) * 2 * desvio, nz = (rnd.nextFloat() - 0.5f) * 2 * desvio, ny = ultimo ? limite : y + passo;
 			trecho(e, vc, miolo, halo, x, y, z, nx, ny, nz, grosso);
-			if (galhos && y < DETALHE && rnd.nextInt(4) == 0) {
+			if (galhos && y < detalhe && !ultimo && rnd.nextInt(4) == 0) {
 				float gx = nx, gy = ny, gz = nz, a = rnd.nextFloat() * MathHelper.TAU;
 				for (int i = 0; i < 3; i++) {
-					float hx = gx + MathHelper.cos(a) * (0.3f + 0.4f * rnd.nextFloat()), hy = gy + 0.15f + 0.6f * rnd.nextFloat(), hz = gz + MathHelper.sin(a) * (0.3f + 0.4f * rnd.nextFloat());
+					float hx = gx + MathHelper.cos(a) * (0.3f + 0.4f * rnd.nextFloat()) * escala, hy = gy + (0.15f + 0.6f * rnd.nextFloat()) * escala, hz = gz + MathHelper.sin(a) * (0.3f + 0.4f * rnd.nextFloat()) * escala;
 					trecho(e, vc, miolo, halo, gx, gy, gz, hx, hy, hz, grosso * (0.6f - 0.15f * i));
 					gx = hx;
 					gy = hy;
@@ -201,13 +241,13 @@ final class FeixeDeMana {
 	}
 
 	/** Um pedaço do raio: miolo branco e halo amarelo. */
-	private static void trecho(MatrixStack.Entry e, VertexConsumerProvider vc, RenderLayer miolo, RenderLayer halo,
+	private void trecho(MatrixStack.Entry e, VertexConsumerProvider vc, RenderLayer miolo, RenderLayer halo,
 			float x0, float y0, float z0, float x1, float y1, float z1, float g) {
 		prisma(e, vc.getBuffer(miolo), x0, y0, z0, x1, y1, z1, g, 0xFFFFFFFF);
 		prisma(e, vc.getBuffer(halo), x0, y0, z0, x1, y1, z1, g * 2.4f, 0x58FFE040);
 	}
 
-	private static void prisma(MatrixStack.Entry e, VertexConsumer v, float x0, float y0, float z0, float x1, float y1, float z1, float g, int cor) {
+	private void prisma(MatrixStack.Entry e, VertexConsumer v, float x0, float y0, float z0, float x1, float y1, float z1, float g, int cor) {
 		float[][] q = {{-g, -g}, {-g, g}, {g, g}, {g, -g}};
 		for (int i = 0; i < 4; i++) {
 			float[] a = q[i], b = q[(i + 1) % 4];
@@ -216,16 +256,18 @@ final class FeixeDeMana {
 	}
 
 	/** Modelos (pedras, estacas) subindo devagar em espiral; crescem ao sair do cristal e encolhem no alto. */
-	private static void flutuando(ModelPart modelo, String[] partes, Elemento el, boolean emPe, int n, float raio, float sobe, float escala,
+	private void flutuando(ModelPart modelo, String[] partes, Elemento el, boolean emPe, int n, float raio, float sobe, float tamanho,
 			float t, long semente, MatrixStack m, VertexConsumerProvider vc) {
 		Random rnd = new Random(semente + 5);
-		float alto = 26;
+		float alto = infinito ? 26 : subida, borda = infinito ? 1 : 0.25f;
+		if (!infinito) n = Math.max(3, Math.round(alto * 1.3f));
 		Identifier tex = DesenhoDeProjetil.textura(el);
 		VertexConsumer v = vc.getBuffer(emPe ? RenderLayer.getEntityTranslucent(tex) : RenderLayer.getEntityCutoutNoCull(tex));
 		for (int i = 0; i < n; i++) {
 			float y = MathHelper.floorMod(i * alto / n + t * sobe, alto), a = i * 2.4f + t * 0.025f;
-			float s = escala * (0.45f + 0.55f * rnd.nextFloat()) * Math.min(1f, Math.min(y / 1.5f, (alto - y) / 4f)), d = raio * (0.8f + 0.5f * rnd.nextFloat());
+			float s = tamanho * escala * (0.45f + 0.55f * rnd.nextFloat()) * Math.min(1f, Math.min(y / 1.5f, (alto - y) / 4f) / borda), d = raio * (0.8f + 0.5f * rnd.nextFloat());
 			m.push();
+			d *= afinar(y);
 			m.translate(MathHelper.cos(a) * d, y, MathHelper.sin(a) * d);
 			if (emPe) {
 				m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 3 + i * 40));
@@ -240,12 +282,17 @@ final class FeixeDeMana {
 		}
 	}
 
+	/** Nas magias, o começo é fino como a ponta da varinha e engrossa até 1,6 bloco. */
+	private float afinar(float y) {
+		return infinito ? 1f : MathHelper.clamp(0.12f + y * 0.55f, 0.12f, 1f);
+	}
+
 	private static int apagar(int cor, float f) {
 		return (int) ((cor >>> 24) * Math.max(0, Math.min(1, f))) << 24 | (cor & 0xFFFFFF);
 	}
 
 	/** Um retângulo; "dupla" desenha também o verso. */
-	private static void quad(MatrixStack.Entry e, VertexConsumer v, float x0, float y0, float z0, float x1, float y1, float z1,
+	private void quad(MatrixStack.Entry e, VertexConsumer v, float x0, float y0, float z0, float x1, float y1, float z1,
 			float x2, float y2, float z2, float x3, float y3, float z3, float u0, float v0, float u1, float v1, int cor, boolean dupla) {
 		ponto(e, v, x0, y0, z0, u0, v0, cor);
 		ponto(e, v, x1, y1, z1, u1, v0, cor);
@@ -258,7 +305,8 @@ final class FeixeDeMana {
 		ponto(e, v, x0, y0, z0, u0, v0, cor);
 	}
 
-	private static void ponto(MatrixStack.Entry e, VertexConsumer v, float x, float y, float z, float u, float w, int cor) {
-		v.vertex(e, x, y, z).color(cor).texture(u, w).overlay(OverlayTexture.DEFAULT_UV).light(BRILHO).normal(e, 0, 1, 0);
+	private void ponto(MatrixStack.Entry e, VertexConsumer v, float x, float y, float z, float u, float w, int cor) {
+		float f = afinar(y);
+		v.vertex(e, x * f, y, z * f).color(cor).texture(u, w).overlay(OverlayTexture.DEFAULT_UV).light(BRILHO).normal(e, 0, 1, 0);
 	}
 }
