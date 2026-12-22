@@ -1,10 +1,10 @@
 {
 	"parent": "minecraft:block/block",
 	"textures": {
-		"particle": "magia:block/pedra_de_mana_topo",
-		"pedra": "magia:block/altar_pedra",
+		"particle": "magia:block/pedra_de_mana_clara",
+		"clara": "magia:block/pedra_de_mana_clara",
+		"escura": "magia:block/pedra_de_mana_escura",
 		"ouro": "magia:block/bancada_ouro",
-		"coluna": "magia:block/pedra_de_mana_lado",
 		"gema": "magia:block/cristal_de_mana"
 	},
 	"elements": [
@@ -21,22 +21,22 @@
 			],
 			"faces": {
 				"north": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"south": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"east": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"west": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"up": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"down": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				}
 			}
 		},
@@ -85,22 +85,22 @@
 			],
 			"faces": {
 				"north": {
-					"texture": "#coluna"
+					"texture": "#escura"
 				},
 				"south": {
-					"texture": "#coluna"
+					"texture": "#escura"
 				},
 				"east": {
-					"texture": "#coluna"
+					"texture": "#escura"
 				},
 				"west": {
-					"texture": "#coluna"
+					"texture": "#escura"
 				},
 				"up": {
-					"texture": "#coluna"
+					"texture": "#escura"
 				},
 				"down": {
-					"texture": "#coluna"
+					"texture": "#escura"
 				}
 			}
 		},
@@ -117,57 +117,56 @@
 			],
 			"faces": {
 				"north": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"south": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"east": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"west": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"up": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				},
 				"down": {
-					"texture": "#pedra"
+					"texture": "#clara"
 				}
 			}
 		},
 		{
 			"from": [
-				6,
+				5.5,
 				10,
-				6
+				5.5
 			],
 			"to": [
-				10,
 				10.5,
-				10
+				10.6,
+				10.5
 			],
 			"faces": {
 				"north": {
-					"texture": "#gema"
+					"texture": "#ouro"
 				},
 				"south": {
-					"texture": "#gema"
+					"texture": "#ouro"
 				},
 				"east": {
-					"texture": "#gema"
+					"texture": "#ouro"
 				},
 				"west": {
-					"texture": "#gema"
+					"texture": "#ouro"
 				},
 				"up": {
-					"texture": "#gema"
+					"texture": "#ouro"
 				},
 				"down": {
-					"texture": "#gema"
+					"texture": "#ouro"
 				}
-			},
-			"shade": false
+			}
 		},
 		{
 			"from": [
@@ -182,22 +181,22 @@
 			],
 			"faces": {
 				"north": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"south": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"east": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"west": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"up": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"down": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				}
 			}
 		},
@@ -246,22 +245,22 @@
 			],
 			"faces": {
 				"north": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"south": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"east": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"west": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"up": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"down": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				}
 			}
 		},
@@ -310,22 +309,22 @@
 			],
 			"faces": {
 				"north": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"south": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"east": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"west": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"up": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"down": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				}
 			}
 		},
@@ -374,22 +373,22 @@
 			],
 			"faces": {
 				"north": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"south": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"east": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"west": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"up": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				},
 				"down": {
-					"texture": "#pedra"
+					"texture": "#escura"
 				}
 			}
 		},

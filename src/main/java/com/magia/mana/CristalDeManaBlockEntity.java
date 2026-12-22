@@ -27,6 +27,18 @@ public class CristalDeManaBlockEntity extends BlockEntity {
 		if (c.altura < 0 || mundo.getTime() % 20 == 0) c.altura = Torre.medir(mundo, pos);
 	}
 
+	public static void tickDoServidor(World mundo, BlockPos pos, BlockState estado, CristalDeManaBlockEntity c) {
+		if (mundo.getTime() % 20 == 0) c.avisarPedra();
+	}
+
+	/** Passa a afinidade para a pedra logo abaixo; dali ela desce sozinha pela torre. */
+	private void avisarPedra() {
+		BlockState baixo = world.getBlockState(pos.down());
+		if (baixo.isOf(ModBlocks.PEDRA_DE_MANA) && baixo.get(PedraDeManaBlock.ENERGIA) != Energia.de(afinidade)) {
+			world.scheduleBlockTick(pos.down(), ModBlocks.PEDRA_DE_MANA, 1);
+		}
+	}
+
 	/** O elemento escolhido, ou null se nenhum. */
 	public Elemento afinidade() {
 		return afinidade;
@@ -35,7 +47,9 @@ public class CristalDeManaBlockEntity extends BlockEntity {
 	public void afinidade(Elemento e) {
 		afinidade = e;
 		markDirty();
-		if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
+		if (world == null) return;
+		world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_LISTENERS);
+		if (!world.isClient()) avisarPedra();
 	}
 
 	@Override

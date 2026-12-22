@@ -17,13 +17,13 @@ import net.minecraft.util.Identifier;
 
 /**
  * A barra de mana: uma fileira de 10 cristais em cima da fome, no estilo das barras do Minecraft.
- * É sempre uma fileira só: cada cristal vale 10% da mana máxima, e o número exato fica à direita.
+ * É sempre uma fileira só: cada cristal vale 10% da mana máxima, e o número exato fica no meio dela.
  */
 public class ManaHud {
 	private static final Identifier VAZIA = Magia.id("hud/mana_vazia");
 	private static final Identifier MEIA = Magia.id("hud/mana_meia");
 	private static final Identifier CHEIA = Magia.id("hud/mana_cheia");
-	private static final int COR_NUMERO = 0xFF8FD8FF;
+	private static final int COR_NUMERO = 0xFFE4F8FF, COR_CONTORNO = 0xFF0A1636;
 
 	private static final ItemStack ICONE_GRIMORIO = new ItemStack(ModItems.GRIMORIO);
 
@@ -51,7 +51,15 @@ public class ManaHud {
 			int x = direita - 9 - i * 8;
 			ctx.drawGuiTexture(metades >= i * 2 + 2 ? CHEIA : metades == i * 2 + 1 ? MEIA : VAZIA, x, y, 9, 9);
 		}
-		ctx.drawTextWithShadow(cliente.textRenderer, (int) ManaCliente.mana + "/" + (int) ManaCliente.maximo, direita + 4, y + 1, COR_NUMERO);
+		// O número fica no meio da fileira, por cima dos cristais, com contorno escuro (como o nível de experiência)
+		String numero = String.valueOf((int) ManaCliente.mana);
+		int nx = direita - 41 - cliente.textRenderer.getWidth(numero) / 2;
+		for (int dx = -1; dx <= 1; dx++) {
+			for (int dy = -1; dy <= 1; dy++) {
+				if (dx != 0 || dy != 0) ctx.drawText(cliente.textRenderer, numero, nx + dx, y + 1 + dy, COR_CONTORNO, false);
+			}
+		}
+		ctx.drawText(cliente.textRenderer, numero, nx, y + 1, COR_NUMERO, false);
 
 		if (cliente.player.isHolding(ModItems.VARINHA)) feiticoAtivo(ctx, cliente, direita + 6, altTela - 19);
 	}

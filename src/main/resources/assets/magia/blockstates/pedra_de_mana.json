@@ -1,7 +1,37 @@
 {
 	"variants": {
-		"": {
+		"afinidade=nenhuma": {
 			"model": "magia:block/pedra_de_mana"
+		},
+		"afinidade=fogo": {
+			"model": "magia:block/pedra_de_mana/fogo"
+		},
+		"afinidade=agua": {
+			"model": "magia:block/pedra_de_mana/agua"
+		},
+		"afinidade=ar": {
+			"model": "magia:block/pedra_de_mana/ar"
+		},
+		"afinidade=terra": {
+			"model": "magia:block/pedra_de_mana/terra"
+		},
+		"afinidade=trovao": {
+			"model": "magia:block/pedra_de_mana/trovao"
+		},
+		"afinidade=gelo": {
+			"model": "magia:block/pedra_de_mana/gelo"
+		},
+		"afinidade=natureza": {
+			"model": "magia:block/pedra_de_mana/natureza"
+		},
+		"afinidade=luz": {
+			"model": "magia:block/pedra_de_mana/luz"
+		},
+		"afinidade=necromancia": {
+			"model": "magia:block/pedra_de_mana/necromancia"
+		},
+		"afinidade=vazio": {
+			"model": "magia:block/pedra_de_mana/vazio"
 		}
 	}
 }

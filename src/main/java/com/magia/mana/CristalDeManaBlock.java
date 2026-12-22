@@ -64,7 +64,7 @@ public class CristalDeManaBlock extends BlockWithEntity {
 
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World mundo, BlockState estado, BlockEntityType<T> tipo) {
-		return mundo.isClient() ? validateTicker(tipo, ModBlocks.CRISTAL_DE_MANA_ENTIDADE, CristalDeManaBlockEntity::tickDaTela) : null;
+		return validateTicker(tipo, ModBlocks.CRISTAL_DE_MANA_ENTIDADE, mundo.isClient() ? CristalDeManaBlockEntity::tickDaTela : CristalDeManaBlockEntity::tickDoServidor);
 	}
 
 	@Override

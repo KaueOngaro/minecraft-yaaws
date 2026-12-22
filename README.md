@@ -42,14 +42,14 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 
 ### Torre de mago
 
-Você começa com **50 de mana**. A barra de mana fica em cima da fome: cada cristal vale 10% do total, e o número exato aparece à direita. Para aumentar o total, construa uma torre:
+Você começa com **50 de mana**. A barra de mana fica em cima da fome: cada cristal vale 10% do total, e o número exato aparece no meio dela. Para aumentar o total, construa uma torre:
 
 1. Empilhe **Manastones** num pilar reto, sem falhas (mínimo de 5 blocos)
 2. Coloque um **Mana Crystal** no topo. Ele solta um feixe de luz para o céu
 3. Clique com o **botão direito** no cristal para se ligar àquela torre e escolher uma **afinidade**
 
 - **Mana**: +10 a cada 5 blocos de altura, até 75 blocos (+150, total de 200). Vale em qualquer lugar, mesmo longe da torre
-- **Afinidade**: escolha um dos 10 elementos e os feitiços dele causam 10% mais dano e custam 10% menos mana. O feixe muda para a cor do elemento
+- **Afinidade**: escolha um dos 10 elementos e os feitiços dele causam 10% mais dano e custam 10% menos mana. O feixe, o cristal e a energia dentro das Manastones viram a do elemento: fogo queimando, raio em zigue-zague, vento em espiral, pedras flutuando...
 - **Perto da torre** (até 32 blocos): a mana volta 50% mais rápido
 - Você só fica ligado a **uma** torre por vez, e vários jogadores podem usar a mesma torre (a afinidade é do cristal, igual para todos)
 - Se o cristal for destruído, você perde a mana extra e a afinidade; se o pilar for quebrado, conta só a parte logo abaixo do cristal

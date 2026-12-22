@@ -33,13 +33,8 @@ public class ModBlocks {
 
 	/** O pilar da torre de mago. */
 	public static final Block PEDRA_DE_MANA = registrar("pedra_de_mana",
-			new Block(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).luminance(estado -> 5)) {
-				@Override
-				public void appendTooltip(net.minecraft.item.ItemStack stack, Item.TooltipContext contexto,
-						java.util.List<net.minecraft.text.Text> linhas, net.minecraft.item.tooltip.TooltipType tipo) {
-					linhas.add(net.minecraft.text.Text.translatable("tooltip.magia.pedra_de_mana").formatted(net.minecraft.util.Formatting.GRAY));
-				}
-			});
+			new com.magia.mana.PedraDeManaBlock(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).nonOpaque()
+					.luminance(estado -> estado.get(com.magia.mana.PedraDeManaBlock.ENERGIA) == com.magia.mana.Energia.NENHUMA ? 8 : 13)));
 
 	public static final Block CRISTAL_DE_MANA = registrar("cristal_de_mana",
 			new com.magia.mana.CristalDeManaBlock(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).luminance(estado -> 14).nonOpaque()));

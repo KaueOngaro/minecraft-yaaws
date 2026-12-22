@@ -1,0 +1,6 @@
+{
+	"parent": "magia:block/pedra_de_mana",
+	"textures": {
+		"energia": "magia:block/energia/natureza"
+	}
+}
