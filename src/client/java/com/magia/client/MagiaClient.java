@@ -59,6 +59,7 @@ public class MagiaClient implements ClientModInitializer {
 		ManaHud.registrar();
 		TorreScreen.registrar();
 		RaiosNaTela.registrar();
+		PontaDaVarinha.registrar();
 		TeclaDeFeitico.registrar();
 		GrimorioNaCintura.registrar();
 	}

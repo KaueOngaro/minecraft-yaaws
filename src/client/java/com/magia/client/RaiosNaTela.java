@@ -10,8 +10,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.Arm;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
@@ -59,6 +57,10 @@ final class RaiosNaTela {
 		WorldRenderEvents.AFTER_ENTITIES.register(RaiosNaTela::desenhar);
 	}
 
+	static boolean soltando(PlayerEntity jogador) {
+		return RAIOS.containsKey(jogador.getId());
+	}
+
 	private static void desenhar(WorldRenderContext ctx) {
 		if (RAIOS.isEmpty() || ctx.consumers() == null) return;
 		if (feixe == null) feixe = new FeixeDeMana();
@@ -86,11 +88,10 @@ final class RaiosNaTela {
 		}
 	}
 
-	/** De onde o raio sai: na sua tela, perto da varinha desenhada; nos outros, na frente da mão. */
+	/** De onde o raio sai: em primeira pessoa, perto da varinha na tela; visto de fora, da gema (ou da mão, se o corpo não aparece). */
 	private static Vec3d pontaDaVarinha(PlayerEntity j, float delta) {
 		MinecraftClient cliente = MinecraftClient.getInstance();
-		boolean direita = (j.getMainArm() == Arm.RIGHT) == (j.getActiveHand() == Hand.MAIN_HAND);
-		float lado = direita ? 1 : -1;
+		float lado = PontaDaVarinha.naDireita(j) ? 1 : -1;
 		Vec3d olhar = j.getRotationVec(delta);
 		float yaw = j.getYaw(delta) * MathHelper.RADIANS_PER_DEGREE;
 		Vec3d paraDireita = new Vec3d(-MathHelper.cos(yaw), 0, -MathHelper.sin(yaw));
@@ -98,6 +99,8 @@ final class RaiosNaTela {
 			Vec3d cima = paraDireita.crossProduct(olhar);
 			return j.getCameraPosVec(delta).add(olhar.multiply(0.9)).add(paraDireita.multiply(0.9 * lado)).add(cima.multiply(-0.03));
 		}
+		Vec3d gema = PontaDaVarinha.de(j);
+		if (gema != null) return gema;
 		return j.getCameraPosVec(delta).add(0, -0.68, 0).add(paraDireita.multiply(0.33 * lado)).add(olhar.multiply(0.75));
 	}
 
