@@ -21,7 +21,7 @@ public class GrimorioDoMestreItem extends GrimorioItem {
 	public static final List<Feitico> TODOS;
 	static {
 		List<Feitico> lista = new ArrayList<>();
-		// Os 60 feitiços, cada um com todos os modificadores que servem para ele já escritos (e desligados)
+		// Os 60 feitiços da matriz, cada um com todos os modificadores que servem para ele já escritos (e desligados)
 		for (Elemento e : Elemento.MATRIZ) {
 			for (Manifestacao m : Manifestacao.values()) {
 				List<Modificador> validos = new ArrayList<>();
@@ -31,6 +31,8 @@ public class GrimorioDoMestreItem extends GrimorioItem {
 				lista.add(new Feitico(e, m, validos, List.of()));
 			}
 		}
+		// e os três básicos (no fim, para não mudar a seleção de quem já usava o livro)
+		lista.addAll(com.magia.feitico.GrimorioData.BASICOS);
 		TODOS = List.copyOf(lista);
 	}
 
