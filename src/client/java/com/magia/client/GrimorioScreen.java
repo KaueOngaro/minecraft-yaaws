@@ -229,7 +229,8 @@ public class GrimorioScreen extends Screen {
 			y += 10;
 		}
 		y += 6;
-		int custo = Math.round(f.custoMana());
+		int custo = Math.round(f.custoMana() * (client.player != null
+				? com.magia.acessorio.VesteDeMagoItem.fatorDeMana(client.player, f.elemento()) : 1f));
 		pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
 				: "tela.magia.grimorio.mana", custo), x, y, TINTA_CLARA);
 		// Duração

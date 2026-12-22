@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "tunica_de_mago",
+	"pattern": [
+		"W W",
+		"WRW",
+		"WWW"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:wool"
+		},
+		"R": {
+			"item": "minecraft:ender_pearl"
+		}
+	},
+	"result": {
+		"id": "magia:tunica_de_mago",
+		"count": 1,
+		"components": {
+			"magia:elemento": "vazio",
+			"minecraft:dyed_color": {
+				"rgb": 2495036,
+				"show_in_tooltip": false
+			}
+		}
+	}
+}

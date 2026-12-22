@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "botas_de_mago",
+	"pattern": [
+		"WRW",
+		"W W"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:wool"
+		},
+		"R": {
+			"item": "minecraft:ender_pearl"
+		}
+	},
+	"result": {
+		"id": "magia:botas_de_mago",
+		"count": 1,
+		"components": {
+			"magia:elemento": "vazio",
+			"minecraft:dyed_color": {
+				"rgb": 2495036,
+				"show_in_tooltip": false
+			}
+		}
+	}
+}

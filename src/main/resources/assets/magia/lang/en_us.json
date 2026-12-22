@@ -354,5 +354,10 @@
 	"mensagem.magia.elmo.seguir": "Minions: follow me",
 	"item.magia.elmo_do_necromante": "Necromancer's Helm",
 	"tooltip.magia.elmo.vestir": "Worn on the head",
-	"mensagem.magia.elmo.sem_elmo": "Wear the Necromancer's Helm to command your minions."
+	"mensagem.magia.elmo.sem_elmo": "Wear the Necromancer's Helm to command your minions.",
+	"item.magia.tunica_de_mago": "Wizard Tunic (%s)",
+	"item.magia.calca_de_mago": "Wizard Trousers (%s)",
+	"item.magia.botas_de_mago": "Wizard Boots (%s)",
+	"tooltip.magia.veste.desconto": "-%s%% mana on %s spells",
+	"tooltip.magia.veste.conjunto": "Each piece of the same element adds up"
 }

@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "calca_de_mago",
+	"pattern": [
+		"WWW",
+		"WRW",
+		"W W"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:wool"
+		},
+		"R": {
+			"item": "minecraft:blaze_rod"
+		}
+	},
+	"result": {
+		"id": "magia:calca_de_mago",
+		"count": 1,
+		"components": {
+			"magia:elemento": "fogo",
+			"minecraft:dyed_color": {
+				"rgb": 13120542,
+				"show_in_tooltip": false
+			}
+		}
+	}
+}

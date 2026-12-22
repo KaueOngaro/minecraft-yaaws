@@ -40,6 +40,14 @@ public class ModItems {
 	public static final Item ELMO_DO_NECROMANTE = registrar("elmo_do_necromante",
 			new com.magia.acessorio.ElmoDoNecromanteItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
 
+	/** Roupas de mago: cada peça reduz a mana dos feitiços do seu elemento. */
+	public static final Item TUNICA_DE_MAGO = registrar("tunica_de_mago",
+			new com.magia.acessorio.VesteDeMagoItem(net.minecraft.item.ArmorItem.Type.CHESTPLATE, new Item.Settings().maxCount(1)));
+	public static final Item CALCA_DE_MAGO = registrar("calca_de_mago",
+			new com.magia.acessorio.VesteDeMagoItem(net.minecraft.item.ArmorItem.Type.LEGGINGS, new Item.Settings().maxCount(1)));
+	public static final Item BOTAS_DE_MAGO = registrar("botas_de_mago",
+			new com.magia.acessorio.VesteDeMagoItem(net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings().maxCount(1)));
+
 	/** Item de debug: todos os feitiços. Sem receita, só pelo criativo. */
 	public static final Item GRIMORIO_DO_MESTRE = registrar("grimorio_do_mestre", new GrimorioDoMestreItem(new Item.Settings()
 			.maxCount(1)
@@ -58,6 +66,11 @@ public class ModItems {
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);
 						itens.add(ELMO_DO_NECROMANTE);
+						for (Item veste : new Item[]{TUNICA_DE_MAGO, CALCA_DE_MAGO, BOTAS_DE_MAGO}) {
+							for (com.magia.Elemento e : com.magia.Elemento.values()) {
+								itens.add(com.magia.acessorio.VesteDeMagoItem.criar(veste, e));
+							}
+						}
 						// Bastões de todas as madeiras
 						for (Madeira madeira : Madeira.values()) {
 							itens.add(BastaoItem.criar(madeira, 1));

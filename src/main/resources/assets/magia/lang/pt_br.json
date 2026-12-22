@@ -354,5 +354,10 @@
 	"mensagem.magia.elmo.seguir": "Servos: sigam-me",
 	"item.magia.elmo_do_necromante": "Elmo do Necromante",
 	"tooltip.magia.elmo.vestir": "Vista na cabeça",
-	"mensagem.magia.elmo.sem_elmo": "Vista o Elmo do Necromante para comandar os servos."
+	"mensagem.magia.elmo.sem_elmo": "Vista o Elmo do Necromante para comandar os servos.",
+	"item.magia.tunica_de_mago": "Túnica de Mago (%s)",
+	"item.magia.calca_de_mago": "Calça de Mago (%s)",
+	"item.magia.botas_de_mago": "Botas de Mago (%s)",
+	"tooltip.magia.veste.desconto": "-%s%% de mana em feitiços de %s",
+	"tooltip.magia.veste.conjunto": "Cada peça do mesmo elemento soma"
 }

@@ -127,7 +127,7 @@ public class VarinhaItem extends Item {
 		}
 
 		boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
-		if (!Mana.gastar(servidor, gratis ? 0f : custo(feitico.custoMana(), a))) {
+		if (!Mana.gastar(servidor, gratis ? 0f : custo(feitico.custoMana() * com.magia.acessorio.VesteDeMagoItem.fatorDeMana(servidor, feitico.elemento()), a))) {
 			falhar(world, servidor);
 			return TypedActionResult.fail(varinha);
 		}
@@ -189,7 +189,7 @@ public class VarinhaItem extends Item {
 		boolean pulso = usado % 4 == 0;   // 5 pulsos por segundo
 		if (pulso) {
 			boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
-			if (!Mana.gastar(jogador, gratis ? 0f : custo(feitico.get().custoMana() / 5f, a))) {
+			if (!Mana.gastar(jogador, gratis ? 0f : custo(feitico.get().custoMana() / 5f * com.magia.acessorio.VesteDeMagoItem.fatorDeMana(jogador, feitico.get().elemento()), a))) {
 				falhar(world, jogador);
 				jogador.stopUsingItem();
 				return;

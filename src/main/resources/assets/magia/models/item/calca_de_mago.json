@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "magia:item/calca_de_mago",
+		"layer1": "magia:item/calca_de_mago_o"
+	}
+}

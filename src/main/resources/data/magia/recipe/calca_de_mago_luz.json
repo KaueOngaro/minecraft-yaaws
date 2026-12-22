@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "calca_de_mago",
+	"pattern": [
+		"WWW",
+		"WRW",
+		"W W"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:wool"
+		},
+		"R": {
+			"item": "minecraft:glowstone_dust"
+		}
+	},
+	"result": {
+		"id": "magia:calca_de_mago",
+		"count": 1,
+		"components": {
+			"magia:elemento": "luz",
+			"minecraft:dyed_color": {
+				"rgb": 15920324,
+				"show_in_tooltip": false
+			}
+		}
+	}
+}

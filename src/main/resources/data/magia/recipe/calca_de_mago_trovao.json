@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "calca_de_mago",
+	"pattern": [
+		"WWW",
+		"WRW",
+		"W W"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:wool"
+		},
+		"R": {
+			"item": "minecraft:gold_ingot"
+		}
+	},
+	"result": {
+		"id": "magia:calca_de_mago",
+		"count": 1,
+		"components": {
+			"magia:elemento": "trovao",
+			"minecraft:dyed_color": {
+				"rgb": 14858270,
+				"show_in_tooltip": false
+			}
+		}
+	}
+}

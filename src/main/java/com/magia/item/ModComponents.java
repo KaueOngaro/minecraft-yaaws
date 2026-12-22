@@ -33,6 +33,11 @@ public class ModComponents {
 			Registries.DATA_COMPONENT_TYPE, Magia.id("grimorio"),
 			ComponentType.<GrimorioData>builder().codec(GrimorioData.CODEC).packetCodec(GrimorioData.PACKET_CODEC).build());
 
+	/** De qual elemento é uma peça de roupa de mago. */
+	public static final ComponentType<com.magia.Elemento> ELEMENTO = Registry.register(
+			Registries.DATA_COMPONENT_TYPE, Magia.id("elemento"),
+			ComponentType.<com.magia.Elemento>builder().codec(com.magia.Elemento.CODEC).packetCodec(com.magia.Elemento.PACKET_CODEC.cast()).build());
+
 	public static void registrar() {
 		// Só carregar esta classe já registra os componentes acima
 	}

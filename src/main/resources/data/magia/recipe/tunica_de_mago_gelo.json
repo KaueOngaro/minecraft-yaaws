@@ -1,0 +1,29 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "tunica_de_mago",
+	"pattern": [
+		"W W",
+		"WRW",
+		"WWW"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:wool"
+		},
+		"R": {
+			"item": "minecraft:snowball"
+		}
+	},
+	"result": {
+		"id": "magia:tunica_de_mago",
+		"count": 1,
+		"components": {
+			"magia:elemento": "gelo",
+			"minecraft:dyed_color": {
+				"rgb": 8050926,
+				"show_in_tooltip": false
+			}
+		}
+	}
+}
