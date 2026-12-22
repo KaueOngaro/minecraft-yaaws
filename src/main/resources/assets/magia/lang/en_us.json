@@ -320,5 +320,8 @@
 	"altar.magia.modificadores": "Modifiers (top, optional)",
 	"altar.magia.situacao.nao_combina": "%s doesn't work with %s",
 	"altar.magia.situacao.ja_tem_modificador": "%s already has %s",
-	"altar.magia.situacao.pronto_modificador": "Ready to add %s to the grimoire's spell"
+	"altar.magia.situacao.pronto_modificador": "Ready to add %s to the grimoire's spell",
+	"tela.magia.grimorio.modificadores": "Modifiers (click to toggle):",
+	"tela.magia.grimorio.mod_ligado": "On · click to turn off",
+	"tela.magia.grimorio.mod_desligado": "Off · click to turn on"
 }

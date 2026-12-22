@@ -320,5 +320,8 @@
 	"altar.magia.modificadores": "Modificadores (em cima, opcional)",
 	"altar.magia.situacao.nao_combina": "%s não funciona com %s",
 	"altar.magia.situacao.ja_tem_modificador": "%s já tem %s",
-	"altar.magia.situacao.pronto_modificador": "Pronto para acrescentar %s ao feitiço do grimório"
+	"altar.magia.situacao.pronto_modificador": "Pronto para acrescentar %s ao feitiço do grimório",
+	"tela.magia.grimorio.modificadores": "Modificadores (clique para ligar):",
+	"tela.magia.grimorio.mod_ligado": "Ligado · clique para desligar",
+	"tela.magia.grimorio.mod_desligado": "Desligado · clique para ligar"
 }

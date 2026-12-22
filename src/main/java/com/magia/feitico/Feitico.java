@@ -15,26 +15,40 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Um feitiço = um Elemento × uma Manifestação (uma casa da matriz), mais os Modificadores
- * que foram sendo adicionados no altar (cada um no máximo uma vez, sempre em ordem).
+ * Um feitiço = um Elemento × uma Manifestação (uma casa da matriz), mais:
+ * - modificadores: os que já foram escritos nele no altar (cada um no máximo uma vez);
+ * - ativos: os que o jogador deixou ligados na página do feitiço (sempre parte dos escritos).
  */
-public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modificador> modificadores) {
+public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modificador> modificadores, List<Modificador> ativos) {
 	public Feitico {
 		// sem repetidos, sem NENHUM, em ordem fixa (assim dois feitiços iguais são sempre "equals")
+		modificadores = normalizar(modificadores, null);
+		ativos = normalizar(ativos, modificadores);
+	}
+
+	private static List<Modificador> normalizar(List<Modificador> lista, List<Modificador> permitidos) {
 		EnumSet<Modificador> conjunto = EnumSet.noneOf(Modificador.class);
-		for (Modificador m : modificadores) if (m != Modificador.NENHUM) conjunto.add(m);
-		modificadores = List.copyOf(conjunto);
+		for (Modificador m : lista) {
+			if (m != Modificador.NENHUM && (permitidos == null || permitidos.contains(m))) conjunto.add(m);
+		}
+		return List.copyOf(conjunto);
 	}
 
 	public Feitico(Elemento elemento, Manifestacao manifestacao) {
-		this(elemento, manifestacao, List.of());
+		this(elemento, manifestacao, List.of(), List.of());
 	}
 
-	/** Lê também o formato antigo, que tinha um único "modificador". */
-	private static Feitico ler(Elemento e, Manifestacao m, Modificador antigo, List<Modificador> lista) {
+	/** Com todos os modificadores escritos já ligados. */
+	public Feitico(Elemento elemento, Manifestacao manifestacao, List<Modificador> modificadores) {
+		this(elemento, manifestacao, modificadores, modificadores);
+	}
+
+	/** Lê também os formatos antigos (um "modificador" só; ou sem "ativos", que liga todos). */
+	private static Feitico ler(Elemento e, Manifestacao m, Modificador antigo, List<Modificador> lista,
+			java.util.Optional<List<Modificador>> ativos) {
 		List<Modificador> todos = new ArrayList<>(lista);
 		todos.add(antigo);
-		return new Feitico(e, m, todos);
+		return new Feitico(e, m, todos, ativos.orElse(todos));
 	}
 
 	public static final Feitico BOLA_DE_FOGO = new Feitico(Elemento.FOGO, Manifestacao.PROJETIL);
@@ -44,13 +58,15 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modific
 			Manifestacao.CODEC.fieldOf("manifestacao").forGetter(Feitico::manifestacao),
 			// formato antigo (um modificador só); nunca é mais escrito
 			Modificador.CODEC.optionalFieldOf("modificador", Modificador.NENHUM).forGetter(f -> Modificador.NENHUM),
-			Modificador.CODEC.listOf().optionalFieldOf("modificadores", List.of()).forGetter(Feitico::modificadores)
+			Modificador.CODEC.listOf().optionalFieldOf("modificadores", List.of()).forGetter(Feitico::modificadores),
+			Modificador.CODEC.listOf().optionalFieldOf("ativos").forGetter(f -> java.util.Optional.of(f.ativos()))
 	).apply(i, Feitico::ler));
 
 	public static final PacketCodec<ByteBuf, Feitico> PACKET_CODEC = PacketCodec.tuple(
 			Elemento.PACKET_CODEC, Feitico::elemento,
 			Manifestacao.PACKET_CODEC, Feitico::manifestacao,
 			Modificador.PACKET_CODEC.collect(PacketCodecs.toList()), Feitico::modificadores,
+			Modificador.PACKET_CODEC.collect(PacketCodecs.toList()), Feitico::ativos,
 			Feitico::new);
 
 	/** Nome do feitiço, ex.: "Bola de Fogo", na cor do elemento. Os modificadores aparecem como ícones. */
@@ -60,7 +76,7 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modific
 
 	/** O mesmo feitiço sem modificadores. */
 	public Feitico base() {
-		return modificadores.isEmpty() ? this : new Feitico(elemento, manifestacao);
+		return modificadores.isEmpty() && ativos.isEmpty() ? this : new Feitico(elemento, manifestacao);
 	}
 
 	/** Mesmo Elemento × Manifestação (ignora modificadores). */
@@ -68,15 +84,31 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modific
 		return elemento == outro.elemento && manifestacao == outro.manifestacao;
 	}
 
+	/** Se o modificador já foi escrito neste feitiço. */
 	public boolean tem(Modificador m) {
 		return modificadores.contains(m);
 	}
 
-	/** Este feitiço com mais um modificador. */
+	/** Se o modificador está ligado (é ele que vale na hora de conjurar). */
+	public boolean usa(Modificador m) {
+		return ativos.contains(m);
+	}
+
+	/** Este feitiço com mais um modificador escrito (e já ligado). */
 	public Feitico com(Modificador m) {
-		List<Modificador> nova = new ArrayList<>(modificadores);
-		nova.add(m);
-		return new Feitico(elemento, manifestacao, nova);
+		List<Modificador> escritos = new ArrayList<>(modificadores);
+		escritos.add(m);
+		List<Modificador> ligados = new ArrayList<>(ativos);
+		ligados.add(m);
+		return new Feitico(elemento, manifestacao, escritos, ligados);
+	}
+
+	/** Liga ou desliga um modificador já escrito. */
+	public Feitico alternar(Modificador m) {
+		if (!tem(m)) return this;
+		List<Modificador> ligados = new ArrayList<>(ativos);
+		if (!ligados.remove(m)) ligados.add(m);
+		return new Feitico(elemento, manifestacao, modificadores, ligados);
 	}
 
 	/** "Fogo × Projétil" */
@@ -92,7 +124,7 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modific
 	/** Mana que o feitiço gasta (no Raio: por segundo). */
 	public float custoMana() {
 		float custo = manifestacao.custo * (controle() ? 0.7f : 1f);
-		for (Modificador m : modificadores) custo *= m.custo;
+		for (Modificador m : ativos) custo *= m.custo;
 		return custo;
 	}
 
@@ -105,7 +137,7 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modific
 	 */
 	public int duracaoBase() {
 		int d = duracaoSemModificador();
-		return tem(Modificador.PROLONGAR) && d > 0 ? d * 2 : d;
+		return usa(Modificador.PROLONGAR) && d > 0 ? d * 2 : d;
 	}
 
 	private int duracaoSemModificador() {

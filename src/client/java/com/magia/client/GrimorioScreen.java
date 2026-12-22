@@ -83,6 +83,9 @@ public class GrimorioScreen extends Screen {
 	// ---------- Desenho ----------
 
 	private com.magia.feitico.Modificador modificadorApontado = null;
+	private boolean modificadorApontadoLigado = false;
+	/** Onde cada ícone de modificador foi desenhado: {modificador, x, y}. */
+	private final List<int[]> iconesModificadores = new java.util.ArrayList<>();
 
 	@Override
 	public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
@@ -103,6 +106,8 @@ public class GrimorioScreen extends Screen {
 			linhas.add(modificadorApontado.nome().asOrderedText());
 			linhas.addAll(textRenderer.wrapLines(Text.translatable("modificador.magia." + modificadorApontado.id + ".desc")
 					.formatted(net.minecraft.util.Formatting.GRAY), 160));
+			linhas.add(Text.translatable(modificadorApontadoLigado ? "tela.magia.grimorio.mod_ligado" : "tela.magia.grimorio.mod_desligado")
+					.formatted(modificadorApontadoLigado ? net.minecraft.util.Formatting.GREEN : net.minecraft.util.Formatting.DARK_GRAY).asOrderedText());
 			ctx.drawOrderedTooltip(textRenderer, linhas, mouseX, mouseY);
 		}
 		if (tabApontada != null) {
@@ -168,8 +173,7 @@ public class GrimorioScreen extends Screen {
 			iconeFeitico(ctx, f, x, y, 20);
 			String nome = textRenderer.trimToWidth(f.nome().getString(), largura - 26);
 			ctx.drawText(textRenderer, nome, x + 25, y + 2, i == d.indiceAtual() ? DOURADO : TINTA, false);
-			Text sub = Text.literal(f.manifestacao().nome().getString()
-					+ (f.modificadores().isEmpty() ? "" : "  +" + f.modificadores().size()));
+			Text sub = Text.literal(f.manifestacao().nome().getString());
 			pequeno(ctx, sub, x + 25, y + 12, TINTA_CLARA);
 			if (i == d.indiceAtual()) {
 				ctx.fill(x + largura - 4, y + 6, x + largura, y + 10, 0xFF000000 | OURO);   // marca de preparado
@@ -225,19 +229,17 @@ public class GrimorioScreen extends Screen {
 			y += 10;
 		}
 		y += 6;
-		pequeno(ctx, Text.translatable("tela.magia.grimorio.elemento", f.elemento().nome().getString()), x, y, TINTA_CLARA);
-		pequeno(ctx, Text.translatable("tela.magia.grimorio.manifestacao", f.manifestacao().nome().getString()), x, y + 9, TINTA_CLARA);
 		int custo = Math.round(f.custoMana());
 		pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
-				: "tela.magia.grimorio.mana", custo), x, y + 18, TINTA_CLARA);
+				: "tela.magia.grimorio.mana", custo), x, y, TINTA_CLARA);
 		// Duração
 		int dur = f.duracaoBase();
 		Text duracao = dur == Feitico.ATE_MORRER ? Text.translatable("tela.magia.grimorio.duracao_ate_morrer")
 				: f.manifestacao().continuo() ? Text.translatable("tela.magia.grimorio.duracao_segurar")
 				: dur == 0 ? Text.translatable("tela.magia.grimorio.duracao_instantaneo")
 				: Text.translatable("tela.magia.grimorio.duracao", dur);
-		pequeno(ctx, duracao, x, y + 27, TINTA_CLARA);
-		int linha = y + 36;
+		pequeno(ctx, duracao, x, y + 9, TINTA_CLARA);
+		int linha = y + 18;
 		// Requisito (itens gastos a cada vez)
 		var requisito = f.requisito();
 		if (requisito != null) {
@@ -257,13 +259,26 @@ public class GrimorioScreen extends Screen {
 			linha += 9;
 		}
 
-		// Modificadores acrescentados no altar: um ícone para cada (passe o mouse para ver o que fazem)
+		// Modificadores escritos no altar: um ícone para cada; clique liga/desliga
 		modificadorApontado = null;
+		iconesModificadores.clear();
+		if (!f.modificadores().isEmpty()) {
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.modificadores"), x, linha + 2, TINTA_CLARA);
+		}
 		int mx = x;
 		for (com.magia.feitico.Modificador mod : f.modificadores()) {
-			EstiloLivro.iconeModificador(ctx, mod, mx, linha + 3, 18);
-			if (mouseX >= mx && mouseX < mx + 18 && mouseY >= linha + 3 && mouseY < linha + 21) modificadorApontado = mod;
-			mx += 21;
+			int my = linha + 12;
+			boolean ligado = f.usa(mod);
+			if (ligado) ctx.fill(mx - 1, my - 1, mx + 19, my + 19, 0xFF000000 | OURO);   // moldura dourada = ligado
+			EstiloLivro.iconeModificador(ctx, mod, mx, my, 18);
+			if (!ligado) ctx.fill(mx, my, mx + 18, my + 18, 0xB0ECDCB0);   // apagado = desligado
+			if (mouseX >= mx && mouseX < mx + 18 && mouseY >= my && mouseY < my + 18) {
+				modificadorApontado = mod;
+				modificadorApontadoLigado = ligado;
+				ctx.fill(mx, my, mx + 18, my + 18, 0x30FFFFFF);
+			}
+			iconesModificadores.add(new int[]{mod.ordinal(), mx, my});
+			mx += 22;
 		}
 
 		// Botão "Preparar"
@@ -341,6 +356,18 @@ public class GrimorioScreen extends Screen {
 				escolhido = lista.get(k);
 				som(1.4f);
 				return true;
+			}
+		}
+		if (escolhido >= 0 && escolhido < d.feiticos().size()) {
+			for (int[] icone : iconesModificadores) {
+				if (mouseX >= icone[1] && mouseX < icone[1] + 18 && mouseY >= icone[2] && mouseY < icone[2] + 18) {
+					var mod = com.magia.feitico.Modificador.values()[icone[0]];
+					ClientPlayNetworking.send(new com.magia.feitico.AlternarModificadorPayload(escolhido, mod));
+					boolean ligando = !d.feiticos().get(escolhido).usa(mod);
+					client.getSoundManager().play(PositionedSoundInstance.master(
+							ligando ? SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME : SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, ligando ? 1.4f : 0.8f));
+					return true;
+				}
 			}
 		}
 		if (escolhido >= 0 && escolhido < d.feiticos().size() && escolhido != d.indiceAtual()

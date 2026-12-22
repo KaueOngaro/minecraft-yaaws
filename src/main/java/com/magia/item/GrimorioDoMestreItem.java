@@ -15,27 +15,20 @@ import java.util.List;
 
 /**
  * Item de debug, só no criativo: um grimório que sempre tem todos os feitiços da matriz,
- * em todas as variações de modificadores.
+ * com todos os modificadores já escritos (é só ligar na página do feitiço).
  */
 public class GrimorioDoMestreItem extends GrimorioItem {
 	public static final List<Feitico> TODOS;
 	static {
 		List<Feitico> lista = new ArrayList<>();
-		// Cada um dos 60 feitiços em todas as combinações de modificadores que servem para ele
+		// Os 60 feitiços, cada um com todos os modificadores que servem para ele já escritos (e desligados)
 		for (Elemento e : Elemento.values()) {
 			for (Manifestacao m : Manifestacao.values()) {
 				List<Modificador> validos = new ArrayList<>();
 				for (Modificador mod : Modificador.values()) {
 					if (mod != Modificador.NENHUM && mod.serveEm(m)) validos.add(mod);
 				}
-				List<List<Modificador>> combinacoes = new ArrayList<>();
-				for (int mascara = 0; mascara < (1 << validos.size()); mascara++) {
-					List<Modificador> c = new ArrayList<>();
-					for (int b = 0; b < validos.size(); b++) if ((mascara & (1 << b)) != 0) c.add(validos.get(b));
-					combinacoes.add(c);
-				}
-				combinacoes.sort(java.util.Comparator.comparingInt(List::size));   // sem modificador primeiro
-				for (List<Modificador> c : combinacoes) lista.add(new Feitico(e, m, c));
+				lista.add(new Feitico(e, m, validos, List.of()));
 			}
 		}
 		TODOS = List.copyOf(lista);
@@ -45,9 +38,14 @@ public class GrimorioDoMestreItem extends GrimorioItem {
 		super(settings);
 	}
 
-	/** Os feitiços são sempre todos; do componente só vale qual está selecionado. */
+	/** Os feitiços são sempre todos; do componente valem qual está selecionado e quais modificadores estão ligados. */
 	public static GrimorioData completar(GrimorioData salvo) {
-		return new GrimorioData(TODOS, salvo.selecionado());
+		List<Feitico> lista = new ArrayList<>();
+		for (Feitico f : TODOS) {
+			List<Modificador> ligados = salvo.versaoDe(f).map(Feitico::ativos).orElse(List.of());
+			lista.add(new Feitico(f.elemento(), f.manifestacao(), f.modificadores(), ligados));
+		}
+		return new GrimorioData(lista, salvo.selecionado());
 	}
 
 	@Override
