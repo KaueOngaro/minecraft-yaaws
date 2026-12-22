@@ -32,6 +32,8 @@ import java.util.List;
  */
 class Trabalho {
 	private static final int RAIO_FAZENDA = 6;
+	/** Comprimento do túnel (2x2, ou seja 512 blocos quebrados). Depois ele volta para onde começou. */
+	public static final int COMPRIMENTO_TUNEL = 128;
 	private static final Item[] SEMENTES = {Items.WHEAT_SEEDS, Items.CARROT, Items.POTATO, Items.BEETROOT_SEEDS};
 
 	private final ServoCosturadoEntity t;
@@ -39,7 +41,8 @@ class Trabalho {
 	// túnel
 	private BlockPos frente;
 	private Direction direcao = Direction.NORTH;
-	private BlockPos quebrandoEm;
+	private BlockPos quebrandoEm, inicio;
+	private int cavado;
 	private int progresso, travado;
 	// fazenda
 	private BlockPos alvoFazenda;
@@ -52,9 +55,11 @@ class Trabalho {
 		return frente != null || alvoFazenda != null;
 	}
 
-	void comecarTunel(BlockPos parede, Direction dir) {
+	void comecarTunel(BlockPos parede, Direction dir, BlockPos de) {
 		frente = parede;
 		direcao = dir;
+		inicio = de;
+		cavado = 0;
 		travado = 0;
 	}
 
@@ -114,6 +119,15 @@ class Trabalho {
 		}
 		if (bloco == null) {   // fatia aberta: avança
 			frente = frente.offset(direcao);
+			if (++cavado >= COMPRIMENTO_TUNEL) {   // pronto: volta para onde começou
+				BlockPos volta = inicio != null ? inicio : t.getBlockPos();
+				parar();
+				t.irPara(volta);
+				if (t.getOwner() instanceof PlayerEntity dono) {
+					dono.sendMessage(Text.translatable("mensagem.magia.tupilak.tunel_pronto", COMPRIMENTO_TUNEL).formatted(Formatting.DARK_PURPLE), true);
+				}
+				return;
+			}
 			if (!mundo.isChunkLoaded(frente)) terminar(mundo, "mensagem.magia.tupilak.longe");
 			return;
 		}
@@ -249,11 +263,15 @@ class Trabalho {
 		if (posto != null) nbt.putLong("Posto", posto.asLong());
 		if (frente != null) nbt.putLong("Tunel", frente.asLong());
 		nbt.putInt("Direcao", direcao.getHorizontal());
+		if (inicio != null) nbt.putLong("Inicio", inicio.asLong());
+		nbt.putInt("Cavado", cavado);
 	}
 
 	void carregar(NbtCompound nbt) {
 		posto = nbt.contains("Posto") ? BlockPos.fromLong(nbt.getLong("Posto")) : null;
 		frente = nbt.contains("Tunel") ? BlockPos.fromLong(nbt.getLong("Tunel")) : null;
 		direcao = Direction.fromHorizontal(nbt.getInt("Direcao"));
+		inicio = nbt.contains("Inicio") ? BlockPos.fromLong(nbt.getLong("Inicio")) : null;
+		cavado = nbt.getInt("Cavado");
 	}
 }

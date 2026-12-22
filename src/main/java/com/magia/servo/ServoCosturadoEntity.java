@@ -202,7 +202,7 @@ public class ServoCosturadoEntity extends TameableEntity {
 		irPara(parede.offset(face));
 		setOrdem(Ordem.TUNEL);
 		clearPositionTarget();
-		trabalho.comecarTunel(parede, face.getOpposite());
+		trabalho.comecarTunel(parede, face.getOpposite(), parede.offset(face));
 		return true;
 	}
 

@@ -193,7 +193,7 @@ Depois de acordado, clique direito nele com:
 
 ### Trabalho
 
-- **Picareta + Scepter na parede**: cava um **túnel 2×2** em linha reta até a picareta quebrar (ou achar água, lava ou bedrock). O que ele quebra vai para o baú nas costas; sem baú, cai no chão
+- **Picareta + Scepter na parede**: cava um **túnel 2×2 de 128 blocos de comprimento** em linha reta e depois volta para onde começou. Para antes se a picareta quebrar ou se achar água, lava ou bedrock. O que ele quebra vai para o baú nas costas; sem baú, cai no chão
 - **Enxada + Scepter no chão**: fica naquele lugar cuidando da plantação num raio de 6 blocos. Colhe o trigo, a cenoura, a batata e a beterraba maduros, replanta e guarda a colheita no baú. Com sementes no baú, também planta na terra arada vazia
 - **Espada ou machado**: soma o dano da arma ao ataque dele
 

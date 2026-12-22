@@ -505,5 +505,6 @@
 	"encanto.magia.armadura": "Couro de Diamante",
 	"encanto.magia.armadura.desc": "+6 de armadura",
 	"costura.magia.pronta": "Pronta: %s",
-	"costura.magia.descosturar": "Clique direito: descosturar (o material volta, o combustível não)"
+	"costura.magia.descosturar": "Clique direito: descosturar (o material volta, o combustível não)",
+	"mensagem.magia.tupilak.tunel_pronto": "O Tupilak cavou %s blocos de túnel e está voltando"
 }

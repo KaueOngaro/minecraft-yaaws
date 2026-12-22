@@ -505,5 +505,6 @@
 	"encanto.magia.armadura": "Diamond Hide",
 	"encanto.magia.armadura.desc": "+6 armor",
 	"costura.magia.pronta": "Done: %s",
-	"costura.magia.descosturar": "Right-click: unstitch (material comes back, fuel doesn't)"
+	"costura.magia.descosturar": "Right-click: unstitch (material comes back, fuel doesn't)",
+	"mensagem.magia.tupilak.tunel_pronto": "The Tupilak dug %s blocks of tunnel and is coming back"
 }
