@@ -55,8 +55,12 @@ public class TunicaRenderer implements ArmorRenderer {
 	private static ModelData dadosBase() {
 		ModelData dados = BipedEntityModel.getModelData(new Dilation(0.3f), 0f);
 		ModelPartData corpo = dados.getRoot().getChild("body");
-		corpo.addChild("saia", ModelPartBuilder.create().uv(0, 32).cuboid(-4, 11.5f, -2, 8, 7, 4, new Dilation(0.4f)),
-				ModelTransform.NONE);
+		// a saia é dividida em duas metades presas às pernas (substituem as pernas do modelo),
+		// assim ela acompanha o passo e as pernas não atravessam o pano
+		dados.getRoot().addChild("right_leg", ModelPartBuilder.create().uv(0, 32).cuboid(-2.1f, -0.5f, -2, 4, 7, 4, new Dilation(0.7f)),
+				ModelTransform.pivot(-1.9f, 12, 0));
+		dados.getRoot().addChild("left_leg", ModelPartBuilder.create().uv(0, 32).mirrored().cuboid(-1.9f, -0.5f, -2, 4, 7, 4, new Dilation(0.7f)),
+				ModelTransform.pivot(1.9f, 12, 0));
 		corpo.addChild("gola", ModelPartBuilder.create().uv(24, 44).cuboid(-4, -0.8f, -2, 8, 2, 4, new Dilation(0.45f)),
 				ModelTransform.NONE);
 		corpo.addChild("capuz", ModelPartBuilder.create().uv(0, 44).cuboid(-3.5f, 0, 0, 7, 5, 2),
@@ -82,6 +86,8 @@ public class TunicaRenderer implements ArmorRenderer {
 		modelo.body.visible = true;
 		modelo.rightArm.visible = true;
 		modelo.leftArm.visible = true;
+		modelo.rightLeg.visible = true;
+		modelo.leftLeg.visible = true;
 		int cor = necro ? 0xFFFFFFFF : 0xFF000000 | DyedColorComponent.getColor(stack, 0xFFFFFF);
 		modelo.render(matrizes, ItemRenderer.getArmorGlintConsumer(consumidores, RenderLayer.getArmorCutoutNoCull(necro ? PANO_NECRO : PANO), stack.hasGlint()),
 				luz, OverlayTexture.DEFAULT_UV, cor);
