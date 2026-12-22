@@ -4,6 +4,10 @@
 
 <p align="center"><b>Um mod de magia para Minecraft Java 1.21.1 (Fabric)</b><br>Escreva feitiços num grimório, monte sua própria varinha e vista-se de mago.</p>
 
+<p align="center"><a href="https://github.com/KaueOngaro/minecraft-yaaws/releases/latest"><b>⬇ Baixar a versão mais nova (Beta)</b></a></p>
+
+> **Beta:** o mod ainda está em teste. Faça backup do seu mundo antes de usar e conte os bugs que achar em [Issues](https://github.com/KaueOngaro/minecraft-yaaws/issues).
+
 ## O que é
 
 Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um **Elemento** (fogo, gelo, necromancia...) com uma **Manifestação** (projétil, raio, área...) num **Arcane Altar** e o feitiço fica escrito no seu **Grimoire**. Depois é só preparar o feitiço e conjurar com a **varinha** que você mesmo montou.
@@ -15,12 +19,13 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 - **Itens de cabeça**: um por elemento, cada um com poderes especiais
 - **Tupilak**: monte uma criatura com partes de mobs; cada parte muda os status e o comportamento. Dê uma picareta e ele cava túneis, uma enxada e ele cuida da plantação, uma espada e ele luta melhor
 - **Scepter of the Dead**: selecione suas criaturas e mande atacar, cavar, ir até um lugar ou seguir você
+- **Chapéu do Necromante**: Necromancy mais barata e mais longa, aura de cura nas suas criaturas e vida/tarefa em cima dos Tupilaks
 - **Sem dependências**: só precisa do Fabric Loader e da Fabric API
 
 ## Como instalar
 
 1. Instale o [Fabric Loader](https://fabricmc.net/use/) para o Minecraft **1.21.1**
-2. Coloque a [Fabric API](https://modrinth.com/mod/fabric-api) e o `.jar` deste mod na pasta `mods`
+2. Baixe o `.jar` deste mod na página de [Releases](https://github.com/KaueOngaro/minecraft-yaaws/releases) e coloque na pasta `mods` junto com a [Fabric API](https://modrinth.com/mod/fabric-api)
 3. Abra o jogo com o perfil do Fabric
 
 ## Primeiros passos
