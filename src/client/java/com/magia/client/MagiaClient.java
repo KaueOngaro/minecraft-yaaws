@@ -20,6 +20,8 @@ public class MagiaClient implements ClientModInitializer {
 						? 0xFF000000 | net.minecraft.component.type.DyedColorComponent.getColor(stack, 0xFFFFFF)
 						: -1,
 				com.magia.item.ModItems.TUNICA_DE_MAGO, com.magia.item.ModItems.CALCA_DE_MAGO, com.magia.item.ModItems.BOTAS_DE_MAGO);
+		// Túnica de Mago com saia, mangas largas e capuz
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new TunicaRenderer(), com.magia.item.ModItems.TUNICA_DE_MAGO);
 		// Elmo do Necromante com pontas em 3D
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new ElmoRenderer(), com.magia.item.ModItems.ELMO_DO_NECROMANTE);
 		// Desenha a bola de fogo como um item voando
