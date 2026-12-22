@@ -8,6 +8,18 @@
 
 > **Beta:** o mod ainda está em teste. Faça backup do seu mundo antes de usar e conte os bugs que achar em [Issues](https://github.com/KaueOngaro/minecraft-yaaws/issues).
 
+<!-- VIDEO: trocar o link abaixo pelo do YouTube -->
+<p align="center"><a href="https://github.com/KaueOngaro/minecraft-yaaws/releases/download/v1.0.0-beta.1/showcase.mp4"><img src="docs/img/showcase/capa.jpg" width="820" alt="Assistir ao vídeo de showcase"></a><br><b>▶ Clique para ver o showcase (1min39)</b></p>
+
+## Galeria
+
+<table>
+<tr><td align="center" width="50%"><img src="docs/img/showcase/varinhas.jpg" alt="Varinhas montáveis"><br><b>Varinhas montáveis</b></td><td align="center" width="50%"><img src="docs/img/showcase/altar.jpg" alt="Arcane Altar"><br><b>Arcane Altar</b></td></tr>
+<tr><td align="center" width="50%"><img src="docs/img/showcase/trovao.jpg" alt="Raios de cada elemento"><br><b>Raios de cada elemento</b></td><td align="center" width="50%"><img src="docs/img/showcase/projeteis.jpg" alt="Projéteis 3D"><br><b>Projéteis 3D</b></td></tr>
+<tr><td align="center" width="50%"><img src="docs/img/showcase/torre_de_fogo.jpg" alt="Fire Tower"><br><b>Fire Tower</b></td><td align="center" width="50%"><img src="docs/img/showcase/mundo.jpg" alt="Magias que mudam o mundo"><br><b>Magias que mudam o mundo</b></td></tr>
+<tr><td align="center" width="50%"><img src="docs/img/showcase/tupilak.jpg" alt="Tupilak"><br><b>Tupilak</b></td><td align="center" width="50%"><img src="docs/img/showcase/roupas.jpg" alt="Roupas de mago"><br><b>Roupas de mago</b></td></tr>
+</table>
+
 ## O que é
 
 Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um **Elemento** (fogo, gelo, necromancia...) com uma **Manifestação** (projétil, raio, área...) num **Arcane Altar** e o feitiço fica escrito no seu **Grimoire**. Depois é só preparar o feitiço e conjurar com a **varinha** que você mesmo montou.
