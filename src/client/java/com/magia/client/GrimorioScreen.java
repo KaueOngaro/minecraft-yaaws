@@ -223,12 +223,31 @@ public class GrimorioScreen extends Screen {
 		ornamento(ctx, x, by + 50, largura);
 
 		y = by + 56;
-		for (OrderedText linha : textRenderer.wrapLines(Text.translatable(
-				"feitico.magia." + f.elemento().id + "." + f.manifestacao().id + ".desc"), largura)) {
-			ctx.drawText(textRenderer, linha, x, y, TINTA, false);
-			y += 10;
+		// Espaço que sobra para a descrição sem passar por cima dos modificadores e do botão
+		var mf = f.manifestacao();
+		int rodape = 18 + (f.requisito() != null ? 9 : 0)
+				+ (mf == com.magia.feitico.Manifestacao.MARCA || mf == com.magia.feitico.Manifestacao.AREA
+						|| mf == com.magia.feitico.Manifestacao.INVOCACAO ? 9 : 0)
+				+ (f.elemento() == com.magia.Elemento.NECROMANCIA && mf == com.magia.feitico.Manifestacao.INVOCACAO ? 15 : 0);
+		int limite = (f.modificadores().isEmpty() ? by + A - 34 : by + A - 60) - rodape - 6;
+		Text desc = Text.translatable("feitico.magia." + f.elemento().id + "." + mf.id + ".desc");
+		float escala = 1f;
+		List<OrderedText> linhasDesc = textRenderer.wrapLines(desc, largura);
+		// texto longo demais: diminui a letra até caber
+		while (escala > 0.7f && y + linhasDesc.size() * 10 * escala > limite) {
+			escala -= 0.05f;
+			linhasDesc = textRenderer.wrapLines(desc, (int) (largura / escala));
 		}
-		y += 6;
+		ctx.getMatrices().push();
+		ctx.getMatrices().translate(x, y, 0);
+		ctx.getMatrices().scale(escala, escala, 1);
+		int ly = 0;
+		for (OrderedText linha : linhasDesc) {
+			ctx.drawText(textRenderer, linha, 0, ly, TINTA, false);
+			ly += 10;
+		}
+		ctx.getMatrices().pop();
+		y += Math.round(ly * escala) + 6;
 		int custo = Math.round(f.custoMana() * (client.player != null
 				? com.magia.acessorio.VesteDeMagoItem.fatorDeMana(client.player, f.elemento()) : 1f));
 		pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
@@ -278,7 +297,7 @@ public class GrimorioScreen extends Screen {
 		modificadorApontado = null;
 		iconesModificadores.clear();
 		if (!f.modificadores().isEmpty()) {
-			int topo = Math.max(linha + 2, by + A - 58), alt = 22;
+			int topo = Math.min(Math.max(linha + 2, by + A - 58), by + A - 56), alt = 22;
 			ctx.fill(x, topo, x + largura, topo + alt, 0x22805020);           // fundo afundado
 			ctx.fill(x, topo, x + largura, topo + 1, 0x55603818);             // sombra em cima
 			ctx.fill(x, topo + alt - 1, x + largura, topo + alt, 0x40FFF4D8); // luz embaixo
