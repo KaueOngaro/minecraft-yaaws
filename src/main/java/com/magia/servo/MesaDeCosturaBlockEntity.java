@@ -168,6 +168,32 @@ public class MesaDeCosturaBlockEntity extends BlockEntity implements NamedScreen
 		}
 	}
 
+	/**
+	 * Descostura uma parte pronta (ou a que está sendo feita): o material volta para o jogador.
+	 * O combustível dos potes já gasto não volta.
+	 */
+	public boolean descosturar(Encaixe e, PlayerEntity jogador) {
+		Material m;
+		if (atual == e.ordinal()) {
+			m = materialAtual();
+			atual = -1;
+			progresso = 0;
+		} else {
+			m = pronta(e);
+			if (m == null) return false;
+			prontas[e.ordinal()] = 0;
+		}
+		ItemStack volta = new ItemStack(m.item, m.quantidade);
+		if (!jogador.giveItemStack(volta)) jogador.dropItem(volta, false);
+		if (world instanceof ServerWorld sw) {
+			Vec3d c = meio();
+			sw.spawnParticles(ParticleTypes.POOF, c.x, c.y + 0.3, c.z, 12, 0.3, 0.1, 0.6, 0.02);
+			sw.playSound(null, pos, SoundEvents.ENTITY_SHEEP_SHEAR, SoundCategory.BLOCKS, 1f, 0.8f);
+		}
+		sincronizar();
+		return true;
+	}
+
 	public boolean temCombustivel() {
 		return inventario.getStack(POTE_CARNE).isOf(Items.ROTTEN_FLESH) && inventario.getStack(POTE_CARNE).getCount() >= GASTO_CARNE
 				&& inventario.getStack(POTE_OSSO).isOf(Items.BONE) && inventario.getStack(POTE_OSSO).getCount() >= GASTO_OSSO

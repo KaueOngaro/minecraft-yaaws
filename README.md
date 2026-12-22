@@ -154,7 +154,7 @@ Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 Lapis L
 | Modificador | Reagente | Efeito |
 |---|---|---|
 | Amplify | 4 Redstone Dust | +50% de dano |
-| Extend | 4 Amethyst Shards | Efeitos e invocações duram o dobro |
+| Extend | 4 Amethyst Shards | Efeitos e invocações duram o dobro; servos esqueletos nascem com o dobro de vida |
 | Split | 2 Quartz | Três projéteis, áreas ou alvos, ou duas invocações |
 | Ricochet | 4 Slimeballs | O projétil quica em até 2 alvos; o raio salta para mais 1 |
 | Quicken | 1 Phantom Membrane | Recarga pela metade e projéteis mais rápidos |
@@ -178,6 +178,8 @@ Como funciona, parecido com uma fornalha:
 3. *(Opcional)* Coloque um **modificador** no encaixe roxo. Ele é gasto quando o corpo fica pronto (veja a tabela abaixo)
 4. A mesa costura **uma parte de cada vez**, sozinha, e cada parte pronta **aparece deitada em cima da mesa**
 5. Com as 4 partes prontas, o corpo inteiro fica deitado esperando a **Curse**
+
+Mudou de ideia? **Clique direito** numa parte pronta (ou na que está sendo costurada) na tela da mesa para descosturar: o material volta para você, mas o combustível gasto não.
 
 Depois de acordado, clique direito nele com:
 

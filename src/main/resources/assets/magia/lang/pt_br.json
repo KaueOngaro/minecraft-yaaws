@@ -306,7 +306,7 @@
 	"modificador.magia.amplificar": "Amplificar",
 	"modificador.magia.amplificar.desc": "+50% de dano. Custa 50% a mais de mana.",
 	"modificador.magia.prolongar": "Prolongar",
-	"modificador.magia.prolongar.desc": "Efeitos e invocações duram o dobro. +30% de mana.",
+	"modificador.magia.prolongar.desc": "Efeitos e invocações duram o dobro; servos nascem com o dobro de vida. +30% de mana.",
 	"modificador.magia.dividir": "Dividir",
 	"modificador.magia.dividir.desc": "3 projéteis em leque, 3 áreas, 3 alvos ou 2 invocações. +80% de mana.",
 	"modificador.magia.ricochetear": "Ricochetear",
@@ -503,5 +503,7 @@
 	"encanto.magia.agua": "Guelras",
 	"encanto.magia.agua.desc": "respira e nada rápido embaixo d'água",
 	"encanto.magia.armadura": "Couro de Diamante",
-	"encanto.magia.armadura.desc": "+6 de armadura"
+	"encanto.magia.armadura.desc": "+6 de armadura",
+	"costura.magia.pronta": "Pronta: %s",
+	"costura.magia.descosturar": "Clique direito: descosturar (o material volta, o combustível não)"
 }

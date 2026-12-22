@@ -166,6 +166,19 @@ public class MesaDeCosturaScreenHandler extends ScreenHandler {
 		return copia;
 	}
 
+	/** Botões 0..3: descosturar a parte pronta daquele encaixe. */
+	@Override
+	public boolean onButtonClick(PlayerEntity jogador, int id) {
+		if (id < 0 || id >= Encaixe.values().length) return false;
+		boolean[] feito = {false};
+		contexto.run((mundo, pos) -> {
+			if (mundo.getBlockEntity(pos) instanceof MesaDeCosturaBlockEntity mesa) {
+				feito[0] = mesa.descosturar(Encaixe.values()[id], jogador);
+			}
+		});
+		return feito[0];
+	}
+
 	@Override
 	public boolean canUse(PlayerEntity jogador) {
 		return canUse(contexto, jogador, ModBlocks.MESA_DE_COSTURA);

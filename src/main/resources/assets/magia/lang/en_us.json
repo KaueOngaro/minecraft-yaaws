@@ -306,7 +306,7 @@
 	"modificador.magia.amplificar": "Amplify",
 	"modificador.magia.amplificar.desc": "+50% damage. Costs 50% more mana.",
 	"modificador.magia.prolongar": "Extend",
-	"modificador.magia.prolongar.desc": "Effects and summons last twice as long. +30% mana.",
+	"modificador.magia.prolongar.desc": "Effects and summons last twice as long; servants spawn with twice the health. +30% mana.",
 	"modificador.magia.dividir": "Split",
 	"modificador.magia.dividir.desc": "3 projectiles in a fan, 3 areas, 3 targets or 2 summons. +80% mana.",
 	"modificador.magia.ricochetear": "Ricochet",
@@ -503,5 +503,7 @@
 	"encanto.magia.agua": "Gills",
 	"encanto.magia.agua.desc": "breathes and swims fast underwater",
 	"encanto.magia.armadura": "Diamond Hide",
-	"encanto.magia.armadura.desc": "+6 armor"
+	"encanto.magia.armadura.desc": "+6 armor",
+	"costura.magia.pronta": "Done: %s",
+	"costura.magia.descosturar": "Right-click: unstitch (material comes back, fuel doesn't)"
 }

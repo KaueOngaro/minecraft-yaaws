@@ -166,6 +166,19 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 		}
 	}
 
+	/** Clique direito numa parte pronta (com o cursor vazio): descostura ela. */
+	@Override
+	public boolean mouseClicked(double mx, double my, int botao) {
+		if (botao == 1 && handler.getCursorStack().isEmpty() && focusedSlot != null && focusedSlot.id < 4) {
+			Encaixe e = Encaixe.values()[focusedSlot.id];
+			if ((handler.pronta(e) != null || handler.atual() == e.ordinal()) && client != null && client.interactionManager != null) {
+				client.interactionManager.clickButton(handler.syncId, e.ordinal());
+				return true;
+			}
+		}
+		return super.mouseClicked(mx, my, botao);
+	}
+
 	@Override
 	protected void drawForeground(DrawContext ctx, int mouseX, int mouseY) {
 		ctx.drawText(textRenderer, title, titleX + 86, titleY, EstiloLivro.TINTA, false);
@@ -174,6 +187,18 @@ public class MesaDeCosturaScreen extends HandledScreen<MesaDeCosturaScreenHandle
 
 	@Override
 	protected void drawMouseoverTooltip(DrawContext ctx, int mouseX, int mouseY) {
+		if (focusedSlot != null && focusedSlot.id < 4 && handler.getCursorStack().isEmpty()) {
+			Encaixe e = Encaixe.values()[focusedSlot.id];
+			if (handler.pronta(e) != null || handler.atual() == e.ordinal()) {
+				List<OrderedText> linhas = new ArrayList<>();
+				Material m = handler.pronta(e);
+				linhas.add(e.nome().copy().formatted(Formatting.GOLD).asOrderedText());
+				if (m != null) linhas.add(Text.translatable("costura.magia.pronta", m.item.getName()).formatted(Formatting.GREEN).asOrderedText());
+				linhas.add(Text.translatable("costura.magia.descosturar").formatted(Formatting.GRAY).asOrderedText());
+				ctx.drawOrderedTooltip(textRenderer, linhas, mouseX, mouseY);
+				return;
+			}
+		}
 		if (focusedSlot != null && !focusedSlot.hasStack() && focusedSlot.id < MesaDeCosturaBlockEntity.TAMANHO) {
 			List<OrderedText> linhas = new ArrayList<>();
 			int id = focusedSlot.id;

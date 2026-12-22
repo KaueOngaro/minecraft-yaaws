@@ -166,7 +166,7 @@ public class Servos {
 		servo.getCommandTags().removeIf(t -> t.startsWith(PREFIXO_GUARDA));
 	}
 
-	public static void levantar(ServerWorld mundo, Vec3d pos, PlayerEntity dono) {
+	public static void levantar(ServerWorld mundo, Vec3d pos, PlayerEntity dono, int vida) {
 		for (int i = 0; i < 2; i++) {
 			var esqueleto = EntityType.SKELETON.create(mundo);
 			if (esqueleto == null) continue;
@@ -176,6 +176,9 @@ public class Servos {
 			esqueleto.equipStack(EquipmentSlot.HEAD, new ItemStack(com.magia.item.ModItems.CAPUZ_ESFARRAPADO));
 			esqueleto.equipStack(EquipmentSlot.CHEST, new ItemStack(com.magia.item.ModItems.TRAPOS_ESFARRAPADOS));
 			for (EquipmentSlot s : EquipmentSlot.values()) esqueleto.setEquipmentDropChance(s, 0f);
+			var vidaMaxima = esqueleto.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH);
+			if (vidaMaxima != null) vidaMaxima.setBaseValue(Math.max(20, vida));
+			esqueleto.setHealth(esqueleto.getMaxHealth());
 			esqueleto.addCommandTag(ModEfeitos.TAG_SERVO);
 			esqueleto.addCommandTag(PREFIXO_DONO + dono.getUuidAsString());
 			esqueleto.setPersistent();

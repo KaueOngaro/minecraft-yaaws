@@ -415,7 +415,8 @@ public class Conjuracao {
 
 	private static void invocar(ServerWorld mundo, PlayerEntity jogador, Elemento e, Atributos a, Vec3d pos) {
 		if (e == Elemento.NECROMANCIA) {   // Servos: ficam até morrer
-			Servos.levantar(mundo, pos, jogador);
+			// a duração vira vida: Extend dobra a vida dos servos (20 → 40)
+			Servos.levantar(mundo, pos, jogador, Math.round(20 * Math.max(1f, duracao(a))));
 			return;
 		}
 		int vida = Math.round((e == Elemento.VAZIO || e == Elemento.FOGO ? 160 : 400) * duracao(a));
