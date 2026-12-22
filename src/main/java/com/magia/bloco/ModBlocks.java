@@ -31,6 +31,23 @@ public class ModBlocks {
 			Registry.register(Registries.BLOCK_ENTITY_TYPE, Magia.id("mesa_de_costura"),
 					net.minecraft.block.entity.BlockEntityType.Builder.create(com.magia.servo.MesaDeCosturaBlockEntity::new, MESA_DE_COSTURA).build(null));
 
+	/** O pilar da torre de mago. */
+	public static final Block PEDRA_DE_MANA = registrar("pedra_de_mana",
+			new Block(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).luminance(estado -> 5)) {
+				@Override
+				public void appendTooltip(net.minecraft.item.ItemStack stack, Item.TooltipContext contexto,
+						java.util.List<net.minecraft.text.Text> linhas, net.minecraft.item.tooltip.TooltipType tipo) {
+					linhas.add(net.minecraft.text.Text.translatable("tooltip.magia.pedra_de_mana").formatted(net.minecraft.util.Formatting.GRAY));
+				}
+			});
+
+	public static final Block CRISTAL_DE_MANA = registrar("cristal_de_mana",
+			new com.magia.mana.CristalDeManaBlock(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS).luminance(estado -> 14).nonOpaque()));
+
+	public static final net.minecraft.block.entity.BlockEntityType<com.magia.mana.CristalDeManaBlockEntity> CRISTAL_DE_MANA_ENTIDADE =
+			Registry.register(Registries.BLOCK_ENTITY_TYPE, Magia.id("cristal_de_mana"),
+					net.minecraft.block.entity.BlockEntityType.Builder.create(com.magia.mana.CristalDeManaBlockEntity::new, CRISTAL_DE_MANA).build(null));
+
 	private static Block registrar(String nome, Block bloco) {
 		Registry.register(Registries.ITEM, Magia.id(nome), new BlockItem(bloco, new Item.Settings()));
 		return Registry.register(Registries.BLOCK, Magia.id(nome), bloco);

@@ -3,6 +3,8 @@
 	"values": [
 		"magia:altar_arcano",
 		"magia:mesa_de_runas",
-		"magia:mesa_de_costura"
+		"magia:mesa_de_costura",
+		"magia:pedra_de_mana",
+		"magia:cristal_de_mana"
 	]
 }

@@ -37,6 +37,7 @@ public class Magia implements ModInitializer {
 		ModReceitas.registrar();
 		ModEntities.registrar();
 		Mana.registrar();
+		com.magia.mana.Torre.registrar();
 		Essencias.registrar();
 		Feiticos.registrar();
 		ModEfeitos.registrar();

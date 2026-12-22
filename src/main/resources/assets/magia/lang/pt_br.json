@@ -516,5 +516,21 @@
 	"feitico.magia.arcano.pessoal.desc": "Apaga o fogo e tira o veneno de você, mas gasta toda a sua mana e te deixa tonto. Precisa de pelo menos 90 de mana.",
 	"tela.magia.grimorio.mana_toda": "Mana: toda (mín. 90)",
 	"mensagem.magia.luz.sem_lugar": "Não há espaço para a luz ali",
-	"mensagem.magia.refresh.pouca_mana": "A Refreshness precisa de pelo menos %s de mana"
+	"mensagem.magia.refresh.pouca_mana": "A Refreshness precisa de pelo menos %s de mana",
+	"block.magia.pedra_de_mana": "Pedra de Mana",
+	"block.magia.cristal_de_mana": "Cristal de Mana",
+	"mensagem.magia.torre.baixa": "A torre precisa de pelo menos %s Pedras de Mana empilhadas embaixo do cristal (tem %s)",
+	"mensagem.magia.torre.ligada": "Torre ligada a você: %s blocos, +%s de mana",
+	"mensagem.magia.torre.mudou": "Sua torre agora tem %s blocos: +%s de mana",
+	"mensagem.magia.torre.perdida": "O cristal da sua torre foi destruído! Você perdeu a mana extra",
+	"tooltip.magia.pedra_de_mana": "Empilhe com um Cristal de Mana no topo: +10 de mana a cada 5 blocos (até 75)",
+	"tooltip.magia.cristal_de_mana": "Vai no topo de um pilar de Pedras de Mana. Clique com o botão direito para se ligar à torre",
+	"tela.magia.torre.titulo": "Torre de Mago",
+	"tela.magia.torre.altura": "Altura: %s/%s · +%s de mana",
+	"tela.magia.torre.afinidade": "Escolha uma afinidade:",
+	"tela.magia.torre.nenhuma": "Nenhuma afinidade",
+	"tela.magia.torre.atual": "Afinidade: %s",
+	"tela.magia.torre.bonus": "+10% de dano e -10% de mana nos feitiços dele",
+	"tela.magia.torre.escolher": "Clique para escolher",
+	"tela.magia.torre.tirar": "Clique para tirar"
 }

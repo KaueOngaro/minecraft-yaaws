@@ -86,6 +86,8 @@ public class ModItems {
 						itens.add(ModBlocks.ALTAR);
 						itens.add(ModBlocks.MESA_DE_RUNAS);
 						itens.add(ModBlocks.MESA_DE_COSTURA);
+						itens.add(ModBlocks.PEDRA_DE_MANA);
+						itens.add(ModBlocks.CRISTAL_DE_MANA);
 						itens.add(CETRO_DOS_MORTOS);
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);

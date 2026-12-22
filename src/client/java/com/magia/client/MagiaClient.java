@@ -50,11 +50,14 @@ public class MagiaClient implements ClientModInitializer {
 		EntityRendererRegistry.register(ModEntities.SERVO_COSTURADO, ServoCosturadoRenderer::new);
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(
 				com.magia.bloco.ModBlocks.MESA_DE_COSTURA_ENTIDADE, MesaDeCosturaRenderer::new);
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(
+				com.magia.bloco.ModBlocks.CRISTAL_DE_MANA_ENTIDADE, CristalDeManaRenderer::new);
 		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.magia.bloco.ModBlocks.MESA_DE_COSTURA,
 				net.minecraft.client.render.RenderLayer.getCutout());
 		CoresDosItens.registrar();
 		ManaCliente.registrar();
 		ManaHud.registrar();
+		TorreScreen.registrar();
 		TeclaDeFeitico.registrar();
 		GrimorioNaCintura.registrar();
 	}

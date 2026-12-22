@@ -103,6 +103,7 @@ public class VarinhaItem extends Item {
 		VarinhaData d = dados(varinha);
 		Atributos a = d.atributos();
 		feitico.ativos().forEach(mod -> mod.aplicar(a));   // Amplificar, Prolongar, Acelerar
+		if (com.magia.mana.Torre.afim(jogador, feitico.elemento())) a.somarAfinidade(feitico.elemento(), com.magia.mana.Torre.PONTOS_DE_AFINIDADE);
 		if (feitico.elemento() == com.magia.Elemento.FOGO && com.magia.acessorio.ItemDeCabecaItem.usando(jogador, com.magia.Elemento.FOGO)) a.duracao += 0.5f;
 		Efeito nucleo = d.essencia().map(Essencias.Essencia::efeito).filter(e -> e.desperto).orElse(null);
 		Manifestacao m = feitico.manifestacao();
@@ -201,6 +202,7 @@ public class VarinhaItem extends Item {
 		}
 		Atributos a = dados(varinha).atributos();
 		feitico.get().ativos().forEach(mod -> mod.aplicar(a));
+		if (com.magia.mana.Torre.afim(jogador, feitico.get().elemento())) a.somarAfinidade(feitico.get().elemento(), com.magia.mana.Torre.PONTOS_DE_AFINIDADE);
 		boolean pulso = usado % 4 == 0;   // 5 pulsos por segundo
 		if (pulso) {
 			boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;

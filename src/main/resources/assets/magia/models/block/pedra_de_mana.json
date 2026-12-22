@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:block/cube_column",
+	"textures": {
+		"end": "magia:block/pedra_de_mana_topo",
+		"side": "magia:block/pedra_de_mana_lado"
+	}
+}

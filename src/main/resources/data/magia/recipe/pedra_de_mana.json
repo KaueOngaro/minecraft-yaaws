@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"pattern": [
+		"TLT",
+		"LAL",
+		"TLT"
+	],
+	"key": {
+		"T": {
+			"item": "minecraft:stone_bricks"
+		},
+		"L": {
+			"item": "minecraft:lapis_lazuli"
+		},
+		"A": {
+			"item": "minecraft:amethyst_shard"
+		}
+	},
+	"result": {
+		"id": "magia:pedra_de_mana",
+		"count": 4
+	}
+}

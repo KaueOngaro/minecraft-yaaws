@@ -18,8 +18,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class Mana {
-	/** Mana máxima sem varinha (madeiras como Abeto aumentam isso). */
-	public static final float MAXIMO_BASE = 100f;
+	/** Mana máxima sem torre nem varinha (a torre de mago e madeiras como Abeto aumentam isso). */
+	public static final float MAXIMO_BASE = 50f;
 	/** 0,25 por tick = 5 por segundo (20 ticks = 1 segundo). */
 	public static final float REGENERACAO_POR_TICK = 0.25f;
 
@@ -33,14 +33,14 @@ public class Mana {
 		return jogador.getAttachedOrCreate(MANA);
 	}
 
-	/** Mana máxima agora, contando a varinha que está na mão. */
+	/** Mana máxima agora, contando a torre de mago e a varinha que está na mão. */
 	public static float maximo(PlayerEntity jogador) {
-		return MAXIMO_BASE + VarinhaItem.naMao(jogador).map(d -> d.atributos().manaMaxima).orElse(0f);
+		return MAXIMO_BASE + Torre.bonus(jogador) + VarinhaItem.naMao(jogador).map(d -> d.atributos().manaMaxima).orElse(0f);
 	}
 
-	/** Quanto regenera por tick agora, contando a varinha e se está na chuva/água. */
+	/** Quanto regenera por tick agora, contando a torre por perto, a varinha e se está na chuva/água. */
 	private static float regeneracao(PlayerEntity jogador) {
-		float bonus = 0f;
+		float bonus = Torre.perto(jogador) ? Torre.BONUS_REGENERACAO : 0f;
 		var varinha = VarinhaItem.naMao(jogador);
 		if (varinha.isPresent()) {
 			Atributos a = varinha.get().atributos();

@@ -516,5 +516,21 @@
 	"feitico.magia.arcano.pessoal.desc": "Puts out fire and cures poison, but drains all your mana and leaves you dizzy. Needs at least 90 mana.",
 	"tela.magia.grimorio.mana_toda": "Mana: all (min. 90)",
 	"mensagem.magia.luz.sem_lugar": "No room for the light there",
-	"mensagem.magia.refresh.pouca_mana": "Refreshness needs at least %s mana"
+	"mensagem.magia.refresh.pouca_mana": "Refreshness needs at least %s mana",
+	"block.magia.pedra_de_mana": "Manastone",
+	"block.magia.cristal_de_mana": "Mana Crystal",
+	"mensagem.magia.torre.baixa": "The tower needs at least %s Manastones stacked under the crystal (it has %s)",
+	"mensagem.magia.torre.ligada": "Tower linked to you: %s blocks, +%s mana",
+	"mensagem.magia.torre.mudou": "Your tower now has %s blocks: +%s mana",
+	"mensagem.magia.torre.perdida": "Your tower's crystal was destroyed! You lost the extra mana",
+	"tooltip.magia.pedra_de_mana": "Stack them with a Mana Crystal on top: +10 mana per 5 blocks (up to 75)",
+	"tooltip.magia.cristal_de_mana": "Goes on top of a pillar of Manastones. Right-click to link the tower to you",
+	"tela.magia.torre.titulo": "Mage Tower",
+	"tela.magia.torre.altura": "Height: %s/%s · +%s mana",
+	"tela.magia.torre.afinidade": "Choose an affinity:",
+	"tela.magia.torre.nenhuma": "No affinity",
+	"tela.magia.torre.atual": "Affinity: %s",
+	"tela.magia.torre.bonus": "+10% damage and -10% mana cost for its spells",
+	"tela.magia.torre.escolher": "Click to choose",
+	"tela.magia.torre.tirar": "Click to remove"
 }

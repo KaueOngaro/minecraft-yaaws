@@ -16,6 +16,7 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 - **60 feitiços**: 10 elementos × 6 manifestações, cada um com efeito e visual próprios
 - **Modificadores**: grave runas nos feitiços para deixá-los mais fortes, duradouros, divididos, quicando ou rápidos
 - **Varinhas montáveis**: 11 madeiras, 9 gemas e um núcleo de essência de mob, que mudam o poder da varinha
+- **Torre de mago**: um pilar que aumenta sua mana e dá afinidade com um elemento
 - **Roupas de mago**: túnica, calça e botas de cada elemento, que reduzem o custo de mana
 - **Itens de cabeça**: um por elemento, cada um com poderes especiais
 - **Tupilak**: monte uma criatura com partes de mobs; cada parte muda os status e o comportamento. Dê uma picareta e ele cava túneis, uma enxada e ele cuida da plantação, uma espada e ele luta melhor
@@ -37,6 +38,21 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 4. No altar, coloque o grimório, os reagentes do elemento e da manifestação e **3 Lapis Lazuli** (a tinta), e clique em **Escrever**
 5. Aperte **R** para abrir o grimório, escolha o feitiço e clique em **Preparar**
 6. Clique com o botão direito segurando a varinha para conjurar (gasta mana, que volta sozinha com o tempo)
+7. Construa uma [torre de mago](#torre-de-mago) para ter mais mana
+
+### Torre de mago
+
+Você começa com **50 de mana**. A barra de mana fica em cima da fome: cada cristal vale 10% do total, e o número exato aparece à direita. Para aumentar o total, construa uma torre:
+
+1. Empilhe **Manastones** num pilar reto, sem falhas (mínimo de 5 blocos)
+2. Coloque um **Mana Crystal** no topo. Ele solta um feixe de luz para o céu
+3. Clique com o **botão direito** no cristal para se ligar àquela torre e escolher uma **afinidade**
+
+- **Mana**: +10 a cada 5 blocos de altura, até 75 blocos (+150, total de 200). Vale em qualquer lugar, mesmo longe da torre
+- **Afinidade**: escolha um dos 10 elementos e os feitiços dele causam 10% mais dano e custam 10% menos mana. O feixe muda para a cor do elemento
+- **Perto da torre** (até 32 blocos): a mana volta 50% mais rápido
+- Você só fica ligado a **uma** torre por vez, e vários jogadores podem usar a mesma torre (a afinidade é do cristal, igual para todos)
+- Se o cristal for destruído, você perde a mana extra e a afinidade; se o pilar for quebrado, conta só a parte logo abaixo do cristal
 
 ### Feitiços básicos
 
@@ -84,6 +100,22 @@ Todo **Grimoire** já vem com três feitiços na seção **Basics** (a fita no a
 | Amethyst Shard | Copper Ingot | Amethyst Shard |
 | Copper Ingot | Book | Copper Ingot |
 | Deepslate Bricks | Deepslate Bricks | Deepslate Bricks |
+
+**Manastone** (rende 4): o bloco do pilar da torre de mago.
+
+| | | |
+|:-:|:-:|:-:|
+| Stone Bricks | Lapis Lazuli | Stone Bricks |
+| Lapis Lazuli | Amethyst Shard | Lapis Lazuli |
+| Stone Bricks | Lapis Lazuli | Stone Bricks |
+
+**Mana Crystal**: vai no topo da torre de mago.
+
+| | | |
+|:-:|:-:|:-:|
+| · | Diamond | · |
+| Gold Ingot | Block of Amethyst | Gold Ingot |
+| Manastone | Manastone | Manastone |
 
 <img src="docs/img/grimorio.png" width="32" alt=""> **Grimoire** (sem forma): Book + Leather + Gold Ingot + Amethyst Shard.
 
