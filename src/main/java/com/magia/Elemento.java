@@ -21,7 +21,7 @@ public enum Elemento implements StringIdentifiable {
 	GELO("gelo", Formatting.AQUA),
 	NATUREZA("natureza", Formatting.GREEN),
 	LUZ("luz", Formatting.WHITE),
-	NECROMANCIA("necromancia", Formatting.DARK_PURPLE),
+	NECROMANCIA("necromancia", Formatting.DARK_GRAY),
 	VAZIO("vazio", Formatting.LIGHT_PURPLE);
 
 	public static final Codec<Elemento> CODEC = StringIdentifiable.createCodec(Elemento::values);

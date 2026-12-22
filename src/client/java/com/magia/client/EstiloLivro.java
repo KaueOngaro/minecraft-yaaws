@@ -35,7 +35,7 @@ public class EstiloLivro {
 		CORES.put(Elemento.GELO, 0x5AB4D0);
 		CORES.put(Elemento.NATUREZA, 0x3A8A30);
 		CORES.put(Elemento.LUZ, 0xD8C880);
-		CORES.put(Elemento.NECROMANCIA, 0x5A2A6A);
+		CORES.put(Elemento.NECROMANCIA, 0x2E2B33);
 		CORES.put(Elemento.VAZIO, 0x2A1040);
 	}
 

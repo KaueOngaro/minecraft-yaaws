@@ -21,14 +21,21 @@ final class ModelosDeCabeca {
 		ModelData dados = BipedEntityModel.getModelData(Dilation.NONE, 0f);
 		ModelPartData c = dados.getRoot().getChild("head");
 		c.addChild("casca", ModelPartBuilder.create().uv(0, 16).cuboid(-4.5f, -8.5f, -4.5f, 9, 9, 9), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("aba", ModelPartBuilder.create().uv(36, 16).cuboid(-4.5f, -9.3f, -5.7f, 9, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("topo", ModelPartBuilder.create().uv(0, 34).cuboid(-3f, -3f, -3f, 6, 3, 6), ModelTransform.of(0f, -8.3f, 0.6f, -0.35f, 0f, 0f));
-		c.addChild("ponta", ModelPartBuilder.create().uv(24, 34).cuboid(-1.5f, -3f, -1.5f, 3, 3, 3), ModelTransform.of(0f, -10.6f, 2.0f, -0.75f, 0f, 0f));
-		c.addChild("lado_e", ModelPartBuilder.create().uv(36, 34).cuboid(-5.6f, -7f, -4f, 1, 8, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("lado_d", ModelPartBuilder.create().uv(0, 49).cuboid(4.6f, -7f, -4f, 1, 8, 7), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("gola", ModelPartBuilder.create().uv(16, 49).cuboid(-5f, 0f, -5f, 10, 2, 10), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("runa", ModelPartBuilder.create().uv(56, 49).cuboid(-1f, -8.7f, -6.3f, 2, 2, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
-		c.addChild("pingente", ModelPartBuilder.create().uv(0, 64).cuboid(-0.5f, 0.4f, -5.7f, 1, 3, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aba_topo", ModelPartBuilder.create().uv(36, 16).cuboid(-4.5f, -9.6f, -7.6f, 9, 2, 3), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aba_e", ModelPartBuilder.create().uv(0, 34).cuboid(-5.6f, -8.6f, -7.6f, 2, 9, 3), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("aba_d", ModelPartBuilder.create().uv(10, 34).cuboid(3.6f, -8.6f, -7.6f, 2, 9, 3), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("sombra", ModelPartBuilder.create().uv(20, 34).cuboid(-4f, -8.2f, -5.3f, 8, 5, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("sombra_fundo", ModelPartBuilder.create().uv(38, 34).cuboid(-3.5f, -8.6f, -7.0f, 7, 1, 2), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("queixo", ModelPartBuilder.create().uv(0, 46).cuboid(-4.5f, -0.4f, -7.4f, 9, 2, 3), ModelTransform.of(0f, 0f, 0f, 0.25f, 0f, 0f));
+		c.addChild("topo", ModelPartBuilder.create().uv(24, 46).cuboid(-3.5f, -3f, -3.5f, 7, 3, 7), ModelTransform.of(0f, -8.3f, 0.6f, -0.28f, 0f, 0f));
+		c.addChild("ponta1", ModelPartBuilder.create().uv(0, 56).cuboid(-2f, -3f, -2f, 4, 3, 4), ModelTransform.of(0f, -10.7f, 1.5f, -0.55f, 0f, 0f));
+		c.addChild("ponta2", ModelPartBuilder.create().uv(16, 56).cuboid(-1f, -3f, -1f, 2, 3, 2), ModelTransform.of(0f, -12.9f, 3.0f, -0.85f, 0f, 0f));
+		c.addChild("bico", ModelPartBuilder.create().uv(24, 56).cuboid(-0.5f, -2f, -0.5f, 1, 2, 1), ModelTransform.of(0f, -14.6f, 4.6f, -1.15f, 0f, 0f));
+		c.addChild("lado_e", ModelPartBuilder.create().uv(28, 56).cuboid(-5.7f, -7f, -4f, 1, 9, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("lado_d", ModelPartBuilder.create().uv(46, 56).cuboid(4.7f, -7f, -4f, 1, 9, 8), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("nuca", ModelPartBuilder.create().uv(0, 73).cuboid(-4.5f, -2f, 0f, 9, 4, 1), ModelTransform.of(0f, 0f, 4.7f, 0.3f, 0f, 0f));
+		c.addChild("gola", ModelPartBuilder.create().uv(20, 73).cuboid(-5.2f, 0.2f, -5.2f, 10, 2, 10), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
+		c.addChild("broche", ModelPartBuilder.create().uv(60, 73).cuboid(-0.5f, 0.6f, -6.3f, 1, 1, 1), ModelTransform.of(0f, 0f, 0f, 0f, 0f, 0f));
 		return TexturedModelData.of(dados, 64, 128);
 	}
 
