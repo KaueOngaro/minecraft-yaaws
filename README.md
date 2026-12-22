@@ -199,7 +199,7 @@ Um feitiço = **reagente do elemento** + **reagente da manifestação** + **3 La
 
 Valem para **Projectile**, **Beam**, **Area** e **Summon**:
 
-- **Fire**: põe fogo no que queima (madeira, folhas, mato...), acende fogueiras e velas e derrete gelo e neve. Blue Ice e Packed Ice derretem aos poucos, um estágio por vez
+- **Fire**: põe fogo no que queima (madeira, folhas, mato...), acende fogueiras e velas e derrete gelo e neve. Blue Ice e Packed Ice derretem aos poucos, um estágio por vez. O Beam é preciso: só mexe no bloco em que bate
 - **Ice**: congela a superfície da água parada (dá para fazer um caminho de gelo com o Beam) e abafa o fogo
 - **Water**: apaga fogo, fogueiras, velas e quem estiver em chamas. A bola de fogo também se apaga se cair na água
 

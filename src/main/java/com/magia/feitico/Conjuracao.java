@@ -344,7 +344,10 @@ public class Conjuracao {
 		if (!pulso) return;
 
 		if (e == Elemento.FOGO) som(mundo, jogador, SoundEvents.BLOCK_FIRE_AMBIENT, 0.8f, 1.5f);
-		if (fim.distanceTo(jogador.getEyePos()) < ALCANCE_RAIO - 0.01) Reacoes.reagir(mundo, jogador, e, fim, e == Elemento.FOGO ? 1 : 1.5, 0.2f);
+		if (fim.distanceTo(jogador.getEyePos()) < ALCANCE_RAIO - 0.01) {
+			if (e == Elemento.FOGO) Reacoes.raioDeFogo(mundo, jogador, fim, 0.2f);
+			else Reacoes.reagir(mundo, jogador, e, fim, 1.5, 1);
+		}
 		if (acerto == null || !(acerto.getEntity() instanceof LivingEntity alvo)) return;
 		aplicarRaio(mundo, jogador, e, a, alvo);
 		if (segundo != null) aplicarRaio(mundo, jogador, e, a, segundo);

@@ -74,6 +74,18 @@ public final class Reacoes {
 		mundo.playSound(null, centro.x, centro.y, centro.z, som, SoundCategory.BLOCKS, 0.6f, e == Elemento.GELO ? 1.4f : 1.1f);
 	}
 
+	/** O raio de fogo é preciso: só mexe no bloco em que bate (derrete, acende) ou no espaço logo à frente dele (chama). */
+	public static void raioDeFogo(ServerWorld mundo, PlayerEntity jogador, Vec3d fim, float chance) {
+		if (!jogador.canModifyBlocks()) return;
+		Vec3d dentro = jogador.getRotationVec(1f).multiply(0.02);
+		BlockPos bloco = BlockPos.ofFloored(fim.add(dentro)), frente = BlockPos.ofFloored(fim.subtract(dentro));
+		if (!mundo.canPlayerModifyAt(jogador, bloco) || !mundo.canPlayerModifyAt(jogador, frente)) return;
+		BlockState estado = mundo.getBlockState(bloco);
+		boolean mudou = derreter(mundo, bloco, estado) || acender(mundo, bloco, estado)
+				|| mundo.getRandom().nextFloat() < chance && incendiar(mundo, frente, mundo.getBlockState(frente), jogador);
+		if (mudou) mundo.playSound(null, frente, SoundEvents.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS, 0.6f, 1.1f);
+	}
+
 	// ---------- Fogo ----------
 
 	/** Gelo comum vira água; os mais duros derretem um estágio por vez (azul → compactado → comum). */
