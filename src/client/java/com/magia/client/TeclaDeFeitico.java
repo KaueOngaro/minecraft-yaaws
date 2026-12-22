@@ -24,7 +24,7 @@ public class TeclaDeFeitico {
 	public static void registrar() {
 		roda = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.magia.abrir_grimorio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.magia"));
-		// Elmo do Necromante: G comanda os servos (Shift + G chama de volta)
+		// Tecla G: poder do item de cabeça (Capuz do Cultista comanda os servos, Capuz do Vazio teleporta)
 		comandar = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.magia.comandar_servos", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.magia"));
 		ClientTickEvents.END_CLIENT_TICK.register(cliente -> {

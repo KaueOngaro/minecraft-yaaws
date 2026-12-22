@@ -2,22 +2,19 @@
 	"type": "minecraft:crafting_shaped",
 	"category": "equipment",
 	"pattern": [
-		"BIB",
-		"ISI"
+		"MRM",
+		"M M"
 	],
 	"key": {
-		"B": {
-			"item": "minecraft:bone"
+		"M": {
+			"item": "minecraft:cobblestone"
 		},
-		"I": {
+		"R": {
 			"item": "minecraft:iron_ingot"
-		},
-		"S": {
-			"item": "minecraft:soul_sand"
 		}
 	},
 	"result": {
-		"id": "magia:elmo_do_necromante",
+		"id": "magia:elmo_de_pedra",
 		"count": 1
 	}
 }

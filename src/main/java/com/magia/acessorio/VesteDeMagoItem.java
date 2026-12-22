@@ -89,6 +89,7 @@ public class VesteDeMagoItem extends ArmorItem {
 		for (EquipmentSlot slot : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
 			ItemStack s = jogador.getEquippedStack(slot);
 			if (s.getItem() instanceof VesteDeMagoItem && elementoDe(s) == e) pecas++;
+			else if (s.getItem() instanceof ItemDeCabecaItem c && c.elemento == e) pecas++;
 		}
 		return 1f - DESCONTO_POR_PECA * pecas;
 	}

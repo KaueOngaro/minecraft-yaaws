@@ -36,9 +36,24 @@ public class ModItems {
 			.maxCount(1)
 			.component(ModComponents.GRIMORIO, GrimorioData.VAZIO)));
 
-	/** Acessório vestido na cabeça: comanda e fortalece os servos. */
-	public static final Item ELMO_DO_NECROMANTE = registrar("elmo_do_necromante",
-			new com.magia.acessorio.ElmoDoNecromanteItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
+	/** Itens de cabeça especializados, um por elemento (o poder de cada um está em PoderesDeCabeca). */
+	public static final java.util.Map<com.magia.Elemento, Item> CABECAS = new java.util.EnumMap<>(com.magia.Elemento.class);
+	public static final Item CAPUZ_DO_CULTISTA = cabeca("capuz_do_cultista", com.magia.Elemento.NECROMANCIA);
+	public static final Item COROA_IGNEA = cabeca("coroa_ignea", com.magia.Elemento.FOGO);
+	public static final Item ELMO_DAS_MARES = cabeca("elmo_das_mares", com.magia.Elemento.AGUA);
+	public static final Item CAPUZ_DOS_VENTOS = cabeca("capuz_dos_ventos", com.magia.Elemento.AR);
+	public static final Item ELMO_DE_PEDRA = cabeca("elmo_de_pedra", com.magia.Elemento.TERRA);
+	public static final Item COROA_DA_TEMPESTADE = cabeca("coroa_da_tempestade", com.magia.Elemento.TROVAO);
+	public static final Item TIARA_DE_GELO = cabeca("tiara_de_gelo", com.magia.Elemento.GELO);
+	public static final Item COROA_DE_FOLHAS = cabeca("coroa_de_folhas", com.magia.Elemento.NATUREZA);
+	public static final Item AUREOLA = cabeca("aureola", com.magia.Elemento.LUZ);
+	public static final Item CAPUZ_DO_VAZIO = cabeca("capuz_do_vazio", com.magia.Elemento.VAZIO);
+
+	private static Item cabeca(String nome, com.magia.Elemento e) {
+		Item item = registrar(nome, new com.magia.acessorio.ItemDeCabecaItem(e, new Item.Settings().rarity(Rarity.UNCOMMON)));
+		CABECAS.put(e, item);
+		return item;
+	}
 
 	/** Roupas de mago: cada peça reduz a mana dos feitiços do seu elemento. */
 	public static final Item TUNICA_DE_MAGO = registrar("tunica_de_mago",
@@ -65,7 +80,7 @@ public class ModItems {
 						itens.add(ModBlocks.MESA_DE_RUNAS);
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);
-						itens.add(ELMO_DO_NECROMANTE);
+						CABECAS.values().forEach(itens::add);
 						for (Item veste : new Item[]{TUNICA_DE_MAGO, CALCA_DE_MAGO, BOTAS_DE_MAGO}) {
 							for (com.magia.Elemento e : com.magia.Elemento.values()) {
 								itens.add(com.magia.acessorio.VesteDeMagoItem.criar(veste, e));

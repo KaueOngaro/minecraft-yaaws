@@ -103,6 +103,7 @@ public class VarinhaItem extends Item {
 		VarinhaData d = dados(varinha);
 		Atributos a = d.atributos();
 		feitico.ativos().forEach(mod -> mod.aplicar(a));   // Amplificar, Prolongar, Acelerar
+		if (feitico.elemento() == com.magia.Elemento.FOGO && com.magia.acessorio.ItemDeCabecaItem.usando(jogador, com.magia.Elemento.FOGO)) a.duracao += 0.5f;
 		Efeito nucleo = d.essencia().map(Essencias.Essencia::efeito).filter(e -> e.desperto).orElse(null);
 		Manifestacao m = feitico.manifestacao();
 

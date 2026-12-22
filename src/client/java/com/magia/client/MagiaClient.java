@@ -22,8 +22,17 @@ public class MagiaClient implements ClientModInitializer {
 				com.magia.item.ModItems.TUNICA_DE_MAGO, com.magia.item.ModItems.CALCA_DE_MAGO, com.magia.item.ModItems.BOTAS_DE_MAGO);
 		// Túnica de Mago com saia, mangas largas e capuz
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new TunicaRenderer(), com.magia.item.ModItems.TUNICA_DE_MAGO);
-		// Elmo do Necromante com pontas em 3D
-		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new ElmoRenderer(), com.magia.item.ModItems.ELMO_DO_NECROMANTE);
+		// Itens de cabeça com modelos 3D próprios
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("capuz_do_cultista", ModelosDeCabeca::capuzDoCultista), com.magia.item.ModItems.CAPUZ_DO_CULTISTA);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("coroa_ignea", ModelosDeCabeca::coroaIgnea), com.magia.item.ModItems.COROA_IGNEA);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("elmo_das_mares", ModelosDeCabeca::elmoDasMares), com.magia.item.ModItems.ELMO_DAS_MARES);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("capuz_dos_ventos", ModelosDeCabeca::capuzDosVentos), com.magia.item.ModItems.CAPUZ_DOS_VENTOS);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("elmo_de_pedra", ModelosDeCabeca::elmoDePedra), com.magia.item.ModItems.ELMO_DE_PEDRA);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("coroa_da_tempestade", ModelosDeCabeca::coroaDaTempestade), com.magia.item.ModItems.COROA_DA_TEMPESTADE);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("tiara_de_gelo", ModelosDeCabeca::tiaraDeGelo), com.magia.item.ModItems.TIARA_DE_GELO);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("coroa_de_folhas", ModelosDeCabeca::coroaDeFolhas), com.magia.item.ModItems.COROA_DE_FOLHAS);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("aureola", ModelosDeCabeca::aureola), com.magia.item.ModItems.AUREOLA);
+		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("capuz_do_vazio", ModelosDeCabeca::capuzDoVazio), com.magia.item.ModItems.CAPUZ_DO_VAZIO);
 		// Desenha a bola de fogo como um item voando
 		EntityRendererRegistry.register(ModEntities.BOLA_DE_FOGO, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(ModEntities.PROJETIL_MAGICO, FlyingItemEntityRenderer::new);

@@ -7,7 +7,7 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 
 /**
- * Mensagem da tecla G para o servidor. chamar = true (com Shift): chama os servos de volta.
+ * Mensagem da tecla G (poder do item de cabeça). chamar = true quando está com Shift.
  * Sem Shift: ataca o que o jogador está olhando, ou alterna entre ficar e seguir.
  */
 public record ComandarServosPayload(boolean chamar) implements CustomPayload {
