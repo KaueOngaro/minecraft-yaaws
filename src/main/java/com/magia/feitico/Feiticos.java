@@ -21,6 +21,8 @@ public class Feiticos {
 	public static void registrar() {
 		PayloadTypeRegistry.playC2S().register(SelecionarFeiticoPayload.ID, SelecionarFeiticoPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(SelecionarFeiticoPayload.ID, (mensagem, contexto) -> selecionar(contexto.player(), mensagem.indice()));
+		PayloadTypeRegistry.playC2S().register(DispensarServosPayload.ID, DispensarServosPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(DispensarServosPayload.ID, (mensagem, contexto) -> Servos.dispensar(contexto.player()));
 		PayloadTypeRegistry.playC2S().register(AlternarModificadorPayload.ID, AlternarModificadorPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AlternarModificadorPayload.ID,
 				(mensagem, contexto) -> alternar(contexto.player(), mensagem.indice(), mensagem.modificador()));

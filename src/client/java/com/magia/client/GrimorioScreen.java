@@ -260,6 +260,19 @@ public class GrimorioScreen extends Screen {
 			linha += 9;
 		}
 
+		// Servos: botão para desfazer os que estão de pé
+		botaoDispensar = null;
+		if (f.elemento() == com.magia.Elemento.NECROMANCIA && f.manifestacao() == com.magia.feitico.Manifestacao.INVOCACAO) {
+			Text t = Text.translatable("tela.magia.grimorio.dispensar");
+			int w = textRenderer.getWidth(t) + 10, y0 = linha + 2;
+			botaoDispensar = new int[]{x + (largura - w) / 2, y0, x + (largura + w) / 2, y0 + 12};
+			boolean sob = dentro(mouseX, mouseY, botaoDispensar);
+			ctx.fill(botaoDispensar[0], y0, botaoDispensar[2], y0 + 12, 0xFF2A1208);
+			ctx.fill(botaoDispensar[0] + 1, y0 + 1, botaoDispensar[2] - 1, y0 + 11, sob ? 0xFF4A3A40 : 0xFF2E2B33);
+			ctx.drawText(textRenderer, t, botaoDispensar[0] + 5, y0 + 2, 0xFFD8D0C0, false);
+			linha += 15;
+		}
+
 		// Modificadores escritos no altar: uma bandeja logo acima do botão, um encaixe para cada
 		// (clique liga/desliga; aceso com moldura dourada = ligado, apagado = desligado)
 		modificadorApontado = null;
@@ -302,6 +315,8 @@ public class GrimorioScreen extends Screen {
 			ctx.drawText(textRenderer, t, x + (largura - textRenderer.getWidth(t)) / 2, b[1] + 4, 0xFFECDCB0, false);
 		}
 	}
+
+	private int[] botaoDispensar;
 
 	private int[] botaoPreparar() {
 		int x = bx + 139;
@@ -364,6 +379,11 @@ public class GrimorioScreen extends Screen {
 				som(1.4f);
 				return true;
 			}
+		}
+		if (botaoDispensar != null && dentro(mouseX, mouseY, botaoDispensar)) {
+			ClientPlayNetworking.send(new com.magia.feitico.DispensarServosPayload());
+			client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ENTITY_SKELETON_DEATH, 0.7f));
+			return true;
 		}
 		if (escolhido >= 0 && escolhido < d.feiticos().size()) {
 			for (int[] icone : iconesModificadores) {

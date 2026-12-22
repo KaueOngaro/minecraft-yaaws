@@ -389,5 +389,8 @@
 	"mensagem.magia.cabeca.sem_item": "Wear a wizard headwear to use the G key.",
 	"mensagem.magia.cabeca.sem_ativo": "This headwear has no G-key power.",
 	"item.magia.capuz_esfarrapado": "Ragged Hood",
-	"item.magia.trapos_esfarrapados": "Tattered Robes"
+	"item.magia.trapos_esfarrapados": "Tattered Robes",
+	"tela.magia.grimorio.dispensar": "Dismiss servants",
+	"mensagem.magia.servos.dispensados": "%s servant(s) returned to dust",
+	"mensagem.magia.servos.nenhum": "You have no servants standing"
 }

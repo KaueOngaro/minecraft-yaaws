@@ -176,6 +176,21 @@ public class Servos {
 	}
 
 	/** Servos vivos (de um dono, ou de todos se dono == null) neste mundo. */
+	/** Desfaz todos os servos do jogador: viram pó de ossos e almas sobem. */
+	public static void dispensar(net.minecraft.server.network.ServerPlayerEntity jogador) {
+		ServerWorld mundo = jogador.getServerWorld();
+		List<MobEntity> servos = servosDe(mundo, jogador.getUuid());
+		for (MobEntity servo : servos) {
+			mundo.spawnParticles(new net.minecraft.particle.ItemStackParticleEffect(ParticleTypes.ITEM, new ItemStack(Items.BONE_MEAL)),
+					servo.getX(), servo.getY() + 1, servo.getZ(), 25, 0.3, 0.6, 0.3, 0.05);
+			mundo.spawnParticles(ParticleTypes.SOUL, servo.getX(), servo.getY() + 1, servo.getZ(), 8, 0.3, 0.5, 0.3, 0.03);
+			mundo.playSound(null, servo.getBlockPos(), SoundEvents.ENTITY_SKELETON_DEATH, SoundCategory.HOSTILE, 0.8f, 0.7f);
+			servo.discard();
+		}
+		jogador.sendMessage(net.minecraft.text.Text.translatable(servos.isEmpty()
+				? "mensagem.magia.servos.nenhum" : "mensagem.magia.servos.dispensados", servos.size()), true);
+	}
+
 	public static List<MobEntity> servosDe(ServerWorld mundo, UUID dono) {
 		List<MobEntity> lista = new ArrayList<>();
 		String etiqueta = dono == null ? null : PREFIXO_DONO + dono;

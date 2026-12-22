@@ -389,5 +389,8 @@
 	"mensagem.magia.cabeca.sem_item": "Vista um item de cabeça de mago para usar a tecla G.",
 	"mensagem.magia.cabeca.sem_ativo": "Este item de cabeça não tem poder na tecla G.",
 	"item.magia.capuz_esfarrapado": "Capuz Esfarrapado",
-	"item.magia.trapos_esfarrapados": "Trapos Esfarrapados"
+	"item.magia.trapos_esfarrapados": "Trapos Esfarrapados",
+	"tela.magia.grimorio.dispensar": "Dispensar servos",
+	"mensagem.magia.servos.dispensados": "%s servo(s) voltaram ao pó",
+	"mensagem.magia.servos.nenhum": "Você não tem servos de pé"
 }
