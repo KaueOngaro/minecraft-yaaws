@@ -36,6 +36,10 @@ public class ModItems {
 			.maxCount(1)
 			.component(ModComponents.GRIMORIO, GrimorioData.VAZIO)));
 
+	/** Acessório vestido no lugar do peitoral: comanda e fortalece os servos. */
+	public static final Item LUVA_DE_NECROMANCIA = registrar("luva_de_necromancia",
+			new com.magia.acessorio.LuvaDeNecromanciaItem(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)));
+
 	/** Item de debug: todos os feitiços. Sem receita, só pelo criativo. */
 	public static final Item GRIMORIO_DO_MESTRE = registrar("grimorio_do_mestre", new GrimorioDoMestreItem(new Item.Settings()
 			.maxCount(1)
@@ -53,6 +57,7 @@ public class ModItems {
 						itens.add(ModBlocks.MESA_DE_RUNAS);
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);
+						itens.add(LUVA_DE_NECROMANCIA);
 						// Bastões de todas as madeiras
 						for (Madeira madeira : Madeira.values()) {
 							itens.add(BastaoItem.criar(madeira, 1));

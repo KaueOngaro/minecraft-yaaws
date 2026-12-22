@@ -1,6 +1,20 @@
 package com.magia.feitico;
 
+import com.magia.acessorio.ComandarServosPayload;
+import com.magia.acessorio.LuvaDeNecromanciaItem;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.projectile.ProjectileUtil;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -28,12 +42,108 @@ public class Servos {
 	/** Quantos servos cada jogador pode ter ao mesmo tempo. */
 	public static final int MAXIMO = 6;
 	private static final String PREFIXO_DONO = "magia_dono:";
+	/** Servo mandado ficar: guarda o lugar "x:y:z" e não segue o dono. */
+	private static final String PREFIXO_GUARDA = "magia_guarda:";
 
 	public static void registrar() {
 		ServerTickEvents.END_WORLD_TICK.register(mundo -> {
 			if (mundo.getTime() % 10 != 0) return;
 			for (MobEntity servo : servosDe(mundo, null)) comandar(mundo, servo);
 		});
+		PayloadTypeRegistry.playC2S().register(ComandarServosPayload.ID, ComandarServosPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(ComandarServosPayload.ID,
+				(mensagem, contexto) -> ordem(contexto.player(), mensagem.chamar()));
+	}
+
+	// ---------- Ordens da Luva de Necromancia ----------
+
+	/** Tecla G: ataca o que está na mira; sem alvo, alterna ficar/seguir. Com Shift: chama todos de volta. */
+	public static void ordem(ServerPlayerEntity jogador, boolean chamar) {
+		if (!LuvaDeNecromanciaItem.vestida(jogador)) {
+			avisar(jogador, Text.translatable("mensagem.magia.luva.sem_luva"));
+			return;
+		}
+		ServerWorld mundo = jogador.getServerWorld();
+		List<MobEntity> servos = servosDe(mundo, jogador.getUuid());
+		if (servos.isEmpty()) {
+			avisar(jogador, Text.translatable("mensagem.magia.luva.sem_servos"));
+			return;
+		}
+		if (chamar) {
+			for (int i = 0; i < servos.size(); i++) {
+				MobEntity servo = servos.get(i);
+				mundo.spawnParticles(ParticleTypes.SOUL, servo.getX(), servo.getY() + 1, servo.getZ(), 12, 0.3, 0.5, 0.3, 0.02);
+				double a = i * Math.PI * 2 / servos.size();
+				servo.refreshPositionAndAngles(jogador.getX() + Math.cos(a) * 2, jogador.getY(), jogador.getZ() + Math.sin(a) * 2, jogador.getYaw(), 0);
+				servo.setTarget(null);
+				servo.getNavigation().stop();
+				tirarGuarda(servo);
+				mundo.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, servo.getX(), servo.getY() + 0.3, servo.getZ(), 15, 0.3, 0.3, 0.3, 0.03);
+			}
+			mundo.playSound(null, jogador.getBlockPos(), SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, SoundCategory.PLAYERS, 0.8f, 1.4f);
+			avisar(jogador, Text.translatable("mensagem.magia.luva.chamar", servos.size()));
+			return;
+		}
+
+		LivingEntity alvo = alvoNaMira(jogador);
+		if (alvo != null) {
+			for (MobEntity servo : servos) servo.setTarget(alvo);
+			alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 60, 0, false, false));
+			mundo.spawnParticles(ParticleTypes.SCULK_SOUL, alvo.getX(), alvo.getY() + alvo.getHeight() + 0.3, alvo.getZ(), 10, 0.2, 0.2, 0.2, 0.02);
+			mundo.playSound(null, jogador.getBlockPos(), SoundEvents.ENTITY_SKELETON_AMBIENT, SoundCategory.PLAYERS, 1f, 0.6f);
+			avisar(jogador, Text.translatable("mensagem.magia.luva.atacar", alvo.getDisplayName()));
+			return;
+		}
+
+		// Sem alvo: se algum está seguindo, todos ficam onde estão; senão, todos voltam a seguir
+		boolean algumSegue = servos.stream().anyMatch(servo -> guarda(servo) == null);
+		for (MobEntity servo : servos) {
+			tirarGuarda(servo);
+			if (algumSegue) {
+				servo.addCommandTag(PREFIXO_GUARDA + servo.getBlockX() + ":" + servo.getBlockY() + ":" + servo.getBlockZ());
+				servo.getNavigation().stop();
+			}
+			mundo.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, servo.getX(), servo.getY() + 0.1, servo.getZ(), 8, 0.3, 0.05, 0.3, 0.01);
+		}
+		mundo.playSound(null, jogador.getBlockPos(), SoundEvents.ENTITY_SKELETON_STEP, SoundCategory.PLAYERS, 1f, 0.8f);
+		avisar(jogador, Text.translatable(algumSegue ? "mensagem.magia.luva.ficar" : "mensagem.magia.luva.seguir"));
+	}
+
+	private static void avisar(PlayerEntity jogador, Text texto) {
+		jogador.sendMessage(texto.copy().formatted(Formatting.DARK_PURPLE), true);
+	}
+
+	/** O ser vivo que o jogador está olhando (até 32 blocos, sem atravessar paredes). Nunca jogadores nem servos. */
+	private static LivingEntity alvoNaMira(PlayerEntity jogador) {
+		double alcance = 32;
+		Vec3d olho = jogador.getEyePos();
+		Vec3d fim = olho.add(jogador.getRotationVec(1f).multiply(alcance));
+		var bloco = jogador.raycast(alcance, 1f, false);
+		if (bloco.getType() != net.minecraft.util.hit.HitResult.Type.MISS) fim = bloco.getPos();
+		EntityHitResult acerto = ProjectileUtil.raycast(jogador, olho, fim,
+				jogador.getBoundingBox().stretch(fim.subtract(olho)).expand(1),
+				e -> e instanceof LivingEntity && e.isAlive() && !(e instanceof PlayerEntity)
+						&& !e.getCommandTags().contains(ModEfeitos.TAG_SERVO),
+				olho.squaredDistanceTo(fim));
+		return acerto != null ? (LivingEntity) acerto.getEntity() : null;
+	}
+
+	private static BlockPos guarda(MobEntity servo) {
+		for (String t : servo.getCommandTags()) {
+			if (t.startsWith(PREFIXO_GUARDA)) {
+				String[] p = t.substring(PREFIXO_GUARDA.length()).split(":");
+				try {
+					return new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+				} catch (RuntimeException ignorar) {
+					return null;
+				}
+			}
+		}
+		return null;
+	}
+
+	private static void tirarGuarda(MobEntity servo) {
+		servo.getCommandTags().removeIf(t -> t.startsWith(PREFIXO_GUARDA));
 	}
 
 	public static void levantar(ServerWorld mundo, Vec3d pos, PlayerEntity dono) {
@@ -89,18 +199,32 @@ public class Servos {
 		return null;
 	}
 
-	/** Ataca o monstro mais perto; sem monstros, segue o dono. Nunca mira em jogadores nem em outros servos. */
+	/**
+	 * Ataca o monstro mais perto; sem monstros, segue o dono (ou volta ao lugar que guarda).
+	 * Nunca mira em jogadores nem em outros servos. Com a luva vestida pelo dono, ficam mais fortes.
+	 */
 	private static void comandar(ServerWorld mundo, MobEntity servo) {
+		PlayerEntity dono = dono(mundo, servo);
+		if (dono != null && LuvaDeNecromanciaItem.vestida(dono)) {
+			servo.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 40, 0, true, false));
+			servo.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 40, 0, true, false));
+			servo.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 0, true, false));
+		}
+		BlockPos guarda = guarda(servo);
 		LivingEntity alvo = servo.getTarget();
 		boolean alvoRuim = alvo == null || !alvo.isAlive() || alvo instanceof PlayerEntity
 				|| alvo.getCommandTags().contains(ModEfeitos.TAG_SERVO);
 		if (!alvoRuim) return;
-		LivingEntity novo = mundo.getEntitiesByClass(LivingEntity.class, servo.getBoundingBox().expand(16),
+		var area = guarda != null ? new net.minecraft.util.math.Box(guarda).expand(12) : servo.getBoundingBox().expand(16);
+		LivingEntity novo = mundo.getEntitiesByClass(LivingEntity.class, area,
 						e -> e instanceof Monster && e.isAlive() && !e.getCommandTags().contains(ModEfeitos.TAG_SERVO))
 				.stream().min(Comparator.comparingDouble(e -> e.squaredDistanceTo(servo))).orElse(null);
 		servo.setTarget(novo);
-		PlayerEntity dono = dono(mundo, servo);
-		if (novo == null && dono != null) {
+		if (novo == null && guarda != null) {
+			if (servo.squaredDistanceTo(Vec3d.ofBottomCenter(guarda)) > 9) {
+				servo.getNavigation().startMovingTo(guarda.getX() + 0.5, guarda.getY(), guarda.getZ() + 0.5, 1.0);
+			}
+		} else if (novo == null && dono != null) {
 			double dist = servo.squaredDistanceTo(dono);
 			if (dist > 24 * 24) {
 				servo.refreshPositionAndAngles(dono.getX(), dono.getY(), dono.getZ(), servo.getYaw(), 0);   // longe demais: vem junto

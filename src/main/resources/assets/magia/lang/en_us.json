@@ -341,5 +341,18 @@
 	"runas.magia.espaco.tinta": "Ink",
 	"runas.magia.espaco.tinta.dica": "Lapis lazuli to engrave the rune.",
 	"mensagem.magia.runa_gravada": "%s engraved on %s",
-	"altar.magia.modificadores.dica": "Modifiers are engraved at the Rune Table."
+	"altar.magia.modificadores.dica": "Modifiers are engraved at the Rune Table.",
+	"item.magia.luva_de_necromancia": "Necromancer's Glove",
+	"key.magia.comandar_servos": "Command minions (Glove)",
+	"tooltip.magia.luva.vestir": "Worn in the chestplate slot",
+	"tooltip.magia.luva.atacar": "G looking at a target: minions attack",
+	"tooltip.magia.luva.ficar": "G with no target: stay / follow",
+	"tooltip.magia.luva.chamar": "Shift + G: recall your minions",
+	"tooltip.magia.luva.forca": "Minions become stronger, tougher and faster",
+	"mensagem.magia.luva.sem_luva": "Wear the Necromancer's Glove to command your minions.",
+	"mensagem.magia.luva.sem_servos": "You have no minions. Raise some with Necromancy × Summon.",
+	"mensagem.magia.luva.chamar": "%s minions recalled",
+	"mensagem.magia.luva.atacar": "Minions: attack %s!",
+	"mensagem.magia.luva.ficar": "Minions: stay and guard this spot",
+	"mensagem.magia.luva.seguir": "Minions: follow me"
 }

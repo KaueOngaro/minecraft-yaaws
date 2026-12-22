@@ -19,13 +19,23 @@ import org.lwjgl.glfw.GLFW;
  */
 public class TeclaDeFeitico {
 	private static KeyBinding roda;
+	private static KeyBinding comandar;
 
 	public static void registrar() {
 		roda = KeyBindingHelper.registerKeyBinding(new KeyBinding(
 				"key.magia.abrir_grimorio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.magia"));
+		// Luva de Necromancia: G comanda os servos (Shift + G chama de volta)
+		comandar = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+				"key.magia.comandar_servos", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.magia"));
 		ClientTickEvents.END_CLIENT_TICK.register(cliente -> {
 			while (roda.wasPressed()) {
 				abrir(cliente, roda);
+			}
+			while (comandar.wasPressed()) {
+				if (cliente.player != null && cliente.currentScreen == null) {
+					net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+							new com.magia.acessorio.ComandarServosPayload(cliente.player.isSneaking()));
+				}
 			}
 		});
 		// Clique direito com o grimório na mão
