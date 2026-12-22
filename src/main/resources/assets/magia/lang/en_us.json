@@ -387,5 +387,7 @@
 	"tooltip.magia.cabeca.vazio.2": "G: short teleport where you look",
 	"tooltip.magia.cabeca.poder": "Specialized headwear:",
 	"mensagem.magia.cabeca.sem_item": "Wear a wizard headwear to use the G key.",
-	"mensagem.magia.cabeca.sem_ativo": "This headwear has no G-key power."
+	"mensagem.magia.cabeca.sem_ativo": "This headwear has no G-key power.",
+	"item.magia.capuz_esfarrapado": "Ragged Hood",
+	"item.magia.trapos_esfarrapados": "Ragged Rags"
 }

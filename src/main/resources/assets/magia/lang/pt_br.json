@@ -387,5 +387,7 @@
 	"tooltip.magia.cabeca.vazio.2": "G: teleporte curto para onde olha",
 	"tooltip.magia.cabeca.poder": "Item de cabeça especializado:",
 	"mensagem.magia.cabeca.sem_item": "Vista um item de cabeça de mago para usar a tecla G.",
-	"mensagem.magia.cabeca.sem_ativo": "Este item de cabeça não tem poder na tecla G."
+	"mensagem.magia.cabeca.sem_ativo": "Este item de cabeça não tem poder na tecla G.",
+	"item.magia.capuz_esfarrapado": "Capuz Esfarrapado",
+	"item.magia.trapos_esfarrapados": "Trapos Esfarrapados"
 }

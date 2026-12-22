@@ -152,7 +152,9 @@ public class Servos {
 			if (esqueleto == null) continue;
 			esqueleto.refreshPositionAndAngles(pos.x + (i == 0 ? 1 : -1), pos.y, pos.z, dono.getYaw(), 0);
 			esqueleto.initialize(mundo, mundo.getLocalDifficulty(esqueleto.getBlockPos()), SpawnReason.MOB_SUMMONED, null);
-			esqueleto.equipStack(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));   // não queima no sol
+			// roupa rasgada própria dos servos; o capuz também impede que queimem no sol
+			esqueleto.equipStack(EquipmentSlot.HEAD, new ItemStack(com.magia.item.ModItems.CAPUZ_ESFARRAPADO));
+			esqueleto.equipStack(EquipmentSlot.CHEST, new ItemStack(com.magia.item.ModItems.TRAPOS_ESFARRAPADOS));
 			for (EquipmentSlot s : EquipmentSlot.values()) esqueleto.setEquipmentDropChance(s, 0f);
 			esqueleto.addCommandTag(ModEfeitos.TAG_SERVO);
 			esqueleto.addCommandTag(PREFIXO_DONO + dono.getUuidAsString());

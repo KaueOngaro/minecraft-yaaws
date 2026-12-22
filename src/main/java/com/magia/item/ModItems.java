@@ -63,6 +63,12 @@ public class ModItems {
 	public static final Item BOTAS_DE_MAGO = registrar("botas_de_mago",
 			new com.magia.acessorio.VesteDeMagoItem(net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings().maxCount(1)));
 
+	/** Trapos que os esqueletos servos usam (não têm receita; o capuz também os protege do sol). */
+	public static final Item CAPUZ_ESFARRAPADO = registrar("capuz_esfarrapado", new net.minecraft.item.ArmorItem(
+			com.magia.acessorio.ItemDeCabecaItem.MATERIAL, net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings().maxCount(1)));
+	public static final Item TRAPOS_ESFARRAPADOS = registrar("trapos_esfarrapados", new net.minecraft.item.ArmorItem(
+			com.magia.acessorio.ItemDeCabecaItem.MATERIAL, net.minecraft.item.ArmorItem.Type.CHESTPLATE, new Item.Settings().maxCount(1)));
+
 	/** Item de debug: todos os feitiços. Sem receita, só pelo criativo. */
 	public static final Item GRIMORIO_DO_MESTRE = registrar("grimorio_do_mestre", new GrimorioDoMestreItem(new Item.Settings()
 			.maxCount(1)
