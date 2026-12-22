@@ -142,12 +142,17 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 					world.addParticle(ParticleTypes.SPLASH, getX(), getY(), getZ(), 0, 0, 0);
 					world.addParticle(ParticleTypes.DRIPPING_WATER, getX(), getY(), getZ(), 0, 0, 0);
 				}
-				case AR -> world.addParticle(ParticleTypes.CLOUD, getX(), getY(), getZ(), 0, 0, 0);
+				case AR -> {   // poucas nuvens, para não esconder a lâmina
+					world.addParticle(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.88f, 0.97f, 0.97f), 0.7f), getX(), getY(), getZ(), 0, 0, 0);
+					if (random.nextInt(4) == 0) world.addParticle(ParticleTypes.CLOUD, getX(), getY(), getZ(), 0, 0, 0);
+				}
 				case NECROMANCIA -> {
 					world.addParticle(ParticleTypes.SOUL, getX(), getY(), getZ(), 0, 0.01, 0);
 					world.addParticle(ParticleTypes.ASH, getX(), getY(), getZ(), 0, 0, 0);
 				}
-				case TERRA -> world.addParticle(ParticleTypes.ASH, getX(), getY(), getZ(), 0, 0, 0);
+				case TERRA -> world.addParticle(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,
+						(random.nextInt(3) == 0 ? net.minecraft.block.Blocks.MOSS_BLOCK : net.minecraft.block.Blocks.COBBLESTONE).getDefaultState()),
+						getX(), getY(), getZ(), 0, 0, 0);
 				case TROVAO -> world.addParticle(ParticleTypes.ELECTRIC_SPARK, getX(), getY(), getZ(), 0, 0, 0);
 				case GELO -> world.addParticle(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 0, 0, 0);
 				case NATUREZA -> {   // espinho: lasquinhas verdes e marrons caindo
@@ -158,8 +163,14 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 					world.addParticle(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.35f, 0.9f, 1f), 0.9f), getX(), getY(), getZ(), 0, 0, 0);
 					if (random.nextInt(2) == 0) world.addParticle(ParticleTypes.ENCHANT, getX(), getY(), getZ(), 0, 0, 0);
 				}
-				case LUZ -> world.addParticle(ParticleTypes.END_ROD, getX(), getY(), getZ(), 0, 0, 0);
-				case VAZIO -> world.addParticle(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 0, 0, 0);
+				case LUZ -> {   // poeira dourada
+					world.addParticle(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(1f, 0.85f, 0.35f), 0.9f), getX(), getY(), getZ(), 0, 0, 0);
+					if (random.nextInt(3) == 0) world.addParticle(ParticleTypes.END_ROD, getX(), getY(), getZ(), 0, 0, 0);
+				}
+				case VAZIO -> {
+					world.addParticle(ParticleTypes.REVERSE_PORTAL, getX(), getY(), getZ(), 0, 0, 0);
+					world.addParticle(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.12f, 0.04f, 0.2f), 1f), getX(), getY(), getZ(), 0, 0, 0);
+				}
 				default -> { }
 			}
 		} else if (age > VIDA_MAXIMA) {
@@ -258,7 +269,8 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 				apagarFogo(mundo, getBlockPos(), 1);
 			}
 			case AR -> {
-				mundo.spawnParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 12, 0.3, 0.3, 0.3, 0.05);
+				mundo.spawnParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 8, 0.3, 0.3, 0.3, 0.05);
+				mundo.spawnParticles(ParticleTypes.SWEEP_ATTACK, getX(), getY(), getZ(), 2, 0.2, 0.2, 0.2, 0);
 				mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_PHANTOM_FLAP, SoundCategory.PLAYERS, 0.8f, 1.5f);
 			}
 			case NECROMANCIA -> {
@@ -268,6 +280,7 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 			case TERRA -> {
 				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK,
 						net.minecraft.block.Blocks.COBBLESTONE.getDefaultState()), getX(), getY(), getZ(), 20, 0.3, 0.3, 0.3, 0.1);
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.MOSS_BLOCK.getDefaultState()), getX(), getY(), getZ(), 8, 0.3, 0.3, 0.3, 0.1);
 				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_STONE_BREAK, SoundCategory.PLAYERS, 1f, 0.7f);
 			}
 			case TROVAO -> {
@@ -276,6 +289,7 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 			}
 			case GELO -> {
 				mundo.spawnParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 20, 0.3, 0.3, 0.3, 0.05);
+				mundo.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.BLUE_ICE.getDefaultState()), getX(), getY(), getZ(), 18, 0.2, 0.2, 0.2, 0.1);
 				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 0.8f, 1.5f);
 			}
 			case NATUREZA -> {
@@ -291,10 +305,12 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 			}
 			case LUZ -> {
 				mundo.spawnParticles(ParticleTypes.END_ROD, getX(), getY(), getZ(), 15, 0.2, 0.2, 0.2, 0.1);
+				mundo.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(1f, 0.85f, 0.35f), 1.2f), getX(), getY(), getZ(), 16, 0.3, 0.3, 0.3, 0.05);
 				mundo.playSound(null, getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1f, 1.6f);
 			}
 			case VAZIO -> {
 				mundo.spawnParticles(ParticleTypes.PORTAL, getX(), getY(), getZ(), 30, 0.3, 0.3, 0.3, 0.5);
+				mundo.spawnParticles(new net.minecraft.particle.DustParticleEffect(new org.joml.Vector3f(0.12f, 0.04f, 0.2f), 1.4f), getX(), getY(), getZ(), 14, 0.25, 0.25, 0.25, 0.05);
 				mundo.playSound(null, getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.6f, 0.6f);
 			}
 			default -> { }

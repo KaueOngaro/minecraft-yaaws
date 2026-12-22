@@ -6,7 +6,6 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.entity.EmptyEntityRenderer;
-import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 
 /**
  * Parte do mod que só roda no cliente (gráficos, som, tela).
@@ -35,8 +34,7 @@ public class MagiaClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("coroa_de_folhas", ModelosDeCabeca::coroaDeFolhas), com.magia.item.ModItems.COROA_DE_FOLHAS);
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("aureola", ModelosDeCabeca::aureola), com.magia.item.ModItems.AUREOLA);
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new CabecaRenderer("capuz_do_vazio", ModelosDeCabeca::capuzDoVazio), com.magia.item.ModItems.CAPUZ_DO_VAZIO);
-		// Desenha a bola de fogo como um item voando
-		EntityRendererRegistry.register(ModEntities.BOLA_DE_FOGO, FlyingItemEntityRenderer::new);
+		EntityRendererRegistry.register(ModEntities.BOLA_DE_FOGO, BolaDeFogoRenderer::new);
 		EntityRendererRegistry.register(ModEntities.PROJETIL_MAGICO, ProjetilRenderer::new);
 		// A nuvem é só partículas, não tem modelo
 		EntityRendererRegistry.register(ModEntities.NUVEM_DO_DRAGAO, EmptyEntityRenderer::new);

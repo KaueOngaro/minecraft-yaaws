@@ -22,14 +22,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
 /**
- * Projéteis com desenho próprio: o orbe de mana (Mana Blast) e o espinho da Natureza.
- * Os outros elementos continuam como item voando.
+ * Projéteis com desenho próprio: o orbe de mana (Mana Blast), o espinho da Natureza e
+ * os outros elementos (ver DesenhoDeProjetil). A Necromancia continua como um osso voando.
  */
 public class ProjetilRenderer extends EntityRenderer<ProjetilMagicoEntity> {
 	private static final Identifier MANA = Magia.id("textures/entity/projetil/mana.png");
 	private static final Identifier ESPINHO = Magia.id("textures/entity/projetil/espinho.png");
 
 	private final FlyingItemEntityRenderer<ProjetilMagicoEntity> comoItem;
+	private final DesenhoDeProjetil desenho = new DesenhoDeProjetil();
 	private final ModelPart nucleo, casca, espinho;
 
 	public ProjetilRenderer(EntityRendererFactory.Context contexto) {
@@ -58,6 +59,7 @@ public class ProjetilRenderer extends EntityRenderer<ProjetilMagicoEntity> {
 	@Override
 	public void render(ProjetilMagicoEntity p, float yaw, float tickDelta, MatrixStack m, VertexConsumerProvider vc, int luz) {
 		Elemento el = p.elemento();
+		if (el != Elemento.NECROMANCIA && DesenhoDeProjetil.pertoDemais(p, dispatcher)) return;
 		if (el == Elemento.ARCANO) {
 			float t = p.age + tickDelta;
 			m.push();
@@ -78,6 +80,8 @@ public class ProjetilRenderer extends EntityRenderer<ProjetilMagicoEntity> {
 			m.scale(1.2f, 1.2f, 1.2f);
 			espinho.render(m, vc.getBuffer(RenderLayer.getEntityCutoutNoCull(ESPINHO)), luz, OverlayTexture.DEFAULT_UV);
 			m.pop();
+		} else if (DesenhoDeProjetil.tem(el)) {
+			desenho.desenhar(el, p, tickDelta, m, vc, luz);
 		} else {
 			comoItem.render(p, yaw, tickDelta, m, vc, luz);
 			return;
@@ -87,6 +91,7 @@ public class ProjetilRenderer extends EntityRenderer<ProjetilMagicoEntity> {
 
 	@Override
 	public Identifier getTexture(ProjetilMagicoEntity p) {
-		return p.elemento() == Elemento.NATUREZA ? ESPINHO : MANA;
+		Elemento el = p.elemento();
+		return DesenhoDeProjetil.tem(el) ? DesenhoDeProjetil.textura(el) : el == Elemento.NATUREZA ? ESPINHO : MANA;
 	}
 }
