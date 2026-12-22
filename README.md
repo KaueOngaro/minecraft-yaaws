@@ -1,9 +1,12 @@
 <h1 align="center">You are a wizard Steve</h1>
+
 <p align="center"><img src="docs/img/chapeu_do_necromante.png" width="48" alt=""> <img src="docs/img/coroa_ignea.png" width="48" alt=""> <img src="docs/img/elmo_das_mares.png" width="48" alt=""> <img src="docs/img/capuz_dos_ventos.png" width="48" alt=""> <img src="docs/img/elmo_de_pedra.png" width="48" alt=""> <img src="docs/img/coroa_da_tempestade.png" width="48" alt=""> <img src="docs/img/tiara_de_gelo.png" width="48" alt=""> <img src="docs/img/coroa_de_folhas.png" width="48" alt=""> <img src="docs/img/aureola.png" width="48" alt=""> <img src="docs/img/capuz_do_vazio.png" width="48" alt=""></p>
+
 <p align="center"><b>Um mod de magia para Minecraft Java 1.21.1 (Fabric)</b><br>Escreva feitiços num grimório, monte sua própria varinha e vista-se de mago.</p>
+
 ## O que é
 
-Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um **Elemento** (fogo, gelo, necromancia...) com uma **Manifestação** (projétil, raio, área...) num **Altar Arcano** e o feitiço fica escrito no seu **Grimório**. Depois é só preparar o feitiço e conjurar com a **varinha** que você mesmo montou.
+Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um **Elemento** (fogo, gelo, necromancia...) com uma **Manifestação** (projétil, raio, área...) num **Arcane Altar** e o feitiço fica escrito no seu **Grimoire**. Depois é só preparar o feitiço e conjurar com a **varinha** que você mesmo montou.
 
 - **60 feitiços**: 10 elementos × 6 manifestações, cada um com efeito e visual próprios
 - **Modificadores**: grave runas nos feitiços para deixá-los mais fortes, duradouros, divididos, quicando ou rápidos
@@ -20,10 +23,10 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 
 ## Primeiros passos
 
-1. Faça uma **Bancada do Artífice** e entalhe um tronco para ganhar **bastões**
+1. Faça uma **Artificer's Workbench** e entalhe um tronco para ganhar **bastões**
 2. Monte sua primeira **varinha** (gema + ponta + cabo)
-3. Faça um **Grimório** e um **Altar Arcano**
-4. No altar, coloque o grimório, os reagentes do elemento e da manifestação e **3 lápis-lazúli** (a tinta), e clique em **Escrever**
+3. Faça um **Grimoire** e um **Arcane Altar**
+4. No altar, coloque o grimório, os reagentes do elemento e da manifestação e **3 Lapis Lazuli** (a tinta), e clique em **Escrever**
 5. Aperte **R** para abrir o grimório, escolha o feitiço e clique em **Preparar**
 6. Clique com o botão direito segurando a varinha para conjurar (gasta mana, que volta sozinha com o tempo)
 
@@ -33,62 +36,62 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 |---|---|
 | **R** | Abre o grimório |
 | **G** | Usa o poder do item de cabeça (Shift + G em alguns) |
-| **Botão direito** com a varinha | Conjura o feitiço preparado (segure nos feitiços de Raio) |
+| **Botão direito** com a varinha | Conjura o feitiço preparado (segure nos feitiços do tipo Beam) |
 
 ## Receitas
 
 ### Blocos e itens básicos
 
-**Bancada do Artífice**: monta, troca e desmonta varinhas e entalha bastões (cada tronco rende 2 bastões).
+**Artificer's Workbench**: monta, troca e desmonta varinhas e entalha bastões (cada tronco rende 2 bastões).
 
 | | | |
 |:-:|:-:|:-:|
-| Pederneira | Pedra lisa | Pederneira |
-| Tábuas (qualquer) | Mesa de trabalho | Tábuas (qualquer) |
-| Tábuas (qualquer) | Tábuas (qualquer) | Tábuas (qualquer) |
+| Flint | Smooth Stone | Flint |
+| Planks (any) | Crafting Table | Planks (any) |
+| Planks (any) | Planks (any) | Planks (any) |
 
-**Altar Arcano**: escreve feitiços novos no grimório.
-
-| | | |
-|:-:|:-:|:-:|
-| Fragmento de ametista | Livro | Fragmento de ametista |
-| Obsidiana | Barra de ouro | Obsidiana |
-| Tijolos de ardósia | Tijolos de ardósia | Tijolos de ardósia |
-
-**Mesa de Runas**: grava modificadores nos feitiços que já estão no grimório.
+**Arcane Altar**: escreve feitiços novos no grimório.
 
 | | | |
 |:-:|:-:|:-:|
-| Fragmento de ametista | Barra de cobre | Fragmento de ametista |
-| Barra de cobre | Livro | Barra de cobre |
-| Tijolos de ardósia | Tijolos de ardósia | Tijolos de ardósia |
+| Amethyst Shard | Book | Amethyst Shard |
+| Obsidian | Gold Ingot | Obsidian |
+| Deepslate Bricks | Deepslate Bricks | Deepslate Bricks |
 
-<img src="docs/img/grimorio.png" width="32" alt=""> **Grimório** (sem forma): livro + couro + barra de ouro + fragmento de ametista.
-
-### Varinha
-
-<img src="docs/img/varinha.png" width="32" alt=""> A varinha é montada na diagonal, na mesa de trabalho ou na Bancada do Artífice:
+**Rune Table**: grava modificadores nos feitiços que já estão no grimório.
 
 | | | |
 |:-:|:-:|:-:|
-| · | · | Gema |
-| · | Bastão (ponta) | · |
-| Bastão (cabo) | · | · |
+| Amethyst Shard | Copper Ingot | Amethyst Shard |
+| Copper Ingot | Book | Copper Ingot |
+| Deepslate Bricks | Deepslate Bricks | Deepslate Bricks |
 
-Na Bancada do Artífice dá para colocar também uma **essência** como núcleo, que dá um efeito especial ao feitiço. As essências caem de mobs ao morrer.
+<img src="docs/img/grimorio.png" width="32" alt=""> **Grimoire** (sem forma): Book + Leather + Gold Ingot + Amethyst Shard.
 
-<img src="docs/img/bastao.png" width="32" alt=""> **Bastões** vêm de troncos. Cada madeira puxa para um elemento:
+### Wand
+
+<img src="docs/img/varinha.png" width="32" alt=""> A varinha é montada na diagonal, na mesa de trabalho ou na Artificer's Workbench:
+
+| | | |
+|:-:|:-:|:-:|
+| · | · | Gem |
+| · | Rod (tip) | · |
+| Rod (handle) | · | · |
+
+Na Artificer's Workbench dá para colocar também uma **essência** como núcleo, que dá um efeito especial ao feitiço. As essências caem de mobs ao morrer.
+
+<img src="docs/img/bastao.png" width="32" alt=""> **Rods** vêm de troncos. Cada madeira puxa para um elemento:
 
 | Madeira | Elemento | Madeira | Elemento |
 |---|---|---|---|
-| Carvalho | Terra | Mangue | Água |
-| Bétula | Ar | Cerejeira | Luz |
-| Abeto | Gelo | Bambu | Trovão |
-| Selva | Natureza | Carmesim | Fogo |
-| Acácia | Fogo | Distorcida | Vazio |
-| Carvalho Escuro | Necromancia | | |
+| Oak | Earth | Mangrove | Water |
+| Birch | Air | Cherry | Light |
+| Spruce | Ice | Bamboo | Thunder |
+| Jungle | Nature | Crimson | Fire |
+| Acacia | Fire | Warped | Void |
+| Dark Oak | Necromancy | | |
 
-**Gemas**, da mais fraca à mais forte: Pederneira, Quartzo, Ametista (regenera mana), Lápis-lazúli (−10% de mana), Esmeralda (−20% de mana), Diamante, Coração do Mar (afinidade com Água), Fragmento de Eco (afinidade com Necromancia) e Estrela do Nether (mais dano, menos mana e recarga).
+**Gems**, da mais fraca à mais forte: Flint, Quartz, Amethyst (regenera mana), Lapis Lazuli (−10% de mana), Emerald (−20% de mana), Diamond, Heart of the Sea (afinidade com Water), Echo Shard (afinidade com Necromancy) e Nether Star (mais dano, menos mana e recarga).
 
 ### Roupas de mago
 
@@ -96,7 +99,7 @@ Cada peça é feita com **lã** (qualquer cor) e o **reagente do elemento** no m
 
 <p><img src="docs/img/tunica_de_mago_fogo.png" width="48" alt=""> <img src="docs/img/calca_de_mago_fogo.png" width="48" alt=""> <img src="docs/img/botas_de_mago_fogo.png" width="48" alt=""> <img src="docs/img/tunica_de_mago_agua.png" width="48" alt=""> <img src="docs/img/calca_de_mago_agua.png" width="48" alt=""> <img src="docs/img/botas_de_mago_agua.png" width="48" alt=""> <img src="docs/img/tunica_de_mago_necromancia.png" width="48" alt=""> <img src="docs/img/calca_de_mago_necromancia.png" width="48" alt=""> <img src="docs/img/botas_de_mago_necromancia.png" width="48" alt=""></p>
 
-| Túnica | Calça | Botas |
+| Tunic | Trousers | Boots |
 |:-:|:-:|:-:|
 | `L · L`<br>`L R L`<br>`L L L` | `L L L`<br>`L R L`<br>`L · L` | `L R L`<br>`L · L` |
 
@@ -113,60 +116,60 @@ Todos usam a mesma forma de capacete: material nas bordas e o reagente no meio.
 
 | | Item | Elemento | M (bordas) | R (meio) | Poderes |
 |:-:|---|---|---|---|---|
-| <img src="docs/img/chapeu_do_necromante.png" width="32" alt=""> | **Chapéu do Necromante** | Necromancia | Lã preta | Osso | G olhando um alvo: os servos atacam · G sem alvo: ficar / seguir; Shift + G: chamar · Servos mais fortes, resistentes e rápidos |
-| <img src="docs/img/coroa_ignea.png" width="32" alt=""> | **Coroa Ígnea** | Fogo | Barra de ouro | Vara de blaze | Imune a fogo e lava · Feitiços de fogo duram 50% mais |
-| <img src="docs/img/elmo_das_mares.png" width="32" alt=""> | **Elmo das Marés** | Água | Fragmento de prismarinho | Cristal de prismarinho | Na água: respira, enxerga e minera rápido · Nada mais rápido |
-| <img src="docs/img/capuz_dos_ventos.png" width="32" alt=""> | **Capuz dos Ventos** | Ar | Lã branca | Vara de breeze | Sem dano de queda · Pula mais alto |
-| <img src="docs/img/elmo_de_pedra.png" width="32" alt=""> | **Elmo de Pedra** | Terra | Pedregulho | Barra de ferro | Quase não é empurrado · Quebra blocos mais rápido |
-| <img src="docs/img/coroa_da_tempestade.png" width="32" alt=""> | **Coroa da Tempestade** | Trovão | Barra de ouro | Barra de cobre | Imune a raios · Raio que te atinge recarrega 30 de mana |
-| <img src="docs/img/tiara_de_gelo.png" width="32" alt=""> | **Tiara de Gelo** | Gelo | Gelo | Bola de neve | Congela a água parada ao andar · Não sente frio nem congela |
-| <img src="docs/img/coroa_de_folhas.png" width="32" alt=""> | **Coroa de Folhas** | Natureza | Folhas de carvalho | Sementes de trigo | Regenera no sol · Plantas por perto crescem sozinhas |
-| <img src="docs/img/aureola.png" width="32" alt=""> | **Auréola** | Luz | Pó de pedra luminosa | Barra de ouro | Visão noturna · Mortos-vivos por perto pegam fogo |
-| <img src="docs/img/capuz_do_vazio.png" width="32" alt=""> | **Capuz do Vazio** | Vazio | Lã preta | Pérola do ender | Endermen não se irritam com você · G: teleporte curto para onde olha |
+| <img src="docs/img/chapeu_do_necromante.png" width="32" alt=""> | **Necromancer's Hat** | Necromancy | Black Wool | Bone | G olhando um alvo: os servos atacam · G sem alvo: ficar / seguir; Shift + G: chamar · Servos mais fortes, resistentes e rápidos |
+| <img src="docs/img/coroa_ignea.png" width="32" alt=""> | **Ember Crown** | Fire | Gold Ingot | Blaze Rod | Imune a fogo e lava · Feitiços de fogo duram 50% mais |
+| <img src="docs/img/elmo_das_mares.png" width="32" alt=""> | **Tidal Helm** | Water | Prismarine Shard | Prismarine Crystals | Na água: respira, enxerga e minera rápido · Nada mais rápido |
+| <img src="docs/img/capuz_dos_ventos.png" width="32" alt=""> | **Hood of Winds** | Air | White Wool | Breeze Rod | Sem dano de queda · Pula mais alto |
+| <img src="docs/img/elmo_de_pedra.png" width="32" alt=""> | **Stone Helm** | Earth | Cobblestone | Iron Ingot | Quase não é empurrado · Quebra blocos mais rápido |
+| <img src="docs/img/coroa_da_tempestade.png" width="32" alt=""> | **Storm Crown** | Thunder | Gold Ingot | Copper Ingot | Imune a raios · Raio que te atinge recarrega 30 de mana |
+| <img src="docs/img/tiara_de_gelo.png" width="32" alt=""> | **Frost Tiara** | Ice | Ice | Snowball | Congela a água parada ao andar · Não sente frio nem congela |
+| <img src="docs/img/coroa_de_folhas.png" width="32" alt=""> | **Leaf Crown** | Nature | Oak Leaves | Wheat Seeds | Regenera no sol · Plantas por perto crescem sozinhas |
+| <img src="docs/img/aureola.png" width="32" alt=""> | **Halo** | Light | Glowstone Dust | Gold Ingot | Visão noturna · Mortos-vivos por perto pegam fogo |
+| <img src="docs/img/capuz_do_vazio.png" width="32" alt=""> | **Void Hood** | Void | Black Wool | Ender Pearl | Endermen não se irritam com você · G: teleporte curto para onde olha |
 
-### Feitiços no Altar Arcano
+### Feitiços no Arcane Altar
 
-Um feitiço = **reagente do elemento** + **reagente da manifestação** + **3 lápis-lazúli**. Os reagentes são sempre materiais "crus" (drops de mob, minérios e barras), como num ritual.
+Um feitiço = **reagente do elemento** + **reagente da manifestação** + **3 Lapis Lazuli**. Os reagentes são sempre materiais "crus" (drops de mob, minérios e barras), como num ritual.
 
 | Elemento | Reagente | | Manifestação | Reagente |
 |---|---|---|---|---|
-| Fogo | 2 varas de blaze | | Projétil | 6 pederneiras |
-| Água | 4 cristais de prismarinho | | Raio | 4 barras de cobre |
-| Ar | 2 varas de breeze | | Área | 6 pólvoras |
-| Terra | 4 barras de ferro | | Marca | 3 olhos de aranha |
-| Trovão | 4 barras de ouro | | Invocação | 4 ovos |
-| Gelo | 12 bolas de neve | | Pessoal | 4 couros |
-| Natureza | 12 sementes de trigo | |  |  |
-| Luz | 6 pós de pedra luminosa | |  |  |
-| Necromancia | 8 ossos | |  |  |
-| Vazio | 4 pérolas do ender | |  |  |
+| Fire | 2 Blaze Rods | | Projectile | 6 Flint |
+| Water | 4 Prismarine Crystals | | Beam | 4 Copper Ingots |
+| Air | 2 Breeze Rods | | Area | 6 Gunpowder |
+| Earth | 4 Iron Ingots | | Mark | 3 Spider Eyes |
+| Thunder | 4 Gold Ingots | | Summon | 4 Eggs |
+| Ice | 12 Snowballs | | Self | 4 Leather |
+| Nature | 12 Wheat Seeds | |  |  |
+| Light | 6 Glowstone Dust | |  |  |
+| Necromancy | 8 Bones | |  |  |
+| Void | 4 Ender Pearls | |  |  |
 
-### Modificadores na Mesa de Runas
+### Modificadores na Rune Table
 
-Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 lápis-lazúli** e clique em **Gravar**. Depois, na página do feitiço no grimório, você liga e desliga cada modificador gravado.
+Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 Lapis Lazuli** e clique em **Gravar**. Depois, na página do feitiço no grimório, você liga e desliga cada modificador gravado.
 
 | Modificador | Reagente | Efeito |
 |---|---|---|
-| Amplificar | 4 pós de redstone | +50% de dano |
-| Prolongar | 4 fragmentos de ametista | Efeitos e invocações duram o dobro |
-| Dividir | 2 quartzos | Três projéteis, áreas ou alvos, ou duas invocações |
-| Ricochetear | 4 bolas de slime | O projétil quica em até 2 alvos; o raio salta para mais 1 |
-| Acelerar | 1 membrana de phantom | Recarga pela metade e projéteis mais rápidos |
+| Amplify | 4 Redstone Dust | +50% de dano |
+| Extend | 4 Amethyst Shards | Efeitos e invocações duram o dobro |
+| Split | 2 Quartz | Três projéteis, áreas ou alvos, ou duas invocações |
+| Ricochet | 4 Slimeballs | O projétil quica em até 2 alvos; o raio salta para mais 1 |
+| Quicken | 1 Phantom Membrane | Recarga pela metade e projéteis mais rápidos |
 
 ## Os 60 feitiços
 
-| | Projétil | Raio | Área | Marca | Invocação | Pessoal |
+| | Projectile | Beam | Area | Mark | Summon | Self |
 |---|---|---|---|---|---|---|
-| **Fogo** | Bola de Fogo | Lança-Chamas | Explosão Ígnea | Brasa Marcada | Torre de Fogo | Manto de Chamas |
-| **Água** | Jato d'Água | Corrente | Onda | Encharcar | Gêiser | Fôlego do Mar |
-| **Ar** | Lâmina de Vento | Vendaval | Rajada | Leveza | Tornado | Impulso |
-| **Terra** | Rocha | Areia | Tremor | Petrificar | Muralha | Pele de Pedra |
-| **Trovão** | Faísca | Corrente Elétrica | Tempestade | Para-raios | Tempestade Viva | Velocidade do Raio |
-| **Gelo** | Estilhaço | Sopro Gélido | Nevasca | Congelar | Bonecos de Neve | Armadura de Gelo |
-| **Natureza** | Espinho | Fotossíntese | Raízes | Esporos | Vinhas | Regeneração |
-| **Luz** | Lança de Luz | Raio Solar | Clarão | Revelar | Pilar de Luz | Purificar |
-| **Necromancia** | Seta de Ossos | Dreno de Vida | Névoa Pútrida | Maldição | Servos | Pacto de Sangue |
-| **Vazio** | Esfera do Vazio | Desintegrar | Singularidade | Exílio | Buraco Negro | Passo do Vazio |
+| **Fire** | Fireball | Flamethrower | Fire Burst | Ember Mark | Fire Tower | Mantle of Flames |
+| **Water** | Water Jet | Torrent | Wave | Soak | Geyser | Sea Breath |
+| **Air** | Wind Blade | Gale | Gust | Lightness | Tornado | Dash |
+| **Earth** | Boulder | Sandblast | Tremor | Petrify | Rampart | Stoneskin |
+| **Thunder** | Spark | Chain Lightning | Thunderstorm | Lightning Rod | Living Storm | Lightning Speed |
+| **Ice** | Ice Shard | Frost Breath | Blizzard | Freeze | Snowmen | Ice Armor |
+| **Nature** | Thorn | Photosynthesis | Roots | Spores | Vines | Regrowth |
+| **Light** | Spear of Light | Sunbeam | Flash | Reveal | Pillar of Light | Purify |
+| **Necromancy** | Bone Bolt | Life Drain | Putrid Mist | Curse | Servants | Blood Pact |
+| **Void** | Void Orb | Disintegrate | Singularity | Exile | Black Hole | Void Step |
 
 A descrição de cada feitiço aparece no grimório, ao passar o mouse.
 
