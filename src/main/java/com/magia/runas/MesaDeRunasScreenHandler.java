@@ -108,7 +108,7 @@ public class MesaDeRunasScreenHandler extends ScreenHandler {
 	/** O reagente que está na mesa serve para este feitiço? (para apagar na lista os que não servem) */
 	public boolean serve(Feitico f) {
 		Modificador mod = ReceitasDoAltar.modificadorDe(reagente());
-		return mod == null || (mod.serveEm(f.manifestacao()) && !f.tem(mod));
+		return mod == null || (!f.elemento().basico() && mod.serveEm(f.manifestacao()) && !f.tem(mod));
 	}
 
 	public Resultado avaliar() {
@@ -121,7 +121,7 @@ public class MesaDeRunasScreenHandler extends ScreenHandler {
 		else if (lista.isEmpty()) s = Situacao.GRIMORIO_VAZIO;
 		else if (f == null) s = Situacao.ESCOLHA_FEITICO;
 		else if (mod == null) s = Situacao.SEM_MODIFICADOR;
-		else if (!mod.serveEm(f.manifestacao())) s = Situacao.NAO_COMBINA;
+		else if (f.elemento().basico() || !mod.serveEm(f.manifestacao())) s = Situacao.NAO_COMBINA;
 		else if (f.tem(mod)) s = Situacao.JA_TEM;
 		else if (reagente().getCount() < ReceitasDoAltar.MODIFICADORES.get(mod).quantidade()) s = Situacao.FALTA_REAGENTE;
 		else if (!entradas.getStack(TINTA).isOf(ReceitasDoAltar.TINTA)

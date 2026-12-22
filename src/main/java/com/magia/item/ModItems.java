@@ -91,7 +91,7 @@ public class ModItems {
 						itens.add(GRIMORIO_DO_MESTRE);
 						CABECAS.values().forEach(itens::add);
 						for (Item veste : new Item[]{TUNICA_DE_MAGO, CALCA_DE_MAGO, BOTAS_DE_MAGO}) {
-							for (com.magia.Elemento e : com.magia.Elemento.values()) {
+							for (com.magia.Elemento e : com.magia.Elemento.MATRIZ) {
 								itens.add(com.magia.acessorio.VesteDeMagoItem.criar(veste, e));
 							}
 						}

@@ -12,13 +12,14 @@
 
 Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um **Elemento** (fogo, gelo, necromancia...) com uma **Manifestação** (projétil, raio, área...) num **Arcane Altar** e o feitiço fica escrito no seu **Grimoire**. Depois é só preparar o feitiço e conjurar com a **varinha** que você mesmo montou.
 
+- **3 feitiços básicos** que todo grimório já traz: Light, Mana Blast e Refreshness
 - **60 feitiços**: 10 elementos × 6 manifestações, cada um com efeito e visual próprios
 - **Modificadores**: grave runas nos feitiços para deixá-los mais fortes, duradouros, divididos, quicando ou rápidos
 - **Varinhas montáveis**: 11 madeiras, 9 gemas e um núcleo de essência de mob, que mudam o poder da varinha
 - **Roupas de mago**: túnica, calça e botas de cada elemento, que reduzem o custo de mana
 - **Itens de cabeça**: um por elemento, cada um com poderes especiais
 - **Tupilak**: monte uma criatura com partes de mobs; cada parte muda os status e o comportamento. Dê uma picareta e ele cava túneis, uma enxada e ele cuida da plantação, uma espada e ele luta melhor
-- **Scepter of the Dead**: selecione suas criaturas e mande atacar, cavar, ir até um lugar ou seguir você
+- **Scepter of Zetos**: selecione suas criaturas e mande atacar, cavar, ir até um lugar ou seguir você
 - **Chapéu do Necromante**: Necromancy mais barata e mais longa, aura de cura nas suas criaturas e vida/tarefa em cima dos Tupilaks
 - **Sem dependências**: só precisa do Fabric Loader e da Fabric API
 
@@ -37,13 +38,23 @@ Em *You are a wizard Steve* a magia é criada, não encontrada. Você junta um *
 5. Aperte **R** para abrir o grimório, escolha o feitiço e clique em **Preparar**
 6. Clique com o botão direito segurando a varinha para conjurar (gasta mana, que volta sozinha com o tempo)
 
+### Feitiços básicos
+
+Todo **Grimoire** já vem com três feitiços na seção **Basics** (a fita no alto do livro). Eles não podem receber modificadores:
+
+| Feitiço | Mana | O que faz |
+|---|---|---|
+| **Light** | 4 | Acende uma luz fraca onde você mira (Shift: onde você está); some depois de 1 minuto |
+| **Mana Blast** | 6 | Projétil de mana pura com o dano de uma espada de pedra |
+| **Refreshness** | toda | Apaga o fogo e tira o veneno, mas gasta toda a mana e deixa você tonto (náusea) |
+
 ### Teclas
 
 | Tecla | O que faz |
 |---|---|
 | **R** | Abre o grimório |
 | **G** | Usa o poder do item de cabeça (Shift + G em alguns) |
-| **Clique direito com o Scepter of the Dead** | Comanda servos e Tupilaks (veja [Tupilak](#tupilak)) |
+| **Clique direito com o Scepter of Zetos** | Comanda servos e Tupilaks (veja [Tupilak](#tupilak)) |
 | **Botão direito** com a varinha | Conjura o feitiço preparado (segure nos feitiços do tipo Beam) |
 
 ## Receitas
@@ -202,7 +213,7 @@ Depois de acordado, clique direito nele com:
 - **Enxada + Scepter no chão**: fica naquele lugar cuidando da plantação num raio de 6 blocos. Colhe o trigo, a cenoura, a batata e a beterraba maduros, replanta e guarda a colheita no baú. Com sementes no baú, também planta na terra arada vazia
 - **Espada ou machado**: soma o dano da arma ao ataque dele
 
-### Scepter of the Dead
+### Scepter of Zetos
 
 | | | |
 |:-:|:-:|:-:|

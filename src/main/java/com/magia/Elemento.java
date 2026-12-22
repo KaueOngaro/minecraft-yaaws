@@ -22,7 +22,16 @@ public enum Elemento implements StringIdentifiable {
 	NATUREZA("natureza", Formatting.GREEN),
 	LUZ("luz", Formatting.WHITE),
 	NECROMANCIA("necromancia", Formatting.DARK_GRAY),
-	VAZIO("vazio", Formatting.LIGHT_PURPLE);
+	VAZIO("vazio", Formatting.LIGHT_PURPLE),
+	/** Seção dos feitiços básicos (Light, Mana Blast, Refreshness): fora da matriz, todo grimório já vem com eles. */
+	ARCANO("arcano", Formatting.DARK_AQUA);
+
+	/** Os 10 elementos da matriz (sem a seção dos básicos). */
+	public static final Elemento[] MATRIZ = java.util.Arrays.copyOf(values(), 10);
+
+	public boolean basico() {
+		return this == ARCANO;
+	}
 
 	public static final Codec<Elemento> CODEC = StringIdentifiable.createCodec(Elemento::values);
 	public static final PacketCodec<ByteBuf, Elemento> PACKET_CODEC =

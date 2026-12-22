@@ -22,7 +22,7 @@ public class GrimorioDoMestreItem extends GrimorioItem {
 	static {
 		List<Feitico> lista = new ArrayList<>();
 		// Os 60 feitiços, cada um com todos os modificadores que servem para ele já escritos (e desligados)
-		for (Elemento e : Elemento.values()) {
+		for (Elemento e : Elemento.MATRIZ) {
 			for (Manifestacao m : Manifestacao.values()) {
 				List<Modificador> validos = new ArrayList<>();
 				for (Modificador mod : Modificador.values()) {

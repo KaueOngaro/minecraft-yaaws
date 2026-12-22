@@ -107,6 +107,7 @@ public class ProjetilMagicoEntity extends ThrownItemEntity {
 			case NATUREZA -> Items.SWEET_BERRIES;
 			case LUZ -> Items.GLOWSTONE_DUST;
 			case VAZIO -> Items.ENDER_PEARL;
+			case ARCANO -> Items.AMETHYST_SHARD;
 			default -> Items.FIRE_CHARGE;
 		};
 	}

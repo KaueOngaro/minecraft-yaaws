@@ -32,7 +32,7 @@ import org.joml.Vector3f;
 import java.util.List;
 
 /**
- * Cetro dos Mortos: comanda servos e Tupilaks.
+ * Cetro de Zetos: comanda servos e Tupilaks.
  * Clique direito numa criatura sua: seleciona (brilha). Com seleção:
  * outro mob = atacar; parede = cavar (Tupilak com picareta) ou ir até lá; chão = ir até lá e ficar
  * (com enxada, cuida da plantação em volta); Shift = seguir você; nada na mira = desfaz a seleção.

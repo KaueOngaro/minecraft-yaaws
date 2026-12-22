@@ -458,7 +458,7 @@
 	"costura.magia.situacao.ocupada": "O corpo está na mesa. Lance a Maldição nele para dar vida ao Tupilak",
 	"costura.magia.situacao.pronta": "Partes prontas",
 	"costura.magia.situacao.sem_combustivel": "Os potes estão vazios",
-	"item.magia.cetro_dos_mortos": "Cetro dos Mortos",
+	"item.magia.cetro_dos_mortos": "Cetro de Zetos",
 	"tooltip.magia.cetro.1": "Clique numa criatura sua: seleciona",
 	"tooltip.magia.cetro.2": "Num mob: atacar · Na parede: cavar (com picareta)",
 	"tooltip.magia.cetro.3": "No chão: ir até lá (com enxada, cuida da plantação)",
@@ -472,7 +472,7 @@
 	"mensagem.magia.cetro.seguir": "%s criaturas: sigam-me",
 	"mensagem.magia.cetro.ninguem": "Nenhuma criatura sua por perto",
 	"mensagem.magia.cetro.limpou": "Seleção desfeita",
-	"mensagem.magia.cabeca.necro.use_cetro": "As criaturas agora são comandadas pelo Cetro dos Mortos",
+	"mensagem.magia.cabeca.necro.use_cetro": "As criaturas agora são comandadas pelo Cetro de Zetos",
 	"mensagem.magia.costurado.bau": "O Tupilak carrega um baú nas costas (Shift + clique para abrir)",
 	"tela.magia.mochila": "Baú de %s",
 	"mensagem.magia.tupilak.sem_picareta": "O Tupilak precisa de uma picareta para cavar",
@@ -506,5 +506,14 @@
 	"encanto.magia.armadura.desc": "+6 de armadura",
 	"costura.magia.pronta": "Pronta: %s",
 	"costura.magia.descosturar": "Clique direito: descosturar (o material volta, o combustível não)",
-	"mensagem.magia.tupilak.tunel_pronto": "O Tupilak cavou %s blocos de túnel e está voltando"
+	"mensagem.magia.tupilak.tunel_pronto": "O Tupilak cavou %s blocos de túnel e está voltando",
+	"elemento.magia.arcano": "Básicos",
+	"feitico.magia.arcano.area": "Luz",
+	"feitico.magia.arcano.projetil": "Rajada de Mana",
+	"feitico.magia.arcano.pessoal": "Refrescância",
+	"feitico.magia.arcano.area.desc": "Acende uma luz fraca onde você mira (Shift: onde você está). Some depois de um minuto.",
+	"feitico.magia.arcano.projetil.desc": "Um projétil de mana pura, com o dano de uma espada de pedra.",
+	"feitico.magia.arcano.pessoal.desc": "Apaga o fogo e tira o veneno de você, mas gasta toda a sua mana e te deixa tonto.",
+	"tela.magia.grimorio.mana_toda": "Mana: toda",
+	"mensagem.magia.luz.sem_lugar": "Não há espaço para a luz ali"
 }

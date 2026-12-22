@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Quem cada jogador selecionou com o Cetro dos Mortos. As criaturas selecionadas brilham. */
+/** Quem cada jogador selecionou com o Cetro de Zetos. As criaturas selecionadas brilham. */
 public final class Comandos {
 	private static final Map<UUID, Set<UUID>> SELECIONADOS = new HashMap<>();
 

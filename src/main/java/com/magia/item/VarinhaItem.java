@@ -131,7 +131,15 @@ public class VarinhaItem extends Item {
 		if (feitico.elemento() == com.magia.Elemento.NECROMANCIA
 				&& com.magia.acessorio.ItemDeCabecaItem.usando(jogador, com.magia.Elemento.NECROMANCIA)) a.duracao += 0.5f;
 		boolean gratis = jogador.getRandom().nextFloat() < a.chanceGratis;
-		if (!Mana.gastar(servidor, gratis ? 0f : custo(feitico.custoMana() * com.magia.acessorio.VesteDeMagoItem.fatorDeMana(servidor, feitico.elemento()), a))) {
+		// Refreshness: gasta toda a mana (precisa ter pelo menos um pouco)
+		boolean refresh = feitico.elemento() == com.magia.Elemento.ARCANO && m == Manifestacao.PESSOAL;
+		if (refresh && Mana.obter(servidor) < 1f) {
+			falhar(world, servidor);
+			return TypedActionResult.fail(varinha);
+		}
+		float gasto = refresh ? com.magia.feitico.Basicos.custoRefresh(servidor)
+				: gratis ? 0f : custo(feitico.custoMana() * com.magia.acessorio.VesteDeMagoItem.fatorDeMana(servidor, feitico.elemento()), a);
+		if (!Mana.gastar(servidor, gasto)) {
 			falhar(world, servidor);
 			return TypedActionResult.fail(varinha);
 		}
@@ -144,7 +152,9 @@ public class VarinhaItem extends Item {
 					SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 1.5f);
 		}
 
-		switch (m) {
+		if (feitico.elemento().basico()) {
+			com.magia.feitico.Basicos.conjurar(mundo, servidor, m, a, 1.6f * (1 + a.velocidade));
+		} else switch (m) {
 			case PROJETIL -> Conjuracao.projetil(mundo, jogador, feitico.elemento(), a, nucleo, feitico.ativos());
 			// Área: cai onde a mira aponta; agachado (Shift), em volta de você
 			case AREA -> Conjuracao.area(mundo, jogador, feitico.elemento(), a,

@@ -72,7 +72,7 @@ public class ServoCosturadoEntity extends TameableEntity {
 	private static final TrackedData<Byte> ORDEM = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BYTE);
 	private static final TrackedData<Boolean> BAU = DataTracker.registerData(ServoCosturadoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
-	/** O que o Tupilak está fazendo (dado pelo Cetro dos Mortos). */
+	/** O que o Tupilak está fazendo (dado pelo Cetro de Zetos). */
 	public enum Ordem {
 		SEGUIR("seguir"), POSTO("posto"), TUNEL("tunel");
 

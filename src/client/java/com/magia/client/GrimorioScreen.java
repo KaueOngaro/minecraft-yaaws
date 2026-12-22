@@ -139,6 +139,11 @@ public class GrimorioScreen extends Screen {
 	}
 
 	private int[] retanguloMarcador(Elemento e) {
+		if (e.basico()) {   // seção dos básicos: uma fita no alto do livro, à esquerda
+			int altura = e == elemento ? 20 : 15;
+			int x0 = bx + 24, y0 = by - altura + 4;
+			return new int[]{x0, y0, x0 + 18, y0 + altura};
+		}
 		int largura = e == elemento ? 24 : 19;
 		int x0 = bx + L - 8, y0 = by + 12 + e.ordinal() * 18;
 		return new int[]{x0, y0, x0 + largura, y0 + 16};
@@ -250,8 +255,12 @@ public class GrimorioScreen extends Screen {
 		y += Math.round(ly * escala) + 6;
 		int custo = Math.round(f.custoMana() * (client.player != null
 				? com.magia.acessorio.VesteDeMagoItem.fatorDeMana(client.player, f.elemento()) : 1f));
-		pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
-				: "tela.magia.grimorio.mana", custo), x, y, TINTA_CLARA);
+		if (f.elemento().basico() && f.manifestacao() == com.magia.feitico.Manifestacao.PESSOAL) {
+			pequeno(ctx, Text.translatable("tela.magia.grimorio.mana_toda"), x, y, TINTA_CLARA);
+		} else {
+			pequeno(ctx, Text.translatable(f.manifestacao().continuo() ? "tela.magia.grimorio.mana_por_segundo"
+					: "tela.magia.grimorio.mana", custo), x, y, TINTA_CLARA);
+		}
 		// Duração
 		int dur = f.duracaoBase();
 		Text duracao = dur == Feitico.ATE_MORRER ? Text.translatable("tela.magia.grimorio.duracao_ate_morrer")

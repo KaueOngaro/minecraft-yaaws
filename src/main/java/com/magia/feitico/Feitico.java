@@ -123,6 +123,13 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modific
 
 	/** Mana que o feitiço gasta (no Raio: por segundo). */
 	public float custoMana() {
+		if (elemento.basico()) {   // básicos: baratos (Refreshness gasta toda a mana na hora)
+			return switch (manifestacao) {
+				case AREA -> 4f;
+				case PROJETIL -> 6f;
+				default -> 0f;
+			};
+		}
 		float custo = manifestacao.custo * (controle() ? 0.7f : 1f);
 		for (Modificador m : ativos) custo *= m.custo;
 		return custo;
@@ -141,6 +148,7 @@ public record Feitico(Elemento elemento, Manifestacao manifestacao, List<Modific
 	}
 
 	private int duracaoSemModificador() {
+		if (elemento.basico()) return manifestacao == Manifestacao.AREA ? Basicos.DURACAO_LUZ : 0;
 		return switch (manifestacao) {
 			case RAIO -> 0;   // dura enquanto segurar
 			case PROJETIL -> switch (elemento) {

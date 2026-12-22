@@ -22,7 +22,7 @@ public class GrimorioItem extends Item {
 	}
 
 	public static GrimorioData dados(ItemStack stack) {
-		GrimorioData salvo = stack.getOrDefault(ModComponents.GRIMORIO, GrimorioData.VAZIO);
+		GrimorioData salvo = stack.getOrDefault(ModComponents.GRIMORIO, GrimorioData.VAZIO).comBasicos();
 		return stack.getItem() instanceof GrimorioDoMestreItem ? GrimorioDoMestreItem.completar(salvo) : salvo;
 	}
 

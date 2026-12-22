@@ -37,6 +37,7 @@ public class EstiloLivro {
 		CORES.put(Elemento.LUZ, 0xD8C880);
 		CORES.put(Elemento.NECROMANCIA, 0x2E2B33);
 		CORES.put(Elemento.VAZIO, 0x2A1040);
+		CORES.put(Elemento.ARCANO, 0x1E5A66);
 	}
 
 	// ---------- Livro aberto ----------

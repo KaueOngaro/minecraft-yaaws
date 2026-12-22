@@ -68,6 +68,7 @@ public class VesteDeMagoItem extends ArmorItem {
 			case LUZ -> 0xF2ECC4;
 			case NECROMANCIA -> 0x3A3740;
 			case VAZIO -> 0x26123C;
+			case ARCANO -> 0x2A6A7A;
 		};
 	}
 

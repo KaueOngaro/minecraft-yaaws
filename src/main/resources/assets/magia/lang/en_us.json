@@ -458,7 +458,7 @@
 	"costura.magia.situacao.ocupada": "The body is on the table. Cast Curse on it to bring the Tupilak to life",
 	"costura.magia.situacao.pronta": "Parts ready",
 	"costura.magia.situacao.sem_combustivel": "The jars are empty",
-	"item.magia.cetro_dos_mortos": "Scepter of the Dead",
+	"item.magia.cetro_dos_mortos": "Scepter of Zetos",
 	"tooltip.magia.cetro.1": "Click one of your creatures: select it",
 	"tooltip.magia.cetro.2": "On a mob: attack · On a wall: dig (with a pickaxe)",
 	"tooltip.magia.cetro.3": "On the ground: go there (with a hoe, tends the crops)",
@@ -472,7 +472,7 @@
 	"mensagem.magia.cetro.seguir": "%s creatures: follow me",
 	"mensagem.magia.cetro.ninguem": "None of your creatures nearby",
 	"mensagem.magia.cetro.limpou": "Selection cleared",
-	"mensagem.magia.cabeca.necro.use_cetro": "Creatures are now commanded with the Scepter of the Dead",
+	"mensagem.magia.cabeca.necro.use_cetro": "Creatures are now commanded with the Scepter of Zetos",
 	"mensagem.magia.costurado.bau": "The Tupilak carries a chest on its back (Shift + click to open)",
 	"tela.magia.mochila": "%s's chest",
 	"mensagem.magia.tupilak.sem_picareta": "The Tupilak needs a pickaxe to dig",
@@ -506,5 +506,14 @@
 	"encanto.magia.armadura.desc": "+6 armor",
 	"costura.magia.pronta": "Done: %s",
 	"costura.magia.descosturar": "Right-click: unstitch (material comes back, fuel doesn't)",
-	"mensagem.magia.tupilak.tunel_pronto": "The Tupilak dug %s blocks of tunnel and is coming back"
+	"mensagem.magia.tupilak.tunel_pronto": "The Tupilak dug %s blocks of tunnel and is coming back",
+	"elemento.magia.arcano": "Basics",
+	"feitico.magia.arcano.area": "Light",
+	"feitico.magia.arcano.projetil": "Mana Blast",
+	"feitico.magia.arcano.pessoal": "Refreshness",
+	"feitico.magia.arcano.area.desc": "Lights a faint light where you aim (Shift: where you stand). Fades after a minute.",
+	"feitico.magia.arcano.projetil.desc": "A bolt of pure mana that hits like a stone sword.",
+	"feitico.magia.arcano.pessoal.desc": "Puts out fire and cures poison, but drains all your mana and leaves you dizzy.",
+	"tela.magia.grimorio.mana_toda": "Mana: all",
+	"mensagem.magia.luz.sem_lugar": "No room for the light there"
 }
