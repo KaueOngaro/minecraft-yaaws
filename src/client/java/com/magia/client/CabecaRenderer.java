@@ -20,14 +20,14 @@ import java.util.function.Supplier;
  */
 public class CabecaRenderer implements ArmorRenderer {
 	private final Identifier textura;
-	/** O que brilha no escuro (null se nada brilha). */
+	/** O que brilha no escuro. */
 	private final Identifier brilho;
 	private final Supplier<TexturedModelData> molde;
 	private BipedEntityModel<LivingEntity> modelo;
 
 	public CabecaRenderer(String nome, Supplier<TexturedModelData> molde) {
 		this.textura = Magia.id("textures/entity/c/" + nome + ".png");
-		this.brilho = nome.startsWith("coroa_ignea") || nome.startsWith("coroa_da_tempestade") ? Magia.id("textures/entity/c/" + nome + "_b.png") : null;
+		this.brilho = Magia.id("textures/entity/c/" + nome + "_b.png");
 		this.molde = molde;
 	}
 
@@ -39,6 +39,6 @@ public class CabecaRenderer implements ArmorRenderer {
 		modelo.setVisible(false);
 		modelo.head.visible = true;
 		ArmorRenderer.renderPart(matrizes, consumidores, luz, stack, modelo, textura);
-		if (brilho != null) modelo.render(matrizes, consumidores.getBuffer(RenderLayer.getEyes(brilho)), luz, OverlayTexture.DEFAULT_UV, 0xFFFFFFFF);
+		modelo.render(matrizes, consumidores.getBuffer(RenderLayer.getEyes(brilho)), luz, OverlayTexture.DEFAULT_UV, 0xFFFFFFFF);
 	}
 }
