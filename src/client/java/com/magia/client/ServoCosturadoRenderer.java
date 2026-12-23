@@ -110,6 +110,22 @@ public class ServoCosturadoRenderer extends MobEntityRenderer<ServoCosturadoEnti
 		}
 	}
 
+	/** O que brilha no escuro (o resto da imagem é transparente). */
+	private static Identifier brilho(Material m) {
+		return Magia.id("textures/entity/servo/" + m.id + "_brilho.png");
+	}
+
+	/** Esconde as costas atrás do baú, gira a roda de varas do Blaze e faz flutuar os cristais do Ender. */
+	private static void animarTronco(ModelPart tronco, ServoCosturadoEntity servo, float tempo) {
+		if (servo.isDormente()) tempo = 0;
+		if (tronco.hasChild("costas")) tronco.getChild("costas").visible = !servo.temBau();
+		if (tronco.hasChild("roda")) {
+			tronco.getChild("roda").visible = !servo.temBau();
+			tronco.getChild("roda").roll = tempo * 0.06f;
+		}
+		if (tronco.hasChild("flutua")) tronco.getChild("flutua").pivotY = (float) Math.sin(tempo * 0.09) * 0.8f;
+	}
+
 	private static class Partes extends FeatureRenderer<ServoCosturadoEntity, BipedEntityModel<ServoCosturadoEntity>> {
 		private final PecasDoTupilak pecas;
 
@@ -133,11 +149,16 @@ public class ServoCosturadoRenderer extends MobEntityRenderer<ServoCosturadoEnti
 				};
 				Material mat = servo.parte(e);
 				ModelPart[] desenho = pecas.pecas(mat, e);
+				if (e == Encaixe.TRONCO) animarTronco(desenho[0], servo, animationProgress);
 				var consumidor = consumidores.getBuffer(RenderLayer.getEntityCutoutNoCull(textura(mat)));
 				for (int i = 0; i < desenho.length; i++) {
 					desenho[i].copyTransform(base[i]);
 					desenho[i].render(matrizes, consumidor, luz, overlay == 0 ? OverlayTexture.DEFAULT_UV : overlay);
 				}
+				// olhos, brasas e cristais só se acendem quando a Maldição dá vida ao corpo
+				if (servo.isDormente() || servo.isInvisible()) continue;
+				var aceso = consumidores.getBuffer(RenderLayer.getEyes(brilho(mat)));
+				for (ModelPart p : desenho) p.render(matrizes, aceso, luz, OverlayTexture.DEFAULT_UV);
 			}
 		}
 	}
