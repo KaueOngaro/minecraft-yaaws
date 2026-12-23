@@ -13,12 +13,11 @@ import net.minecraft.client.render.entity.EmptyEntityRenderer;
 public class MagiaClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		// Roupas de mago: o pano (camada 0) toma a cor do elemento; os bordados (camada 1) ficam dourados
-		net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
-				(stack, camada) -> camada == 0
-						? 0xFF000000 | net.minecraft.component.type.DyedColorComponent.getColor(stack, 0xFFFFFF)
-						: -1,
-				com.magia.item.ModItems.TUNICA_DE_MAGO, com.magia.item.ModItems.CALCA_DE_MAGO, com.magia.item.ModItems.BOTAS_DE_MAGO);
+		// Roupas de mago: cada elemento tem o seu ícone (veja "overrides" nos modelos de item)
+		for (net.minecraft.item.Item veste : new net.minecraft.item.Item[]{com.magia.item.ModItems.TUNICA_DE_MAGO, com.magia.item.ModItems.CALCA_DE_MAGO, com.magia.item.ModItems.BOTAS_DE_MAGO}) {
+			net.minecraft.client.item.ModelPredicateProviderRegistry.register(veste, com.magia.Magia.id("elemento"),
+					(stack, mundo, quem, semente) -> com.magia.acessorio.VesteDeMagoItem.elementoDe(stack).ordinal() / 16f);
+		}
 		// Túnica de Mago com saia, mangas largas e capuz
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new VesteRenderer(ModelosDeVeste::tunica), com.magia.item.ModItems.TUNICA_DE_MAGO);
 		net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(new VesteRenderer(ModelosDeVeste::calca), com.magia.item.ModItems.CALCA_DE_MAGO);

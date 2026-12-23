@@ -1,7 +1,74 @@
 {
 	"parent": "minecraft:item/generated",
 	"textures": {
-		"layer0": "magia:item/tunica_de_mago",
-		"layer1": "magia:item/tunica_de_mago_o"
-	}
+		"layer0": "magia:item/veste/tunica_fogo"
+	},
+	"overrides": [
+		{
+			"predicate": {
+				"magia:elemento": 0.0
+			},
+			"model": "magia:item/veste/tunica_fogo"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.0625
+			},
+			"model": "magia:item/veste/tunica_agua"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.125
+			},
+			"model": "magia:item/veste/tunica_ar"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.1875
+			},
+			"model": "magia:item/veste/tunica_terra"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.25
+			},
+			"model": "magia:item/veste/tunica_trovao"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.3125
+			},
+			"model": "magia:item/veste/tunica_gelo"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.375
+			},
+			"model": "magia:item/veste/tunica_natureza"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.4375
+			},
+			"model": "magia:item/veste/tunica_luz"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.5
+			},
+			"model": "magia:item/veste/tunica_necromancia"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.5625
+			},
+			"model": "magia:item/veste/tunica_vazio"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.625
+			},
+			"model": "magia:item/veste/tunica_arcano"
+		}
+	]
 }

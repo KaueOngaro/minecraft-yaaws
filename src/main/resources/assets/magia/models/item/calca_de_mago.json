@@ -1,7 +1,74 @@
 {
 	"parent": "minecraft:item/generated",
 	"textures": {
-		"layer0": "magia:item/calca_de_mago",
-		"layer1": "magia:item/calca_de_mago_o"
-	}
+		"layer0": "magia:item/veste/calca_fogo"
+	},
+	"overrides": [
+		{
+			"predicate": {
+				"magia:elemento": 0.0
+			},
+			"model": "magia:item/veste/calca_fogo"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.0625
+			},
+			"model": "magia:item/veste/calca_agua"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.125
+			},
+			"model": "magia:item/veste/calca_ar"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.1875
+			},
+			"model": "magia:item/veste/calca_terra"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.25
+			},
+			"model": "magia:item/veste/calca_trovao"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.3125
+			},
+			"model": "magia:item/veste/calca_gelo"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.375
+			},
+			"model": "magia:item/veste/calca_natureza"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.4375
+			},
+			"model": "magia:item/veste/calca_luz"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.5
+			},
+			"model": "magia:item/veste/calca_necromancia"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.5625
+			},
+			"model": "magia:item/veste/calca_vazio"
+		},
+		{
+			"predicate": {
+				"magia:elemento": 0.625
+			},
+			"model": "magia:item/veste/calca_arcano"
+		}
+	]
 }
