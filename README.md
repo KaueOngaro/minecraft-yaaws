@@ -17,6 +17,7 @@
 <tr><td align="center" width="50%"><img src="docs/img/showcase/trovao.jpg" alt="Raios de cada elemento"><br><b>Raios de cada elemento</b></td><td align="center" width="50%"><img src="docs/img/showcase/projeteis.jpg" alt="Projéteis 3D"><br><b>Projéteis 3D</b></td></tr>
 <tr><td align="center" width="50%"><img src="docs/img/showcase/torre_de_fogo.jpg" alt="Fire Tower"><br><b>Fire Tower</b></td><td align="center" width="50%"><img src="docs/img/showcase/mundo.jpg" alt="Magias que mudam o mundo"><br><b>Magias que mudam o mundo</b></td></tr>
 <tr><td align="center" width="50%"><img src="docs/img/showcase/tupilak.jpg" alt="Tupilak"><br><b>Tupilak</b></td><td align="center" width="50%"><img src="docs/img/showcase/roupas.jpg" alt="Roupas de mago"><br><b>Roupas de mago</b></td></tr>
+<tr><td align="center" width="50%"><img src="docs/img/showcase/vassoura.jpg" alt="Flying Broom"><br><b>Flying Broom</b></td><td align="center" width="50%"><img src="docs/img/showcase/patio.jpg" alt="Mundo de showcase"><br><b>Mundo de showcase</b></td></tr>
 </table>
 
 ## O que é
