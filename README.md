@@ -228,6 +228,34 @@ Coloque o grimório, escolha o feitiço na lista, ponha o reagente e **3 Lapis L
 | Ricochet | 4 Slimeballs | O projétil quica em até 2 alvos; o raio salta para mais 1 |
 | Quicken | 1 Phantom Membrane | Recarga pela metade e projéteis mais rápidos |
 
+## Vassoura voadora
+
+<p align="center"><img src="docs/img/showcase/vassoura.jpg" width="720" alt="Flying Broom"></p>
+
+A **Flying Broom** voa livre, como no modo criativo. Uma carga completa dá **5 minutos** de voo.
+
+| | | |
+|:-:|:-:|:-:|
+| · | Diamond | Nether Star |
+| Phantom Membrane | Log (any) | Diamond |
+| Phantom Membrane | Phantom Membrane | · |
+
+- **Botão direito** com a vassoura na mão: monta
+- **Espaço** sobe, **Shift** desce. Para desmontar, segure Shift perto do chão
+- **Correr** acelera, mas gasta carga em dobro
+- Dá para conjurar feitiços com a varinha enquanto voa
+- O medidor ao lado da barra de itens mostra a carga. Se ela acabar no ar, a vassoura plana devagar até o chão, sem dano
+
+**Broom Stand**: recarrega a vassoura.
+
+| | | |
+|:-:|:-:|:-:|
+| Stick | · | Stick |
+| Stick | Block of Amethyst | Stick |
+| Manastone | Manastone | Manastone |
+
+Clique no suporte com a vassoura na mão. Ela **flutua sobre o cristal** enquanto carrega (cerca de 3 minutos do zero) e **pousa nos ganchos** quando está cheia. Clique de novo para pegar.
+
 ## Tupilak
 
 O **Tupilak** é uma criatura montada com partes de mobs na **Stitching Table**. Para dar vida a ela, lance o feitiço **Curse** (Necromancy + Mark) no corpo deitado na mesa. Cada jogador pode ter até **3** Tupilaks de pé.
@@ -330,6 +358,16 @@ A **cabeça** decide o comportamento, o **tronco** a vida e a defesa, os **braç
 | **Void** | Void Orb | Disintegrate | Singularity | Exile | Black Hole | Void Step |
 
 A descrição de cada feitiço aparece no grimório, ao passar o mouse.
+
+## Mundo de showcase
+
+Quer testar tudo de uma vez? Crie um mundo **superplano** com trapaças ativadas e use:
+
+```
+/magia showcase
+```
+
+O comando monta um pátio com baús etiquetados, manequins vestidos, todas as mesas, vassouras, Tupilaks e um campo de treino com alvos, água, gelo e torres de mago. Rode de novo para **reabastecer tudo**. Ele apaga o que estiver no lugar, por isso só funciona em mundo superplano.
 
 ## Para desenvolvedores
 

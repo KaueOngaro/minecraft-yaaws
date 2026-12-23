@@ -43,6 +43,14 @@ public class ModBlocks {
 			Registry.register(Registries.BLOCK_ENTITY_TYPE, Magia.id("cristal_de_mana"),
 					net.minecraft.block.entity.BlockEntityType.Builder.create(com.magia.mana.CristalDeManaBlockEntity::new, CRISTAL_DE_MANA).build(null));
 
+	/** Onde a vassoura flutua enquanto recarrega. */
+	public static final Block SUPORTE_DE_VASSOURA = registrar("suporte_de_vassoura",
+			new com.magia.vassoura.SuporteBlock(AbstractBlock.Settings.copy(Blocks.DARK_OAK_PLANKS).luminance(estado -> 6).nonOpaque()));
+
+	public static final net.minecraft.block.entity.BlockEntityType<com.magia.vassoura.SuporteBlockEntity> SUPORTE_DE_VASSOURA_ENTIDADE =
+			Registry.register(Registries.BLOCK_ENTITY_TYPE, Magia.id("suporte_de_vassoura"),
+					net.minecraft.block.entity.BlockEntityType.Builder.create(com.magia.vassoura.SuporteBlockEntity::new, SUPORTE_DE_VASSOURA).build(null));
+
 	private static Block registrar(String nome, Block bloco) {
 		Registry.register(Registries.ITEM, Magia.id(nome), new BlockItem(bloco, new Item.Settings()));
 		return Registry.register(Registries.BLOCK, Magia.id(nome), bloco);

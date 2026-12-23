@@ -1,0 +1,9 @@
+{
+	"required": true,
+	"package": "com.magia.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": ["PoseNaVassouraMixin"],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

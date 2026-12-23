@@ -1,6 +1,7 @@
 {
 	"replace": false,
 	"values": [
-		"magia:bancada_do_artifice"
+		"magia:bancada_do_artifice",
+		"magia:suporte_de_vassoura"
 	]
 }

@@ -54,6 +54,7 @@ public class MagiaClient implements ClientModInitializer {
 				com.magia.bloco.ModBlocks.CRISTAL_DE_MANA_ENTIDADE, CristalDeManaRenderer::new);
 		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.magia.bloco.ModBlocks.MESA_DE_COSTURA,
 				net.minecraft.client.render.RenderLayer.getCutout());
+		VassouraCliente.registrar();
 		CoresDosItens.registrar();
 		ManaCliente.registrar();
 		ManaHud.registrar();

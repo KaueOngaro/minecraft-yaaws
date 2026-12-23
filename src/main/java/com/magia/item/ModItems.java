@@ -36,6 +36,9 @@ public class ModItems {
 			.maxCount(1)
 			.component(ModComponents.GRIMORIO, GrimorioData.VAZIO)));
 
+	public static final Item VASSOURA = registrar("vassoura", new com.magia.vassoura.VassouraItem(new Item.Settings()
+			.maxCount(1).rarity(Rarity.RARE).fireproof().component(ModComponents.CARGA, com.magia.vassoura.VassouraItem.CARGA_MAXIMA)));
+
 	/** Itens de cabeça especializados, um por elemento (o poder de cada um está em PoderesDeCabeca). */
 	public static final java.util.Map<com.magia.Elemento, Item> CABECAS = new java.util.EnumMap<>(com.magia.Elemento.class);
 	public static final Item CETRO_DOS_MORTOS = registrar("cetro_dos_mortos", new com.magia.servo.CetroItem(new Item.Settings().maxCount(1)));
@@ -88,6 +91,8 @@ public class ModItems {
 						itens.add(ModBlocks.MESA_DE_COSTURA);
 						itens.add(ModBlocks.PEDRA_DE_MANA);
 						itens.add(ModBlocks.CRISTAL_DE_MANA);
+						itens.add(ModBlocks.SUPORTE_DE_VASSOURA);
+						itens.add(VASSOURA);
 						itens.add(CETRO_DOS_MORTOS);
 						itens.add(GRIMORIO);
 						itens.add(GRIMORIO_DO_MESTRE);

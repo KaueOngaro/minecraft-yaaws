@@ -1,0 +1,27 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" DN",
+		"MLD",
+		"MM "
+	],
+	"key": {
+		"D": {
+			"item": "minecraft:diamond"
+		},
+		"N": {
+			"item": "minecraft:nether_star"
+		},
+		"M": {
+			"item": "minecraft:phantom_membrane"
+		},
+		"L": {
+			"tag": "minecraft:logs"
+		}
+	},
+	"result": {
+		"id": "magia:vassoura",
+		"count": 1
+	}
+}

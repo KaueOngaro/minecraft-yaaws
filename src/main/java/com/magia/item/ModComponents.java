@@ -38,6 +38,11 @@ public class ModComponents {
 			Registries.DATA_COMPONENT_TYPE, Magia.id("elemento"),
 			ComponentType.<com.magia.Elemento>builder().codec(com.magia.Elemento.CODEC).packetCodec(com.magia.Elemento.PACKET_CODEC.cast()).build());
 
+	/** Quanto de voo resta numa vassoura, em ticks. */
+	public static final ComponentType<Integer> CARGA = Registry.register(
+			Registries.DATA_COMPONENT_TYPE, Magia.id("carga"),
+			ComponentType.<Integer>builder().codec(com.mojang.serialization.Codec.INT).packetCodec(net.minecraft.network.codec.PacketCodecs.VAR_INT).build());
+
 	public static void registrar() {
 		// Só carregar esta classe já registra os componentes acima
 	}

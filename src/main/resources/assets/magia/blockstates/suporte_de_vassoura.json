@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "magia:block/suporte_de_vassoura"
+		},
+		"facing=east": {
+			"model": "magia:block/suporte_de_vassoura",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "magia:block/suporte_de_vassoura",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "magia:block/suporte_de_vassoura",
+			"y": 270
+		}
+	}
+}

@@ -47,6 +47,7 @@ public class Magia implements ModInitializer {
 		com.magia.feitico.Raizes.registrar();
 		com.magia.acessorio.PoderesDeCabeca.registrar();
 		ManaComando.registrar();
+		com.magia.showcase.Showcase.registrar();
 		LOGGER.info("Magia carregada!");
 	}
 }

@@ -57,6 +57,19 @@ public class ModEntities {
 					.maxTrackingRange(10)
 					.build("servo_costurado"));
 
+	/** A caixa cobre também quem está montado, para a cabeça não entrar nos blocos. */
+	public static final EntityType<com.magia.vassoura.VassouraEntity> VASSOURA = Registry.register(
+			Registries.ENTITY_TYPE,
+			Magia.id("vassoura"),
+			EntityType.Builder.<com.magia.vassoura.VassouraEntity>create(com.magia.vassoura.VassouraEntity::new, SpawnGroup.MISC)
+					.makeFireImmune()
+					.disableSummon()
+					.dimensions(0.6f, 1.9f)
+					.passengerAttachments(0.7f)
+					.maxTrackingRange(10)
+					.trackingTickInterval(2)
+					.build("vassoura"));
+
 	public static void registrar() {
 		net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(
 				SERVO_COSTURADO, com.magia.servo.ServoCosturadoEntity.atributos());
