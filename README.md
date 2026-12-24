@@ -8,7 +8,7 @@
 
 > **Beta:** o mod ainda está em teste. Faça backup do seu mundo antes de usar e conte os bugs que achar em [Issues](https://github.com/KaueOngaro/minecraft-yaaws/issues).
 
-<p align="center"><a href="https://youtu.be/aWu08YCzuwk"><img src="docs/img/showcase/capa.jpg" width="820" alt="Assistir ao vídeo de showcase"></a><br><b>▶ Assista ao showcase no YouTube (1min39)</b></p>
+<p align="center"><a href="https://youtu.be/LB33h22GsA4"><img src="docs/img/showcase/capa.jpg" width="820" alt="Assistir ao vídeo de showcase"></a><br><b>▶ Assista ao showcase no YouTube (1min50)</b></p>
 
 ## Galeria
 
